@@ -19,6 +19,7 @@ import { ListarClientesActivos } from '../application/listar-clientes-activos';
 import { ObtenerUsuario } from '../application/obtener-usuario';
 import { ListarTodosLosUsuarios } from '../application/listar-todos-los-usuarios';
 import { EliminarUsuario } from '../application/eliminar-usuario';
+import { ROLES_GESTION_CLIENTES } from './roles-gestion-clientes';
 
 @Controller('users')
 export class UsuariosController {
@@ -45,14 +46,14 @@ export class UsuariosController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(...ROLES_GESTION_CLIENTES)
   @Get('pendientes')
   findPending() {
     return this.listarPendientes.ejecutar();
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(...ROLES_GESTION_CLIENTES)
   @Get('clientes-activos')
   findActiveClients() {
     return this.listarClientesActivos.ejecutar();
@@ -66,7 +67,7 @@ export class UsuariosController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(...ROLES_GESTION_CLIENTES)
   @Patch(':id/estado')
   updateEstado(@Param('id') id: string, @Body() body: UpdateUserStatusDto) {
     return this.cambiarEstadoUsuario.ejecutar(+id, body.estado);
