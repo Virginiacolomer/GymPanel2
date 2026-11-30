@@ -1,6 +1,10 @@
 import { Entity } from '../../../shared/domain/entity';
 import { Email } from './value-objects/email.vo';
-import { EstadoUsuario } from './value-objects/estado-usuario.vo';
+import { EstadoUsuario, UserStatus } from './value-objects/estado-usuario.vo';
+import {
+  SoloClientesCambianDeEstadoError,
+  TransicionDeEstadoInvalidaError,
+} from './errores-usuario';
 import { Rol } from './value-objects/rol.vo';
 
 export interface UsuarioCrearProps {
@@ -98,16 +102,47 @@ export class Usuario extends Entity<number> {
     return this._planEntrenamientoId;
   }
 
+  // R9: un cliente recien registrado (CREADO) queda habilitado al activarlo.
   activar(): void {
-    this._estado = EstadoUsuario.activo();
+    this.transicionar(UserStatus.CREADO, UserStatus.ACTIVO);
   }
 
-  desactivar(): void {
-    this._estado = EstadoUsuario.inactivo();
+  // R8: un cliente dado de baja conserva sus datos e historial, pero no puede
+  // operar. Se da de baja en vez de borrarlo para no perder el historial.
+  darDeBaja(): void {
+    this.transicionar(UserStatus.ACTIVO, UserStatus.BAJA);
   }
 
+  reactivar(): void {
+    this.transicionar(UserStatus.BAJA, UserStatus.ACTIVO);
+  }
+
+  // Punto de entrada del PATCH /users/:id/estado: traduce el estado pedido al
+  // comando de dominio que corresponde, segun el estado actual.
   cambiarEstado(nuevoEstado: EstadoUsuario): void {
-    this._estado = nuevoEstado;
+    const actual = this._estado.valor;
+    const destino = nuevoEstado.valor;
+
+    if (destino === UserStatus.ACTIVO && actual === UserStatus.CREADO) {
+      return this.activar();
+    }
+    if (destino === UserStatus.ACTIVO && actual === UserStatus.BAJA) {
+      return this.reactivar();
+    }
+    if (destino === UserStatus.BAJA) {
+      return this.darDeBaja();
+    }
+    throw new TransicionDeEstadoInvalidaError(actual, destino);
+  }
+
+  private transicionar(desde: UserStatus, hacia: UserStatus): void {
+    if (!this._rol.esCliente()) {
+      throw new SoloClientesCambianDeEstadoError();
+    }
+    if (this._estado.valor !== desde) {
+      throw new TransicionDeEstadoInvalidaError(this._estado.valor, hacia);
+    }
+    this._estado = EstadoUsuario.crear(hacia);
   }
 
   asignarPlan(planId: number): void {
