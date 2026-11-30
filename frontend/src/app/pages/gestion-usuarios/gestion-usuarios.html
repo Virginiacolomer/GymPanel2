@@ -3,42 +3,59 @@
     <app-page-header-compact backHref="/menu-admin"></app-page-header-compact>
     <section class="page-body">
       <div class="users-shell">
-        <h1>Gestion de usuarios</h1>
+        <h1>Gestion de clientes</h1>
 
         <div class="users-panel">
           @if (statusMessage) {
             <p class="status-message" role="status" aria-live="polite">{{ statusMessage }}</p>
           }
 
-          <div class="filter-box">
-            <label class="sr-only" for="users-search">Filtrar usuarios</label>
-            <input
-              id="users-search"
-              type="text"
-              placeholder="Filtrar por nombre, apellido o DNI"
-              [value]="filterTerm"
-              (input)="onFilterInput($any($event.target).value)"
-            />
-            <i class="fi fi-sr-filter" aria-hidden="true"></i>
+          <div class="filters-row">
+            <div class="filter-box">
+              <label class="sr-only" for="users-search">Filtrar clientes</label>
+              <input
+                id="users-search"
+                type="text"
+                placeholder="Filtrar por nombre, apellido o DNI"
+                [value]="filterTerm"
+                (input)="onFilterInput($any($event.target).value)"
+              />
+              <i class="fi fi-sr-filter" aria-hidden="true"></i>
+            </div>
+
+            <div class="estado-filter">
+              <label for="estado-filter">Estado</label>
+              <select
+                id="estado-filter"
+                [value]="estadoSeleccionado"
+                (change)="onEstadoChange($any($event.target).value)"
+              >
+                @for (filtro of filtrosEstado; track filtro.valor) {
+                  <option [value]="filtro.valor">{{ filtro.etiqueta }}</option>
+                }
+              </select>
+            </div>
           </div>
 
           <div class="table-wrap">
-            <table aria-label="Tabla de gestion de usuarios">
+            <table aria-label="Tabla de gestion de clientes">
               <thead>
                 <tr>
                   <th>Nombre</th>
                   <th>Apellido</th>
                   <th>DNI</th>
+                  <th>Estado</th>
+                  <th class="actions-head">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 @if (isLoading) {
                   <tr>
-                    <td class="no-results" colspan="3">Cargando usuarios...</td>
+                    <td class="no-results" colspan="5">Cargando clientes...</td>
                   </tr>
                 } @else if (filteredUsers.length === 0) {
                   <tr>
-                    <td class="no-results" colspan="3">No se encontraron usuarios para la busqueda.</td>
+                    <td class="no-results" colspan="5">No se encontraron clientes para la busqueda.</td>
                   </tr>
                 } @else {
                   @for (user of filteredUsers; track user.id) {
@@ -46,6 +63,23 @@
                       <td>{{ user.nombre }}</td>
                       <td>{{ user.apellido }}</td>
                       <td>{{ user.dni }}</td>
+                      <td>
+                        <span [class]="'estado-badge estado-' + user.estado">
+                          {{ etiquetasEstado[user.estado] }}
+                        </span>
+                      </td>
+                      <td class="actions-cell">
+                        @let accion = accionPara(user);
+                        <button
+                          type="button"
+                          class="action-btn"
+                          [class.action-btn-danger]="accion.peligrosa"
+                          [disabled]="processingUserId === user.id"
+                          (click)="ejecutarAccion(user)"
+                        >
+                          {{ accion.etiqueta }}
+                        </button>
+                      </td>
                     </tr>
                   }
                 }
