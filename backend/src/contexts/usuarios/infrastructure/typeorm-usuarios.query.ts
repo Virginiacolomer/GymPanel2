@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
+import { UserStatus } from '../domain/value-objects/estado-usuario.vo';
 import {
   UsuarioConCredenciales,
   UsuariosQuery,
@@ -31,5 +32,13 @@ export class TypeOrmUsuariosQuery implements UsuariosQuery {
       planEntrenamientoId: user.planEntrenamientoId,
       passwordHash: user.password_hash,
     };
+  }
+
+  async buscarEstadoPorId(id: number): Promise<UserStatus | null> {
+    const user = await this.userRepository.findOne({
+      where: { id },
+      select: { id: true, estado: true },
+    });
+    return user ? user.estado : null;
   }
 }
