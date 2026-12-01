@@ -2,13 +2,13 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 
 // CU6 / R10 / E16: historial de planes de cada cliente con estado VIGENTE o
 // REEMPLAZADO (decision del equipo: se mantienen las plantillas y la asignacion
-// pasa a una tabla propia de Planes, DT-11).
+// pasa a una tabla propia de Planes, AGENTS.md 16.6).
 //
 // - Un solo VIGENTE por cliente, garantizado por un indice unico parcial.
 // - Si se borra el usuario, se borra su historial (CASCADE). Un plan que es
 //   historial de alguien no se puede borrar (RESTRICT).
 // - Los planes asignados hoy (user.plan_entrenamiento_id) pasan como VIGENTE.
-//   La columna vieja se mantiene por compatibilidad (DT-12).
+//   La columna vieja se mantiene por compatibilidad (DT-13).
 export class CrearAsignacionPlan1764600000000 implements MigrationInterface {
   name = 'CrearAsignacionPlan1764600000000';
 

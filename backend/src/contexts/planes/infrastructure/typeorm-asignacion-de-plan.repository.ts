@@ -44,7 +44,7 @@ export class TypeOrmAsignacionDePlanRepository implements AsignacionDePlanReposi
         desde: nueva.desde,
         hasta: nueva.hasta,
       });
-      // Compatibilidad (DT-12): Usuarios y el front todavia leen
+      // Compatibilidad (DT-13): Usuarios y el front todavia leen
       // user.plan_entrenamiento_id. Se mantiene igual al plan vigente.
       await manager.update(User, nueva.clienteId, {
         planEntrenamientoId: nueva.planId,

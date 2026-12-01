@@ -35,7 +35,7 @@ function interpretar(texto: unknown): PrescripcionGuardada {
 // ejercicio planificado, alineada con la columna ejercicios. Se completa
 // interpretando el texto de repeticiones; lo que no tiene la forma
 // "series x reps" queda en null y el texto original se conserva intacto en
-// repeticiones, que sigue existiendo (DT-13).
+// repeticiones, que sigue existiendo (DT-14).
 export class AgregarPrescripcionesPlan1764600000001 implements MigrationInterface {
   name = 'AgregarPrescripcionesPlan1764600000001';
 

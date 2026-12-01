@@ -478,7 +478,7 @@ Las herramientas son **orientativas** y no reemplazan al entrenador: dejarlo exp
 - Casos de uso: `RegistrarUsuario`, `CambiarEstado`, `ListarPendientes`, `ListarClientesActivos`, `ObtenerUsuario`, `EliminarUsuario`. Repositorio como interfaz + TypeORM.
 - Mantener el puerto `UsuariosQuery` y moverlo a la API pública del contexto; actualizar el import de Auth.
 - Hallazgos a resolver: `findCreatedUsers` filtra en memoria (pasar a query), `console.log` de depuración en service y controller (pasar a `Logger` o sacar).
-- Coordinar con 4: hoy la asignación de plan vive en `user.plan_entrenamiento_id` y Planes usa el repositorio de usuarios directo (ver 16.6).
+- La asignación de plan ya no vive en Usuarios: es la tabla `asignacion_plan` de Planes (16.6, CU6). `user.plan_entrenamiento_id` queda solo por compatibilidad (DT-13).
 
 **Sección 3 — Ejercicios (backend)**
 - **Primer PR junto con la sección 4:** mover `Ejercicio`, `GrupoMuscular`, sus DTOs, endpoints y `SupabaseStorageService` a `contexts/ejercicios`, sin cambiar lógica. Las rutas siguen siendo `/plan-entrenamiento/ejercicios/...` y `/plan-entrenamiento/grupos-musculares...`.
@@ -533,7 +533,7 @@ Los bloques se generan solos leyendo las carpetas de `src/contexts`: al crear un
 
 | Tema | Secciones | Opciones a evaluar (las decide el equipo) |
 |---|---|---|
-| Dónde vive la asignación de plan (hoy columna `user.plan_entrenamiento_id`, usada por Planes con el repositorio de usuarios) | 2 ↔ 4 | (a) Usuarios expone un puerto para leer/escribir el plan asignado; (b) Planes pasa a ser dueño de la asignación con una tabla propia (requiere migración de datos); (c) dejarlo como está y registrarlo como deuda |
+| Dónde vive la asignación de plan | 2 ↔ 4 | **Decidido (CU6): (b)** tabla propia de Planes `asignacion_plan` con estado VIGENTE/REEMPLAZADO; se mantienen las plantillas. Planes consulta al cliente por `UsuariosQuery.buscarClienteParaPlan`. Queda la columna vieja por compatibilidad (DT-13) |
 | Orden de registro de módulos con rutas bajo `plan-entrenamiento` | 3 ↔ 4 | Ver la advertencia de la sección 3 |
 
 ### 16.7 Comandos útiles (backend)
