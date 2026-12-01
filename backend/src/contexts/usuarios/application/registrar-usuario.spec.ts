@@ -32,6 +32,7 @@ class UsuarioRepositoryEnMemoria implements UsuarioRepository {
       rol: usuario.rol,
       estado: usuario.estado,
       planEntrenamientoId: usuario.planEntrenamientoId,
+      diasPorSemana: usuario.diasPorSemana,
     });
     this.usuarios.push(persistido);
     return Promise.resolve(persistido);
@@ -59,6 +60,14 @@ class UsuarioRepositoryEnMemoria implements UsuarioRepository {
 
   buscarTodos(): Promise<Usuario[]> {
     return Promise.resolve([...this.usuarios]);
+  }
+
+  buscarClientes(estado?: UserStatus): Promise<Usuario[]> {
+    return Promise.resolve(
+      this.usuarios.filter(
+        (u) => u.rol.esCliente() && (!estado || u.estado.valor === estado),
+      ),
+    );
   }
 
   eliminar(id: number): Promise<boolean> {
@@ -152,6 +161,7 @@ describe('HU-004: RegistrarUsuario (caso de uso)', () => {
         rol: Rol.cliente(),
         estado: EstadoUsuario.creado(),
         planEntrenamientoId: null,
+        diasPorSemana: null,
       });
       const repo = new UsuarioRepositoryEnMemoria([existente]);
       const hasher = new HasherFalso();
@@ -181,38 +191,47 @@ describe('HU-004: RegistrarUsuario (caso de uso)', () => {
 
       expect(repo.llamadasGuardar).toBe(0);
     });
-  });
 
-  describe('Escenario 5: Protección contra entradas malintencionadas (SQLi / XSS)', () => {
-    it('sanitiza o rechaza etiquetas HTML/script ejecutables en nombre y apellido', async () => {
+    it('rechaza si el DNI no tiene 7 u 8 dígitos sin guardar', async () => {
       const repo = new UsuarioRepositoryEnMemoria();
       const hasher = new HasherFalso();
       const casoDeUso = new RegistrarUsuario(repo, hasher);
-      const payloadXss = "<script>alert('xss')</script>";
 
-      let resultado: Awaited<ReturnType<RegistrarUsuario['ejecutar']>> | null =
-        null;
-      let errorLanzado: unknown = null;
+      await expect(
+        casoDeUso.ejecutar(comandoValido({ dni: '123' })),
+      ).rejects.toBeInstanceOf(ReglaDeNegocioError);
+      await expect(
+        casoDeUso.ejecutar(comandoValido({ dni: '<script>' })),
+      ).rejects.toBeInstanceOf(ReglaDeNegocioError);
 
-      try {
-        resultado = await casoDeUso.ejecutar(
+      expect(repo.llamadasGuardar).toBe(0);
+    });
+  });
+
+  describe('Escenario 5: Protección contra caracteres no permitidos (SQLi / XSS)', () => {
+    it('rechaza con ReglaDeNegocioError caracteres no permitidos en nombre y apellido sin guardar', async () => {
+      const repo = new UsuarioRepositoryEnMemoria();
+      const hasher = new HasherFalso();
+      const casoDeUso = new RegistrarUsuario(repo, hasher);
+
+      await expect(
+        casoDeUso.ejecutar(
           comandoValido({
-            nombre: payloadXss,
+            nombre: "<script>alert('xss')</script>",
             apellido: '<img src=x onerror=alert(1)>',
           }),
-        );
-      } catch (err) {
-        errorLanzado = err;
-      }
+        ),
+      ).rejects.toBeInstanceOf(ReglaDeNegocioError);
 
-      if (errorLanzado) {
-        expect(errorLanzado).toBeInstanceOf(ReglaDeNegocioError);
-        expect(repo.llamadasGuardar).toBe(0);
-      } else {
-        expect(resultado).not.toBeNull();
-        expect(resultado!.nombre).not.toMatch(/<script/i);
-        expect(resultado!.apellido).not.toMatch(/onerror\s*=/i);
-      }
+      await expect(
+        casoDeUso.ejecutar(
+          comandoValido({
+            nombre: "' OR 1=1 --",
+          }),
+        ),
+      ).rejects.toBeInstanceOf(ReglaDeNegocioError);
+
+      expect(repo.llamadasGuardar).toBe(0);
     });
   });
 });

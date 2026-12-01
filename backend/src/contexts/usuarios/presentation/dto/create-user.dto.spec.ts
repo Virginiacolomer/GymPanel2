@@ -54,7 +54,37 @@ describe('HU-004: CreateUserDto (validación de entrada)', () => {
     expect(errores.map((e) => e.property)).toContain('email');
   });
 
-  it('rechaza entradas malintencionadas (XSS / SQLi) en nombre y apellido', async () => {
+  it('acepta nombres y apellidos con acentos, espacios, apóstrofes y guiones, y DNI de 7 u 8 dígitos', async () => {
+    const errores = await validarDto({
+      ...payloadValido(),
+      nombre: 'María José',
+      apellido: "O'Connor Pérez-González",
+      dni: '7123456',
+    });
+
+    expect(errores).toHaveLength(0);
+  });
+
+  it('rechaza DNI con formato distinto de 7 u 8 dígitos', async () => {
+    const erroresCorto = await validarDto({
+      ...payloadValido(),
+      dni: '123456',
+    });
+    const erroresConPuntos = await validarDto({
+      ...payloadValido(),
+      dni: '38.123.456',
+    });
+    const erroresMalicioso = await validarDto({
+      ...payloadValido(),
+      dni: '<script>',
+    });
+
+    expect(erroresCorto.map((e) => e.property)).toContain('dni');
+    expect(erroresConPuntos.map((e) => e.property)).toContain('dni');
+    expect(erroresMalicioso.map((e) => e.property)).toContain('dni');
+  });
+
+  it('rechaza caracteres no permitidos (XSS / SQLi / dígitos) en nombre y apellido', async () => {
     const erroresXss = await validarDto({
       ...payloadValido(),
       nombre: "<script>alert('xss')</script>",

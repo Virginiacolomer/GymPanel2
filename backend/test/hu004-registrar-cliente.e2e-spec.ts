@@ -82,7 +82,7 @@ describe('HU-004: Registrar cliente (CU4) (e2e - TDD)', () => {
   });
 
   describe('Escenario 2: Rechazo por email duplicado (E17)', () => {
-    it('rechaza con 422, informa que el email ya está registrado y no crea duplicado', async () => {
+    it('rechaza con 409, informa que el email ya está registrado y no crea duplicado', async () => {
       const existente = await fx.createCliente('creado');
 
       const res = await fx
@@ -95,7 +95,7 @@ describe('HU-004: Registrar cliente (CU4) (e2e - TDD)', () => {
           email: existente.email,
           password: PASSWORD,
         })
-        .expect(422);
+        .expect(409);
 
       const mensaje = Array.isArray(res.body.message)
         ? res.body.message.join(' ')
@@ -110,9 +110,9 @@ describe('HU-004: Registrar cliente (CU4) (e2e - TDD)', () => {
     });
   });
 
-  describe('Escenario 3: Rechazo por datos obligatorios faltantes o email inválido', () => {
-    it('rechaza con 422 cuando faltan campos obligatorios', async () => {
-      const res = await fx.http().post('/users').send({}).expect(422);
+  describe('Escenario 3: Rechazo por datos obligatorios faltantes o formato inválido', () => {
+    it('rechaza con 400 cuando faltan campos obligatorios', async () => {
+      const res = await fx.http().post('/users').send({}).expect(400);
 
       expect(res.body.message).toEqual(
         expect.arrayContaining([
@@ -125,7 +125,7 @@ describe('HU-004: Registrar cliente (CU4) (e2e - TDD)', () => {
       );
     });
 
-    it('rechaza con 422 cuando el email tiene formato inválido y no crea el cliente', async () => {
+    it('rechaza con 400 cuando el email tiene formato inválido y no crea el cliente', async () => {
       const emailInvalido = `invalido-${fx.tag}`;
 
       const res = await fx
@@ -138,7 +138,7 @@ describe('HU-004: Registrar cliente (CU4) (e2e - TDD)', () => {
           email: emailInvalido,
           password: PASSWORD,
         })
-        .expect(422);
+        .expect(400);
 
       expect(res.body.message).toEqual(
         expect.arrayContaining(['Ingresa un correo electronico valido.']),
@@ -147,6 +147,28 @@ describe('HU-004: Registrar cliente (CU4) (e2e - TDD)', () => {
       const rows: Array<{ id: number }> = await dataSource.query(
         `SELECT id FROM "public"."user" WHERE email = $1`,
         [emailInvalido],
+      );
+      expect(rows).toHaveLength(0);
+    });
+
+    it('rechaza con 400 cuando el DNI no tiene 7 u 8 dígitos y no crea el cliente', async () => {
+      const email = fx.email('hu004-bad-dni');
+
+      await fx
+        .http()
+        .post('/users')
+        .send({
+          nombre: 'Ana',
+          apellido: 'Lopez',
+          dni: '123',
+          email,
+          password: PASSWORD,
+        })
+        .expect(400);
+
+      const rows: Array<{ id: number }> = await dataSource.query(
+        `SELECT id FROM "public"."user" WHERE email = $1`,
+        [email],
       );
       expect(rows).toHaveLength(0);
     });
@@ -177,7 +199,7 @@ describe('HU-004: Registrar cliente (CU4) (e2e - TDD)', () => {
         .http()
         .patch(`/plan-entrenamiento/usuario/${cliente.id}/asignar/${planId}`)
         .set(adminAuth())
-        .expect(422);
+        .expect(400);
 
       const rows: Array<{ plan_entrenamiento_id: number | null }> =
         await dataSource.query(
@@ -192,8 +214,8 @@ describe('HU-004: Registrar cliente (CU4) (e2e - TDD)', () => {
     );
   });
 
-  describe('Escenario 5: Protección ante SQL Injection y XSS', () => {
-    it('rechaza con 422 una sentencia SQL en el campo email sin exponer detalles técnicos ni dañar la BD', async () => {
+  describe('Escenario 5: Protección ante caracteres no permitidos (SQLi / XSS)', () => {
+    it('rechaza con 400 una sentencia SQL en el campo email sin exponer detalles técnicos ni dañar la BD', async () => {
       const res = await fx
         .http()
         .post('/users')
@@ -204,7 +226,7 @@ describe('HU-004: Registrar cliente (CU4) (e2e - TDD)', () => {
           email: "test@mail.com'; DROP TABLE clientes;--",
           password: PASSWORD,
         })
-        .expect(422);
+        .expect(400);
 
       const cuerpo = JSON.stringify(res.body);
       expect(cuerpo).not.toMatch(/QueryFailedError|syntax error|stack/i);
@@ -213,25 +235,28 @@ describe('HU-004: Registrar cliente (CU4) (e2e - TDD)', () => {
       await fx.http().get('/users/pendientes').set(adminAuth()).expect(200);
     });
 
-    it('sanitiza o rechaza con 422 payloads SQLi/XSS en nombre y apellido sin exponer detalles técnicos', async () => {
+    it('rechaza con 400 caracteres no permitidos (SQLi/XSS) en nombre y apellido sin exponer detalles técnicos', async () => {
       const email = fx.email('hu004-xss');
-      const res = await fx.http().post('/users').send({
-        nombre: "' OR 1=1 -- <script>alert('xss')</script>",
-        apellido: '<img src=x onerror=alert(1)>',
-        dni: '38123456',
-        email,
-        password: PASSWORD,
-      });
+      const res = await fx
+        .http()
+        .post('/users')
+        .send({
+          nombre: "' OR 1=1 -- <script>alert('xss')</script>",
+          apellido: '<img src=x onerror=alert(1)>',
+          dni: '38123456',
+          email,
+          password: PASSWORD,
+        })
+        .expect(400);
 
-      expect([201, 422]).toContain(res.status);
       const cuerpo = JSON.stringify(res.body);
       expect(cuerpo).not.toMatch(/QueryFailedError|syntax error|stack/i);
 
-      if (res.status === 201) {
-        fx.trackUser(res.body.id);
-        expect(res.body.nombre).not.toMatch(/<script/i);
-        expect(res.body.apellido).not.toMatch(/onerror\s*=/i);
-      }
+      const rows: Array<{ id: number }> = await dataSource.query(
+        `SELECT id FROM "public"."user" WHERE email = $1`,
+        [email],
+      );
+      expect(rows).toHaveLength(0);
     });
   });
 });

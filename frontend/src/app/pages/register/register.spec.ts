@@ -95,7 +95,7 @@ describe('HU-004: Register (frontend)', () => {
   });
 
   describe('Escenario 2: Rechazo por email duplicado (E17)', () => {
-    it('muestra el mensaje devuelto por el backend ante error 422 por email duplicado', () => {
+    it('muestra el mensaje devuelto por el backend ante error 409 por email duplicado', () => {
       completarFormularioValido({ email: 'tomas@mail.com' });
 
       component.onSubmit();
@@ -103,11 +103,11 @@ describe('HU-004: Register (frontend)', () => {
       const req = httpMock.expectOne(usersEndpoint);
       req.flush(
         {
-          statusCode: 422,
-          error: 'Unprocessable Entity',
+          statusCode: 409,
+          error: 'Conflict',
           message: 'El correo electronico ya esta registrado.',
         },
-        { status: 422, statusText: 'Unprocessable Entity' },
+        { status: 409, statusText: 'Conflict' },
       );
 
       expect(component.loading).toBe(false);
@@ -116,7 +116,7 @@ describe('HU-004: Register (frontend)', () => {
     });
   });
 
-  describe('Escenario 3: Rechazo por datos obligatorios faltantes o email inválido', () => {
+  describe('Escenario 3: Rechazo por datos obligatorios faltantes o formato inválido', () => {
     it('bloquea el envío si faltan campos obligatorios sin llamar al backend', () => {
       component.onSubmit();
 
@@ -146,7 +146,7 @@ describe('HU-004: Register (frontend)', () => {
       expect(component.errorMessage).toBe('Las contraseñas no coinciden.');
     });
 
-    it('muestra el mensaje de validación devuelto por el backend ante un 422', () => {
+    it('muestra el mensaje de validación devuelto por el backend ante un 400', () => {
       completarFormularioValido();
 
       component.onSubmit();
@@ -154,11 +154,11 @@ describe('HU-004: Register (frontend)', () => {
       const req = httpMock.expectOne(usersEndpoint);
       req.flush(
         {
-          statusCode: 422,
-          error: 'Unprocessable Entity',
+          statusCode: 400,
+          error: 'Bad Request',
           message: ['La contrasena debe tener al menos 6 caracteres.'],
         },
-        { status: 422, statusText: 'Unprocessable Entity' },
+        { status: 400, statusText: 'Bad Request' },
       );
 
       expect(component.loading).toBe(false);
@@ -168,8 +168,8 @@ describe('HU-004: Register (frontend)', () => {
     });
   });
 
-  describe('Escenario 5: Entrada malintencionada (SQLi / XSS)', () => {
-    it('muestra el mensaje de rechazo 422 del backend sin exponer detalles técnicos', () => {
+  describe('Escenario 5: Caracteres no permitidos (SQLi / XSS)', () => {
+    it('muestra el mensaje de validación 400 del backend sin exponer detalles técnicos', () => {
       completarFormularioValido({
         nombre: "' OR 1=1 --",
         apellido: "<script>alert('xss')</script>",
@@ -180,16 +180,16 @@ describe('HU-004: Register (frontend)', () => {
       const req = httpMock.expectOne(usersEndpoint);
       req.flush(
         {
-          statusCode: 422,
-          error: 'Unprocessable Entity',
-          message: 'Los datos ingresados contienen caracteres no permitidos.',
+          statusCode: 400,
+          error: 'Bad Request',
+          message: 'El nombre solo puede contener letras, espacios, apostrofes y guiones.',
         },
-        { status: 422, statusText: 'Unprocessable Entity' },
+        { status: 400, statusText: 'Bad Request' },
       );
 
       expect(component.loading).toBe(false);
       expect(component.errorMessage).toBe(
-        'Los datos ingresados contienen caracteres no permitidos.',
+        'El nombre solo puede contener letras, espacios, apostrofes y guiones.',
       );
     });
   });

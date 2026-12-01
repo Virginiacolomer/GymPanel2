@@ -11,6 +11,7 @@ import { UsuarioService } from './usuario.service';
 interface RegistrarEntrenadorPayload {
   nombre: string;
   apellido: string;
+  dni: string;
   email: string;
   password: string;
 }
@@ -43,6 +44,7 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
     const payload: RegistrarEntrenadorPayload = {
       nombre: 'Lucia',
       apellido: 'Mendez',
+      dni: '37654321',
       email: 'lucia@mail.com',
       password: 'Password123',
     };
@@ -61,6 +63,7 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
         id: 15,
         nombre: 'Lucia',
         apellido: 'Mendez',
+        dni: '37654321',
         email: 'lucia@mail.com',
         role: 'ENTRENADOR',
         estado: 'activo',
@@ -72,6 +75,7 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
       id: 15,
       nombre: 'Lucia',
       apellido: 'Mendez',
+      dni: '37654321',
       email: 'lucia@mail.com',
       role: 'ENTRENADOR',
       estado: 'activo',
@@ -87,6 +91,7 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
     const payload: RegistrarEntrenadorPayload = {
       nombre: 'Coach',
       apellido: 'Test',
+      dni: '36111222',
       email: 'coach@mail.com',
       password: 'Password123',
     };
@@ -100,7 +105,7 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
 
     const req403 = httpMock.expectOne(endpoint);
     req403.flush(
-      { message: 'No tienes permisos para realizar esta accion.' },
+      { message: 'No tienes permisos para registrar entrenadores.' },
       { status: 403, statusText: 'Forbidden' },
     );
     expect(statusRecibido).toBe(403);
@@ -119,7 +124,7 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
     expect(statusRecibido).toBe(401);
   });
 
-  it('Escenarios 4, 5 y 6: propaga error 422 ante email duplicado, validación o SQLi/XSS', () => {
+  it('Escenario 4 (E17): propaga error 409 ante email duplicado', () => {
     expect(typeof service.registrarEntrenador).toBe('function');
 
     let errorBody: { message?: string } | undefined;
@@ -127,8 +132,9 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
 
     service
       .registrarEntrenador!({
-        nombre: "' OR 1=1 --",
+        nombre: 'Sofia',
         apellido: 'Duplicada',
+        dni: '36111225',
         email: 'sofia@mail.com',
         password: 'Password123',
       })
@@ -142,10 +148,48 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
     const req = httpMock.expectOne(endpoint);
     req.flush(
       { message: 'El correo electronico ya esta registrado.' },
-      { status: 422, statusText: 'Unprocessable Entity' },
+      { status: 409, statusText: 'Conflict' },
     );
 
-    expect(statusRecibido).toBe(422);
+    expect(statusRecibido).toBe(409);
     expect(errorBody?.message).toBe('El correo electronico ya esta registrado.');
+  });
+
+  it('Escenarios 5 y 6: propaga error 400 ante datos inválidos o caracteres no permitidos', () => {
+    expect(typeof service.registrarEntrenador).toBe('function');
+
+    let errorBody: { message?: string[] } | undefined;
+    let statusRecibido = 0;
+
+    service
+      .registrarEntrenador!({
+        nombre: "' OR 1=1 --",
+        apellido: 'Coach',
+        dni: '123',
+        email: 'correo-invalido',
+        password: 'Password123',
+      })
+      .subscribe({
+        error: (err: { status: number; error: { message?: string[] } }) => {
+          statusRecibido = err.status;
+          errorBody = err.error;
+        },
+      });
+
+    const req = httpMock.expectOne(endpoint);
+    req.flush(
+      {
+        message: [
+          'El nombre solo puede contener letras, espacios, apostrofes y guiones.',
+          'El DNI debe tener 7 u 8 digitos, sin puntos.',
+        ],
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
+
+    expect(statusRecibido).toBe(400);
+    expect(errorBody?.message).toContain(
+      'El nombre solo puede contener letras, espacios, apostrofes y guiones.',
+    );
   });
 });

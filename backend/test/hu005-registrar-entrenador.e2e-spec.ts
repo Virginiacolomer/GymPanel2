@@ -34,6 +34,7 @@ describe('HU-005: Registrar entrenador (CU5) (e2e - TDD)', () => {
         .send({
           nombre: 'Lucia',
           apellido: 'Mendez',
+          dni: '37654321',
           email: email.toUpperCase(),
           password: PASSWORD,
         })
@@ -45,6 +46,7 @@ describe('HU-005: Registrar entrenador (CU5) (e2e - TDD)', () => {
         id: expect.any(Number),
         nombre: 'Lucia',
         apellido: 'Mendez',
+        dni: '37654321',
         email,
         role: 'ENTRENADOR',
         estado: 'activo',
@@ -92,6 +94,7 @@ describe('HU-005: Registrar entrenador (CU5) (e2e - TDD)', () => {
         .send({
           nombre: 'Coach',
           apellido: 'Prohibido',
+          dni: '36111222',
           email: fx.email('hu005-forbidden'),
           password: PASSWORD,
         })
@@ -110,6 +113,7 @@ describe('HU-005: Registrar entrenador (CU5) (e2e - TDD)', () => {
         .send({
           nombre: 'Coach',
           apellido: 'SinToken',
+          dni: '36111223',
           email: fx.email('hu005-no-auth'),
           password: PASSWORD,
         })
@@ -124,6 +128,7 @@ describe('HU-005: Registrar entrenador (CU5) (e2e - TDD)', () => {
         .send({
           nombre: 'Coach',
           apellido: 'TokenInvalido',
+          dni: '36111224',
           email: fx.email('hu005-bad-token'),
           password: PASSWORD,
         })
@@ -132,7 +137,7 @@ describe('HU-005: Registrar entrenador (CU5) (e2e - TDD)', () => {
   });
 
   describe('Escenario 4: Rechazo por email duplicado (E17)', () => {
-    it('rechaza con 422, informa que el email ya está registrado y no crea duplicado', async () => {
+    it('rechaza con 409, informa que el email ya está registrado y no crea duplicado', async () => {
       const existente = await fx.createCliente('activo');
 
       const res = await fx
@@ -142,10 +147,11 @@ describe('HU-005: Registrar entrenador (CU5) (e2e - TDD)', () => {
         .send({
           nombre: 'Sofia',
           apellido: 'Duplicada',
+          dni: '36111225',
           email: existente.email,
           password: PASSWORD,
         })
-        .expect(422);
+        .expect(409);
 
       const mensaje = Array.isArray(res.body.message)
         ? res.body.message.join(' ')
@@ -160,19 +166,27 @@ describe('HU-005: Registrar entrenador (CU5) (e2e - TDD)', () => {
     });
   });
 
-  describe('Escenario 5: Rechazo por datos obligatorios faltantes o email inválido', () => {
-    it('rechaza con 422 cuando faltan campos obligatorios', async () => {
+  describe('Escenario 5: Rechazo por datos obligatorios faltantes o formato inválido', () => {
+    it('rechaza con 400 cuando faltan campos obligatorios', async () => {
       const res = await fx
         .http()
         .post('/users/entrenadores')
         .set(entrenadorAuth())
         .send({})
-        .expect(422);
+        .expect(400);
 
-      expect(res.body.message).toBeDefined();
+      expect(res.body.message).toEqual(
+        expect.arrayContaining([
+          'El correo electronico es obligatorio.',
+          'El nombre es obligatorio.',
+          'El apellido es obligatorio.',
+          'El dni es obligatorio.',
+          'La contrasena es obligatoria.',
+        ]),
+      );
     });
 
-    it('rechaza con 422 cuando el email tiene formato inválido y no crea la cuenta', async () => {
+    it('rechaza con 400 cuando el email tiene formato inválido y no crea la cuenta', async () => {
       const emailInvalido = `coach-invalido-${fx.tag}`;
 
       await fx
@@ -182,10 +196,11 @@ describe('HU-005: Registrar entrenador (CU5) (e2e - TDD)', () => {
         .send({
           nombre: 'Martin',
           apellido: 'Coach',
+          dni: '36111226',
           email: emailInvalido,
           password: PASSWORD,
         })
-        .expect(422);
+        .expect(400);
 
       const rows: Array<{ id: number }> = await dataSource.query(
         `SELECT id FROM "public"."user" WHERE email = $1`,
@@ -193,10 +208,33 @@ describe('HU-005: Registrar entrenador (CU5) (e2e - TDD)', () => {
       );
       expect(rows).toHaveLength(0);
     });
+
+    it('rechaza con 400 cuando el DNI no tiene 7 u 8 dígitos y no crea la cuenta', async () => {
+      const email = fx.email('hu005-bad-dni');
+
+      await fx
+        .http()
+        .post('/users/entrenadores')
+        .set(entrenadorAuth())
+        .send({
+          nombre: 'Martin',
+          apellido: 'Coach',
+          dni: '123',
+          email,
+          password: PASSWORD,
+        })
+        .expect(400);
+
+      const rows: Array<{ id: number }> = await dataSource.query(
+        `SELECT id FROM "public"."user" WHERE email = $1`,
+        [email],
+      );
+      expect(rows).toHaveLength(0);
+    });
   });
 
-  describe('Escenario 6: Protección ante SQL Injection y XSS', () => {
-    it('rechaza con 422 una sentencia SQL en el campo email sin exponer detalles técnicos ni dañar la BD', async () => {
+  describe('Escenario 6: Protección ante caracteres no permitidos (SQLi / XSS)', () => {
+    it('rechaza con 400 una sentencia SQL en el campo email sin exponer detalles técnicos ni dañar la BD', async () => {
       const res = await fx
         .http()
         .post('/users/entrenadores')
@@ -204,10 +242,11 @@ describe('HU-005: Registrar entrenador (CU5) (e2e - TDD)', () => {
         .send({
           nombre: 'Martin',
           apellido: 'Coach',
+          dni: '36111227',
           email: "coach@mail.com'; DROP TABLE entrenadores;--",
           password: PASSWORD,
         })
-        .expect(422);
+        .expect(400);
 
       const cuerpo = JSON.stringify(res.body);
       expect(cuerpo).not.toMatch(/QueryFailedError|syntax error|stack/i);
@@ -215,7 +254,7 @@ describe('HU-005: Registrar entrenador (CU5) (e2e - TDD)', () => {
       await fx.http().get('/users').set(entrenadorAuth()).expect(200);
     });
 
-    it('sanitiza o rechaza con 422 payloads SQLi/XSS en nombre y apellido sin exponer detalles técnicos', async () => {
+    it('rechaza con 400 caracteres no permitidos (SQLi/XSS) en nombre y apellido sin exponer detalles técnicos', async () => {
       const email = fx.email('hu005-xss');
       const res = await fx
         .http()
@@ -224,19 +263,20 @@ describe('HU-005: Registrar entrenador (CU5) (e2e - TDD)', () => {
         .send({
           nombre: "' OR 1=1 -- <script>alert('xss')</script>",
           apellido: '<img src=x onerror=alert(1)>',
+          dni: '36111228',
           email,
           password: PASSWORD,
-        });
+        })
+        .expect(400);
 
-      expect([201, 422]).toContain(res.status);
       const cuerpo = JSON.stringify(res.body);
       expect(cuerpo).not.toMatch(/QueryFailedError|syntax error|stack/i);
 
-      if (res.status === 201) {
-        fx.trackUser(res.body.id);
-        expect(res.body.nombre).not.toMatch(/<script/i);
-        expect(res.body.apellido).not.toMatch(/onerror\s*=/i);
-      }
+      const rows: Array<{ id: number }> = await dataSource.query(
+        `SELECT id FROM "public"."user" WHERE email = $1`,
+        [email],
+      );
+      expect(rows).toHaveLength(0);
     });
   });
 });

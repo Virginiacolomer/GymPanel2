@@ -21,12 +21,12 @@ Como **usuario sin privilegios** quiero **poder crearme una cuenta nueva, ingres
 
 ## Criterios de aceptación (EARS)
 
-- **CA-004.1** Cuando un usuario completa el registro ingresando datos válidos (nombre, apellido, DNI, email con formato válido, contraseña) y confirma la operación, entonces el sistema debe crear el cliente con estado inicial CREADO, devolver código 201 con su identificador y datos (excluyendo la contraseña) e incluirlo en la lista de clientes pendientes de activación.
-- **CA-004.2** Si se intenta registrar un cliente con un email que ya existe en el sistema, entonces el sistema debe rechazar la operación con error 422 sin crear el registro e informar que el email ya está registrado (E17).
-- **CA-004.3** Si falta algún campo obligatorio o el formato del email es inválido, entonces el sistema debe rechazar la solicitud con error 422 y mostrar el mensaje de error devuelto por el backend.
+- **CA-004.1** Cuando un usuario completa el registro ingresando datos válidos (nombre y apellido con letras/espacios/apóstrofes/guiones, DNI de 7 u 8 dígitos sin puntos, email con formato válido y contraseña) y confirma la operación, entonces el sistema debe crear el cliente con estado inicial CREADO, devolver código 201 con su identificador y datos (excluyendo la contraseña) e incluirlo en la lista de clientes pendientes de activación.
+- **CA-004.2** Si se intenta registrar un cliente con un email que ya existe en el sistema, entonces el sistema debe rechazar la operación con error 409 sin crear el registro e informar que el email ya está registrado (E17).
+- **CA-004.3** Si falta algún campo obligatorio o el formato del email, nombre, apellido o DNI es inválido, entonces el sistema debe rechazar la solicitud con error 400 y mostrar el mensaje de error devuelto por el backend.
 - **CA-004.4** Mientras el cliente permanezca en estado CREADO, el sistema debe impedir el logueo y que se le asigne un plan o que registre sesiones. Si se intenta loguear, se debe mostrar: "Usuario pendiente de activación por un entrenador, consultar personalmente en el gimnasio" (R9, E18).
 - **CA-004.5** El sistema debe almacenar la contraseña del cliente únicamente como hash y nunca devolverla en las respuestas de la API (Paso 11 y Paso 12).
-- **CA-004.6** Si en los campos del formulario se ingresan entradas malintencionadas como consultas SQL o código ejecutable, entonces el sistema debe sanitizar la información o desestimar la solicitud con código 422.
+- **CA-004.6** Si en nombre, apellido, DNI o email se ingresan caracteres no permitidos (como etiquetas HTML, scripts o sentencias SQL), entonces el sistema debe rechazar la solicitud con error 400 mediante el mensaje de validación de formato correspondiente (sin mensajes especiales ni detalles técnicos), garantizando que las consultas a la base de datos sean parametrizadas y no se ejecute código.
 
 ## Pruebas de usuario
 

@@ -12,7 +12,7 @@
 
 ## Historia
 
-Como **entrenador** quiero **poder crear una cuenta nueva con ese rol para otro entrenador**, que queda directamente activa.
+Como **entrenador** quiero **poder crear una cuenta nueva con ese rol para otro entrenador, ingresando su nombre, apellido, DNI, email y contraseña**, que queda directamente activa.
 
 ## Reglas y escenarios que cubre
 
@@ -21,13 +21,13 @@ Como **entrenador** quiero **poder crear una cuenta nueva con ese rol para otro 
 
 ## Criterios de aceptación (EARS)
 
-- **CA-005.1** Cuando un entrenador autenticado completa el registro de un nuevo entrenador con datos válidos (nombre, apellido, email y contraseña) y confirma, entonces el sistema debe crear la cuenta con rol ENTRENADOR directamente activa, devolver código 201 con sus datos (sin la contraseña) y habilitarlo para iniciar sesión (CU5).
+- **CA-005.1** Cuando un entrenador autenticado completa el registro de un nuevo entrenador con datos válidos (nombre y apellido con letras/espacios/apóstrofes/guiones, DNI de 7 u 8 dígitos sin puntos, email con formato válido y contraseña) y confirma, entonces el sistema debe crear la cuenta con rol ENTRENADOR directamente activa, devolver código 201 con sus datos (sin la contraseña) y habilitarlo para iniciar sesión (CU5).
 - **CA-005.2** Si un usuario con rol cliente intenta registrar un entrenador, entonces el sistema debe rechazar la petición con código 403 e informar que no tiene permisos (R2).
 - **CA-005.3** Si un usuario sin sesión iniciada intenta registrar entrenadores, entonces el sistema debe rechazar la solicitud con código 401 y pedir iniciar sesión (E15).
-- **CA-005.4** Si el email ya existe en el sistema, entonces el sistema debe rechazar la operación con error 422 e informar que el email ya está registrado (E17).
-- **CA-005.5** Si falta algún campo obligatorio o el email es inválido, entonces el sistema debe rechazar la solicitud con error 422 y mostrar el mensaje del backend.
+- **CA-005.4** Si el email ya existe en el sistema, entonces el sistema debe rechazar la operación con error 409 e informar que el email ya está registrado (E17).
+- **CA-005.5** Si falta algún campo obligatorio o el formato del email, nombre, apellido o DNI es inválido, entonces el sistema debe rechazar la solicitud con error 400 y mostrar el mensaje del backend.
 - **CA-005.6** El sistema debe almacenar la contraseña únicamente como hash y nunca devolverla.
-- **CA-005.7** Si se ingresan entradas malintencionadas (SQL o código ejecutable), entonces el sistema debe sanitizarlas o desestimar la solicitud con código 422.
+- **CA-005.7** Si en nombre, apellido, DNI o email se ingresan caracteres no permitidos (como etiquetas HTML, scripts o sentencias SQL), entonces el sistema debe rechazar la solicitud con error 400 mediante el mensaje de validación de formato correspondiente (sin mensajes especiales ni detalles técnicos), garantizando que las consultas a la base de datos sean parametrizadas y no se ejecute código.
 
 ## Pruebas de usuario
 

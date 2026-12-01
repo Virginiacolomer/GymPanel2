@@ -254,11 +254,11 @@ describe('Dominio de Usuario', () => {
       expect(rolEntrenador.valor).toBe('ENTRENADOR');
     });
 
-    it('crea un entrenador con rol ENTRENADOR en estado directamente ACTIVO y sin plan asignado', () => {
+    it('crea un entrenador con rol ENTRENADOR en estado directamente ACTIVO, con DNI y sin plan asignado', () => {
       const entrenador = Usuario.nuevo({
         nombre: 'Martin',
         apellido: 'Suarez',
-        dni: '',
+        dni: '34567890',
         email: Email.crear('martin@mail.com'),
         passwordHash: '$2b$10$hash',
         rol: Rol.crear('ENTRENADOR'),
@@ -267,6 +267,7 @@ describe('Dominio de Usuario', () => {
 
       expect(entrenador.rol.valor).toBe('ENTRENADOR');
       expect(entrenador.estado.esActivo()).toBe(true);
+      expect(entrenador.dni).toBe('34567890');
       expect(entrenador.planEntrenamientoId).toBeNull();
     });
   });
