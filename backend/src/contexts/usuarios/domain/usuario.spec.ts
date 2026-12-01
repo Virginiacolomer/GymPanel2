@@ -138,4 +138,27 @@ describe('Dominio de Usuario', () => {
       ).toThrow(ReglaDeNegocioError);
     });
   });
+
+  describe('HU-005: Registrar entrenador (invariantes de dominio)', () => {
+    it('soporta el rol ENTRENADOR en el Value Object Rol', () => {
+      const rolEntrenador = Rol.crear('ENTRENADOR');
+      expect(rolEntrenador.valor).toBe('ENTRENADOR');
+    });
+
+    it('crea un entrenador con rol ENTRENADOR en estado directamente ACTIVO y sin plan asignado', () => {
+      const entrenador = Usuario.nuevo({
+        nombre: 'Martin',
+        apellido: 'Suarez',
+        dni: '',
+        email: Email.crear('martin@mail.com'),
+        passwordHash: '$2b$10$hash',
+        rol: Rol.crear('ENTRENADOR'),
+        estado: EstadoUsuario.activo(),
+      });
+
+      expect(entrenador.rol.valor).toBe('ENTRENADOR');
+      expect(entrenador.estado.esActivo()).toBe(true);
+      expect(entrenador.planEntrenamientoId).toBeNull();
+    });
+  });
 });
