@@ -1,3 +1,5 @@
+import { ListarCatalogoEjercicios } from './application/listar-catalogo-ejercicios';
+import { CatalogoEjerciciosController } from './presentation/catalogo-ejercicios.controller';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthGuardsModule } from '../auth';
@@ -30,7 +32,7 @@ import { ConsultarEjercicios } from './application/consultar-ejercicios';
     TypeOrmModule.forFeature([EjercicioOrmEntity, GrupoMuscularOrmEntity]),
     AuthGuardsModule,
   ],
-  controllers: [EjerciciosController],
+  controllers: [EjerciciosController, CatalogoEjerciciosController],
   providers: [
     {
       provide: EJERCICIO_REPOSITORY,
@@ -55,6 +57,7 @@ import { ConsultarEjercicios } from './application/consultar-ejercicios';
     ListarGruposMuscularesResumen,
     BuscarGrupoMuscularPorId,
     ListarEjerciciosPorGrupo,
+    ListarCatalogoEjercicios,
     { provide: EJERCICIOS_QUERY, useClass: ConsultarEjercicios },
   ],
   // EJERCICIOS_QUERY: puerto para otros contextos (Planes, CU6).

@@ -3,12 +3,24 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Ejercicio } from '../domain/ejercicio';
 import {
+  EjercicioCatalogoItem,
   EjercicioRepository,
   EjercicioResumenDto,
 } from '../domain/ejercicio.repository';
 import { NombreEjercicio } from '../domain/nombre-ejercicio.vo';
 import { EjercicioOrmEntity } from './ejercicio.orm-entity';
 import { GrupoMuscularOrmEntity } from './grupo-muscular.orm-entity';
+
+const ACENTOS_ORIGEN = 'áéíóúüàèìòùâêîôû';
+const ACENTOS_DESTINO = 'aeiouuaeiouaeiou';
+
+function normalizarFiltro(texto: string): string {
+  return texto
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
 
 @Injectable()
 export class TypeOrmEjercicioRepository implements EjercicioRepository {
@@ -27,6 +39,7 @@ export class TypeOrmEjercicioRepository implements EjercicioRepository {
     const ormEntity = this.repo.create({
       id: ejercicio.id > 0 ? ejercicio.id : undefined,
       nombre: ejercicio.nombre.valor,
+      descripcion: ejercicio.descripcion,
       imagenUrl: ejercicio.imagenUrl,
       grupoMuscular: grupo ?? undefined,
       grupoMuscularId: ejercicio.grupoMuscularId,
@@ -37,6 +50,7 @@ export class TypeOrmEjercicioRepository implements EjercicioRepository {
     return Ejercicio.crear({
       id: saved.id,
       nombre: NombreEjercicio.reconstruir(saved.nombre),
+      descripcion: saved.descripcion ?? null,
       grupoMuscularId: saved.grupoMuscularId ?? saved.grupoMuscular.id,
       imagenUrl: saved.imagenUrl,
     });
@@ -55,6 +69,7 @@ export class TypeOrmEjercicioRepository implements EjercicioRepository {
     return Ejercicio.crear({
       id: found.id,
       nombre: NombreEjercicio.reconstruir(found.nombre),
+      descripcion: found.descripcion ?? null,
       grupoMuscularId: found.grupoMuscularId ?? found.grupoMuscular.id,
       imagenUrl: found.imagenUrl,
     });
@@ -70,10 +85,43 @@ export class TypeOrmEjercicioRepository implements EjercicioRepository {
       Ejercicio.crear({
         id: entity.id,
         nombre: NombreEjercicio.reconstruir(entity.nombre),
+        descripcion: entity.descripcion ?? null,
         grupoMuscularId: entity.grupoMuscularId ?? entity.grupoMuscular.id,
         imagenUrl: entity.imagenUrl,
       }),
     );
+  }
+
+  async buscarCatalogo(
+    filtroNombre?: string,
+  ): Promise<EjercicioCatalogoItem[]> {
+    const qb = this.repo
+      .createQueryBuilder('ejercicio')
+      .select([
+        'ejercicio.id AS id',
+        'ejercicio.nombre AS nombre',
+        'ejercicio.descripcion AS descripcion',
+        'ejercicio.imagen_url AS imagen',
+        'ejercicio."grupoMuscularId" AS "grupoMuscularId"',
+      ])
+      .orderBy('ejercicio.nombre', 'ASC');
+
+    const filtroNormalizado = filtroNombre
+      ? normalizarFiltro(filtroNombre)
+      : '';
+
+    if (filtroNormalizado.length > 0) {
+      qb.where(
+        `TRANSLATE(LOWER(ejercicio.nombre), :origen, :destino) LIKE :patron`,
+        {
+          origen: ACENTOS_ORIGEN,
+          destino: ACENTOS_DESTINO,
+          patron: `%${filtroNormalizado}%`,
+        },
+      );
+    }
+
+    return qb.getRawMany<EjercicioCatalogoItem>();
   }
 
   async buscarPorGrupoMuscularId(
