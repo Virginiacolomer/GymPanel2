@@ -6,7 +6,7 @@ Facilita: Simona (owner de specs). Participan los 7 integrantes.
 
 - **Qué se estima:** complejidad, esfuerzo e incertidumbre de la historia completa (back, front y tests), **no horas** (AGENTS.md, sección 10).
 - **Escala:** Fibonacci modificada: 1, 2, 3, 5, 8, 13, 21 y **?** (no sé). Si una historia da 21 o más, se divide.
-- **Historia de referencia:** se elige al empezar una historia chica y bien entendida, y se le asigna 2 o 3 puntos. Candidata: **HU-005 Consultar clientes** (CU3), porque ya está hecha y todos saben qué incluye. El resto se estima comparando con ella.
+- **Historia de referencia:** se elige al empezar una historia chica y bien entendida, y se le asigna 2 o 3 puntos. Candidata: **HU-003 Consulta de clientes y ciclo de estado** (CU3), porque ya está hecha y todos saben qué incluye. El resto se estima comparando con ella.
 - **Definition of Ready** (una historia se estima solo si cumple todo):
   - [ ] Tiene historia, criterios EARS con ID y al menos una prueba de usuario por criterio.
   - [ ] Las reglas y escenarios que cubre están identificados.
@@ -28,17 +28,17 @@ Fecha de la sesión: ____ · Historia de referencia: ____ = ____ puntos
 
 | HU | Historia | Responsable | Ronda 1 (Esteban / Simona / Bianca / Virginia / Elbi / Victoria / Lourdes) | Ronda 2 | Consenso | Supuestos y motivos |
 |---|---|---|---|---|---|---|
-| HU-001 | Registrar cliente | Esteban | | | | |
-| HU-002 | Registrar entrenador y permisos | Esteban | | | | |
-| HU-003 | Activación, baja y reactivación | Simona | | | | |
-| HU-004 | Catálogo de ejercicios | Bianca | | | | |
-| HU-005 | Consultar clientes | Simona | | | | |
+| HU-001 | Consultar ejercicios | Bianca | | | | |
+| HU-002 | Registrar ejercicio | Bianca | | | | |
+| HU-003 | Consulta de clientes y ciclo de estado | Simona | | | | |
+| HU-004 | Registrar cliente | Esteban | | | | |
+| HU-005 | Registrar entrenador | Esteban | | | | |
 | HU-006 | Crear y asignar plan | Virginia / Elbi | | | | |
 | HU-007 | Consultar plan vigente | Elbi | | | | |
 | HU-008 | Registrar sesión (core) | Victoria | | | | |
 | HU-009 | Historial de sesiones | Lourdes | | | | |
 | HU-010 | Calculadora de 1RM | Lourdes | | | | |
-| HU-011 | Evaluaciones mensuales | Lourdes | | | | |
+| HU-011 | Evolución física opcional | Lourdes | | | | |
 | **Total** | | | | | | |
 
 ## Después de estimar

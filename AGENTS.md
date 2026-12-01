@@ -395,11 +395,11 @@ Reglas de negocio vigentes (R1–R11) y escenarios E1–E20 están en el anális
 El equipo decidió incorporar al MVP **solo dos** herramientas, cada una con su historia de usuario:
 
 1. **Calculadora de 1RM (CU10, `specs/HU-010`)**: estima la carga máxima para una repetición con la fórmula de Epley, `1RM = carga × (1 + repeticiones / 30)`. Es precisa hasta unas 10 repeticiones; el resultado se redondea hacia abajo de a 2,5 kg. También muestra cargas equivalentes para otras repeticiones objetivo.
-2. **Evaluaciones mensuales (CU11, `specs/HU-011`)**: registro y consulta de mediciones físicas del cliente (peso corporal, altura, medidas, resistencia, fuerza) con su evolución en el tiempo.
+2. **Evolución física opcional (CU11, `specs/HU-011`)**: el cliente registra, si quiere, sus mediciones mes a mes (peso corporal, cintura y notas) y ve su evolución. No es obligatorio para entrenar.
 
 **Fuera del MVP (deuda técnica DT-11):** la *Calculadora de Carga Sugerida* para un ejercicio nuevo del mismo grupo muscular (antes "peso sugerido"). Requiere definir qué es un ejercicio "equivalente" y tener historial suficiente.
 
-Las herramientas son **orientativas** y no reemplazan al entrenador: dejarlo explícito en las reglas y en la interfaz. Contexto: se decide en el plan de implementación de cada historia (dentro de Sesiones o un contexto nuevo "Progreso").
+Las herramientas son **orientativas** y no reemplazan al entrenador: dejarlo explícito en las reglas y en la interfaz. La calculadora de 1RM se resuelve en el frontend, sin guardar datos (HU-010). Para CU11 el contexto se decide en su plan de implementación (dentro de Sesiones o un contexto nuevo "Progreso").
 
 ---
 
@@ -566,7 +566,7 @@ Variables de entorno: `backend/.env.example`.
 | DT-09 | `user_role_enum` puede conservar `SUPERADMIN` en bases viejas | BD | Postgres no permite borrar un valor de enum sin recrear el tipo; no afecta al código | 7 |
 | DT-10 | Tests unitarios con `--passWithNoTests` | Pruebas | Quitar el flag cuando haya tests en todos los contextos | 6 |
 | DT-11 | Calculadora de Carga Sugerida fuera del MVP | Alcance / funcionalidad | Sugerir la carga para un ejercicio nuevo del mismo grupo muscular. Se posterga: falta definir "ejercicio equivalente" y tener historial suficiente | Lourdes (registro) |
-| DT-12 | Rol Administrador sin definir en el MVP | Alcance / dominio | El análisis lo marca "a definir" (R2, Paso 12). Hoy existe `ADMIN` y se crea por seed; falta decidir si se distingue del Entrenador | Equipo |
+| DT-12 | Rol Administrador fuera del MVP | Alcance / dominio | R2 actualizada: un entrenador autenticado registra a otros entrenadores. En el futuro podrá restringirse a un Administrador. Hoy el código tiene `ADMIN` (creado por seed), que hace de entrenador hasta que exista el rol (HU-005) | Equipo |
 
 ---
 
@@ -576,12 +576,12 @@ Cada integrante es dueño de una vertical completa (especificación + backend + 
 
 | Integrante | Historias / casos de uso | Rol transversal |
 |---|---|---|
-| Esteban (Persona 1) | HU-001 (CU4 Registrar cliente), HU-002 (CU5 Registrar entrenador), login y permisos por rol | Arquitecto / guardián del dominio (Parte 1, Paso 12, decisiones de modelado) |
-| Simona (Persona 2) | HU-003 (activación y baja del cliente), HU-005 (CU3 Consultar clientes) | Owner de specs (`AGENTS.md`, `specs/`) y Planning Poker |
-| Bianca (Persona 3) | HU-004 (CU1 y CU2 Catálogo de ejercicios) | Release manager y Git flow (ramas, commits, revisión cruzada) |
+| Esteban (Persona 1) | HU-004 (CU4 Registrar cliente), HU-005 (CU5 Registrar entrenador), login y permisos por rol | Arquitecto / guardián del dominio (Parte 1, Paso 12, decisiones de modelado) |
+| Simona (Persona 2) | HU-003 (CU3 Consulta de clientes y ciclo de estado: activar, dar de baja, reactivar) | Owner de specs (`AGENTS.md`, `specs/`) y Planning Poker |
+| Bianca (Persona 3) | HU-001 (CU1 Consultar ejercicios), HU-002 (CU2 Registrar ejercicio) | Release manager y Git flow (ramas, commits, revisión cruzada) |
 | Virginia (Persona 4) | HU-006 backend (CU6 Crear y asignar plan) | Métricas y OKRs |
 | Elbi (Persona 5) | HU-006 frontend, HU-007 (CU7 Consultar plan vigente) | QA y matriz de trazabilidad |
 | Victoria (Persona 6) | HU-008 (CU8 Registrar sesión, core) | Project manager (tablero y retrospectiva) |
-| Lourdes (Persona 7) | HU-009 (CU9 Historial), HU-010 (CU10 1RM), HU-011 (CU11 Evaluaciones mensuales) | Registro de uso de IA y ensamblado del PDF final |
+| Lourdes (Persona 7) | HU-009 (CU9 Historial), HU-010 (CU10 1RM), HU-011 (CU11 Evolución física) | Registro de uso de IA y ensamblado del PDF final |
 
-Índice de historias: `specs/README.md`. Estimaciones: `specs/planning-poker.md`.
+Numeración: una historia por caso de uso (HU-001 = CU1 … HU-011 = CU11). Índice de historias: `specs/README.md`. Estimaciones: `specs/planning-poker.md`.
