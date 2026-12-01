@@ -99,6 +99,15 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: { role: 'CLIENTE' },
   },
+  {
+    path: 'calculadora-1rm',
+    loadComponent: () =>
+      import('./features/sesiones/pages/calculadora-1rm/calculadora-1rm').then(
+        (m) => m.Calculadora1RmPage,
+      ),
+    canActivate: [authGuard],
+    data: { role: 'CLIENTE' },
+  },
 
   // Comodin: cualquier URL no existente redirige al home
   { path: '**', redirectTo: '' },
