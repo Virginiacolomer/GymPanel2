@@ -8,33 +8,20 @@ export function aRespuestaDePlanDeCliente({
   clienteId,
   plan,
 }: PlanCreadoYAsignado) {
-  const { ejercicios, prescripciones } = plan.semana;
-
-  const dias = ejercicios.flatMap((idsDelDia, index) =>
-    idsDelDia
-      ? [
-          {
-            numero_dia: index + 1,
-            ejercicios: idsDelDia.map((ejercicioId, posicion) => {
-              const prescripcion = prescripciones[index]?.[posicion] ?? null;
-              return {
-                ejercicio_id: ejercicioId,
-                series: prescripcion?.series ?? null,
-                repeticiones: prescripcion?.repeticiones ?? null,
-                carga_kg: prescripcion?.cargaKg ?? null,
-              };
-            }),
-          },
-        ]
-      : [],
-  );
-
   return {
     id: planId,
     cliente_id: clienteId,
     nombre: plan.nombre,
     descripcion: plan.descripcion,
     estado: 'VIGENTE' as const,
-    dias,
+    dias: plan.semana.dias().map((dia) => ({
+      numero_dia: dia.numeroDia,
+      ejercicios: dia.ejercicios.map(({ ejercicioId, prescripcion }) => ({
+        ejercicio_id: ejercicioId,
+        series: prescripcion?.series ?? null,
+        repeticiones: prescripcion?.repeticiones ?? null,
+        carga_kg: prescripcion?.cargaKg ?? null,
+      })),
+    })),
   };
 }

@@ -2,6 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { App } from 'supertest/types';
 import { DataSource } from 'typeorm';
 import { createTestApp, Fixtures } from './support/test-app';
+import { PLANES_QUERY, type PlanesQuery } from '../src/contexts/planes';
 
 // CU6 / HU-006: crear y asignar un plan a un cliente (POST /planes).
 describe('Crear y asignar plan, CU6 (e2e)', () => {
@@ -130,6 +131,47 @@ describe('Crear y asignar plan, CU6 (e2e)', () => {
         repeticiones: [['4x8 60 kg'], ['4x8'], null, null, null, null, null],
       },
     });
+  });
+
+  it('PlanesQuery (para CU8): devuelve el plan vigente del cliente, o null si no tiene (E13)', async () => {
+    const planesQuery = app.get<PlanesQuery>(PLANES_QUERY);
+    const cliente = await fx.createCliente('activo');
+    expect(await planesQuery.buscarPlanVigente(cliente.id)).toBeNull();
+
+    const anterior = await crear(body(cliente.id)).expect(201);
+    const nuevo = await crear(body(cliente.id)).expect(201);
+
+    const vigente = await planesQuery.buscarPlanVigente(cliente.id);
+    expect(vigente).toEqual({
+      planId: nuevo.body.id,
+      nombre: nuevo.body.nombre,
+      cantidadDias: 2,
+      dias: [
+        {
+          numeroDia: 1,
+          ejercicios: [
+            {
+              ejercicioId: sentadilla,
+              series: 4,
+              repeticiones: 8,
+              cargaKg: 60,
+            },
+          ],
+        },
+        {
+          numeroDia: 2,
+          ejercicios: [
+            {
+              ejercicioId: pressBanca,
+              series: 4,
+              repeticiones: 8,
+              cargaKg: null,
+            },
+          ],
+        },
+      ],
+    });
+    expect(vigente?.planId).not.toBe(anterior.body.id);
   });
 
   it('E16: el plan nuevo queda VIGENTE y el anterior pasa a REEMPLAZADO', async () => {

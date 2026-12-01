@@ -78,6 +78,8 @@ Assignments live in `asignacion_plan` (cliente, plan, `estado` `VIGENTE`/`REEMPL
 
 CU6 is `POST /planes` (snake_case body: `cliente_id`, `nombre`, `dias[].numero_dia`, `dias[].ejercicios[]` with `ejercicio_id`, `series`, `repeticiones`, `carga_kg`): creates the client's plan and assigns it. R4 (plan days <= the client's days per week) is checked before saving in `POST /planes`, when assigning a template and when editing a user's plan (`PlanEntrenamiento.verificarDiasDelCliente`). Clients without `dias_semana` are not checked (DT-16).
 
+Other contexts read the client's vigente plan through the `PlanesQuery` port (token `PLANES_QUERY`, framework-free types in `contexts/planes/contrato.ts`, exported by `PlanesModule`): `buscarPlanVigente(clienteId)` returns `{ planId, nombre, cantidadDias, dias[{ numeroDia, ejercicios[{ ejercicioId, series, repeticiones, cargaKg }] }] }` or `null` (E13). It does not check the client's state; that is `UsuariosQuery.buscarEstadoPorId`.
+
 ### Frontend: routing, auth state, HTTP
 
 Routes (`app.routes.ts`) are gated by two guards: `authGuard` (`data: { role: 'ADMIN' | 'CLIENTE' }`) blocks unauthenticated/wrong-role access with a `window.alert` + redirect; `publicGuard` on public routes force-logs-out a logged-in user only when navigating home *from* `/menu-admin` or `/menu-cliente` (or with `?fromMenu=1`) — otherwise it redirects a logged-in user to their role's menu. Session (`accessToken` + `currentUser`) lives in `AuthStateService`, backed by `localStorage` (wrapped in try/catch since SSR has no `localStorage`).

@@ -379,7 +379,7 @@ Para cada módulo/archivo revisado, producir hallazgos con este formato:
 | Contexto | Tipo | Dueño de | Puerto que expone |
 |---|---|---|---|
 | Sesiones | **Core** | Sesión de entrenamiento, ejercicios realizados, historial y progreso | `SesionesQuery` (a definir) |
-| Planes | Soporte | Plan, días del plan, asignación, estado (VIGENTE/REEMPLAZADO) | `PlanesQuery` (a definir cuando alguien lo necesite) |
+| Planes | Soporte | Plan, días del plan, asignación, estado (VIGENTE/REEMPLAZADO) | `PlanesQuery.buscarPlanVigente` (**implementado**, en `contexts/planes/contrato.ts`; lo usa Sesiones para E13 y el día del plan) |
 | Usuarios | Soporte | Cliente/entrenador, roles, estado (CREADO/ACTIVO/BAJA), credenciales | `UsuariosQuery.buscarPorEmail` (**implementado**) |
 | Ejercicios | Soporte | Nombre, descripción, grupo muscular e imagen | `EjerciciosQuery` (a definir cuando alguien lo necesite) |
 | Auth | Soporte | Login, JWT, guards | usa `UsuariosQuery` (no el repo de usuarios) |

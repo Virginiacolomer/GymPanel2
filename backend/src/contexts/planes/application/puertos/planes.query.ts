@@ -1,0 +1,32 @@
+// Puerto que Planes expone a otros contextos (AGENTS.md seccion 13). Primer
+// consumidor: Sesiones (CU8) para validar plan vigente y dia del plan (E13).
+// Sin NestJS ni TypeORM: se importa desde contexts/planes/contrato.ts.
+export const PLANES_QUERY = Symbol('PLANES_QUERY');
+
+export interface EjercicioPlanificadoVigente {
+  ejercicioId: number;
+  // null solo en planes viejos cuyo texto de repeticiones no se pudo leer.
+  series: number | null;
+  repeticiones: number | null;
+  // Opcional: la indica el entrenador.
+  cargaKg: number | null;
+}
+
+export interface DiaDelPlanVigente {
+  // 1..cantidadDias
+  numeroDia: number;
+  ejercicios: EjercicioPlanificadoVigente[];
+}
+
+export interface PlanVigente {
+  planId: number;
+  nombre: string;
+  cantidadDias: number;
+  dias: DiaDelPlanVigente[];
+}
+
+export interface PlanesQuery {
+  // null si el cliente no tiene plan VIGENTE (E13). No valida el estado del
+  // cliente: eso es de Usuarios (UsuariosQuery.buscarEstadoPorId, R8).
+  buscarPlanVigente(clienteId: number): Promise<PlanVigente | null>;
+}

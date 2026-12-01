@@ -17,6 +17,12 @@ export interface EjercicioPlanificado {
   prescripcion: Prescripcion;
 }
 
+// Dia del plan como se lee de un plan guardado.
+export interface DiaDelPlan {
+  numeroDia: number;
+  ejercicios: Array<{ ejercicioId: number; prescripcion: Prescripcion | null }>;
+}
+
 // Dia del plan tal como lo arma el entrenador (CU6).
 export interface DatosDiaPlan {
   numeroDia: number;
@@ -149,6 +155,25 @@ export class SemanaDeEntrenamiento extends ValueObject<SemanaProps> {
 
   get prescripciones(): PrescripcionesPorDia {
     return this.props.prescripciones;
+  }
+
+  // Los dias activos (DiaPlan, Paso 7) numerados desde 1, con cada ejercicio
+  // planificado y su prescripcion (null si era texto que no se pudo leer).
+  dias(): DiaDelPlan[] {
+    return this.props.ejercicios.flatMap((idsDelDia, index) =>
+      idsDelDia
+        ? [
+            {
+              numeroDia: index + 1,
+              ejercicios: idsDelDia.map((ejercicioId, posicion) => ({
+                ejercicioId,
+                prescripcion:
+                  this.props.prescripciones[index]?.[posicion] ?? null,
+              })),
+            },
+          ]
+        : [],
+    );
   }
 
   // R6 / E5: un ejercicio aparece una sola vez en todo el plan, no solo dentro
