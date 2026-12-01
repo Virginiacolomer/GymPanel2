@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { timeout } from 'rxjs/operators';
+import { map, timeout } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
 import {
   CatalogoEjercicio,
@@ -17,6 +17,7 @@ import {
   UpdateGrupoMuscularRequest,
   UpdateGrupoMuscularResponse,
   UploadEjercicioImagenResponse,
+  EjercicioCatalogoApiItem,
 } from '../models/ejercicio.model';
 
 export type {
@@ -33,6 +34,7 @@ export type {
   UpdateGrupoMuscularRequest,
   UpdateGrupoMuscularResponse,
   UploadEjercicioImagenResponse,
+  EjercicioCatalogoApiItem,
 };
 
 @Injectable({ providedIn: 'root' })
@@ -40,6 +42,25 @@ export class EjercicioService {
   private readonly http = inject(HttpClient);
   private readonly apiBaseUrl = environment.apiBaseUrl.replace(/\/+$/, '');
 
+  listarCatalogo(nombre?: string): Observable<CatalogoEjercicio[]> {
+    const filtro = nombre?.trim();
+    const params = filtro ? new HttpParams().set('nombre', filtro) : undefined;
+
+    return this.http
+      .get<EjercicioCatalogoApiItem[]>(`${this.apiBaseUrl}/ejercicios`, { params })
+      .pipe(
+        timeout(10000),
+        map((items) =>
+          items.map((item) => ({
+            id: item.id,
+            nombre: item.nombre,
+            descripcion: item.descripcion ?? undefined,
+            imagenUrl: item.imagen,
+            grupoMuscularId: item.grupo_muscular_id ?? undefined,
+          })),
+        ),
+      );
+  }
   getCatalogoGruposMusculares(): Observable<CatalogoGrupoMuscular[]> {
     return this.http.get<CatalogoGrupoMuscular[]>(
       `${this.apiBaseUrl}/plan-entrenamiento/grupos-musculares?_t=${Date.now()}`,

@@ -1,6 +1,25 @@
-import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  ElementRef,
+  OnInit,
+  ViewChild,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { catchError, finalize, map, timeout } from 'rxjs';
+import {
+  Subject,
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  finalize,
+  map,
+  of,
+  switchMap,
+  timeout,
+} from 'rxjs';
 import { PageHeaderCompactComponent } from '../../shared/page-header-compact/page-header-compact';
 import { PageBgComponent } from '../../shared/page-bg/page-bg';
 import {
@@ -42,6 +61,8 @@ const MAX_IMAGEN_SIZE_BYTES = 5 * 1024 * 1024;
 export class CrearEjercicios implements OnInit {
   @ViewChild('imagenFileInput') imagenFileInputRef!: ElementRef<HTMLInputElement>;
 
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly catalogoSearch$ = new Subject<string>();
   private readonly planEntrenamientoApiService = inject(PlanEntrenamientoApiService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly ejercicioMetaStorageService = inject(EjercicioMetaStorageService);
@@ -60,6 +81,11 @@ export class CrearEjercicios implements OnInit {
   gruposMusculares: CatalogoGrupoMuscularResumen[] = [];
   selectedGrupoId: number | null = null;
   selectedEjercicios: CatalogoEjercicio[] = [];
+  catalogoBusquedaResultados: CatalogoEjercicio[] | null = null;
+
+  get ejerciciosVisibles(): CatalogoEjercicio[] {
+    return this.catalogoBusquedaResultados ?? this.selectedEjercicios;
+  }
 
   isLoadingGrupos = false;
   isLoadingGrupoDetalle = false;
@@ -115,6 +141,36 @@ export class CrearEjercicios implements OnInit {
   }
 
   ngOnInit(): void {
+    this.catalogoSearch$
+      .pipe(
+        map((termino) => termino.trim()),
+        debounceTime(250),
+        distinctUntilChanged(),
+        switchMap((termino) => {
+          if (!termino) {
+            return of(null);
+          }
+          return this.planEntrenamientoApiService.listarCatalogo(termino).pipe(
+            timeout(this.requestTimeoutMs),
+            catchError((err) => {
+              console.warn('Error al buscar en el catalogo de ejercicios:', err);
+              return of(null);
+            }),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((resultados) => {
+        this.catalogoBusquedaResultados = resultados
+          ? resultados.map((ej) => ({
+            ...this.ejercicioMetaStorageService.enrichEjercicio(ej, ej.grupoMuscularId),
+            descripcion:
+              ej.descripcion ?? this.ejercicioMetaStorageService.getMeta(ej.id)?.descripcion,
+          }))
+          : null;
+        this.cdr.detectChanges();
+      });
+
     this.loadGruposMusculares();
   }
 
@@ -323,6 +379,15 @@ export class CrearEjercicios implements OnInit {
     this.selectedGrupoId = grupoId;
     this.loadSelectedGrupoDetalle();
     this.cdr.detectChanges();
+    this.catalogoBusquedaResultados = null;
+  }
+
+  onCatalogoSearchChange(termino: string): void {
+    if (!termino.trim()) {
+      this.catalogoBusquedaResultados = null;
+      this.cdr.detectChanges();
+    }
+    this.catalogoSearch$.next(termino);
   }
 
   private loadSelectedGrupoDetalle(options?: { silent?: boolean }): void {
@@ -475,8 +540,8 @@ export class CrearEjercicios implements OnInit {
           this.gruposMusculares = existsRealGroup
             ? groupsWithoutOptimistic
             : [...groupsWithoutOptimistic, { id: response.id, nombre: response.nombre }].sort(
-                (a, b) => a.nombre.localeCompare(b.nombre),
-              );
+              (a, b) => a.nombre.localeCompare(b.nombre),
+            );
 
           this.selectedGrupoId = response.id;
           this.selectedEjercicios = [];

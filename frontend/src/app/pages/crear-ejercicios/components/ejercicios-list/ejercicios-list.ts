@@ -8,6 +8,14 @@ export type EjercicioCategoria = 'TODOS' | 'CON_PESO' | 'SIN_PESO' | 'EN_MAQUINA
 export type ViewMode = 'grid' | 'list';
 export type SortOrder = 'asc' | 'desc';
 
+function normalizarTexto(texto: string): string {
+  return texto
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
 @Component({
   selector: 'app-ejercicios-list',
   standalone: true,
@@ -37,6 +45,7 @@ export class EjerciciosListComponent {
   readonly uploadImage = output<CatalogoEjercicio>();
   readonly deleteEjercicio = output<CatalogoEjercicio>();
   readonly saveEdit = output<{ id: number; nombre: string }>();
+  readonly searchChange = output<string>();
 
   // Filter & Search & View State
   readonly searchQuery = signal<string>('');
@@ -65,13 +74,13 @@ export class EjerciciosListComponent {
   // Lista filtrada y ordenada
   readonly displayedEjercicios = computed(() => {
     let list = [...this.ejercicios()];
-    const query = this.searchQuery().trim().toLowerCase();
+    const query = normalizarTexto(this.searchQuery());
     const cat = this.selectedCategory();
     const sort = this.sortOrder();
 
-    // 1. Filtro de búsqueda
+    // 1. Filtro de búsqueda (sin distinguir mayúsculas ni tildes)
     if (query) {
-      list = list.filter((ej) => ej.nombre.toLowerCase().includes(query));
+      list = list.filter((ej) => normalizarTexto(ej.nombre).includes(query));
     }
 
     // 2. Filtro de categoría
@@ -144,10 +153,12 @@ export class EjerciciosListComponent {
 
   onSearchChange(val: string): void {
     this.searchQuery.set(val);
+    this.searchChange.emit(val);
   }
 
   clearSearch(): void {
     this.searchQuery.set('');
+    this.searchChange.emit('');
   }
 
   toggleMenu(ejercicioId: number, event: MouseEvent): void {

@@ -11,91 +11,53 @@
         <div class="ejercicios-columns">
           <!-- Columna 1: Panel de Grupos Musculares -->
           <div class="column-grupos-wrapper">
-            <app-grupos-musculares-panel
-              [gruposMusculares]="gruposMusculares"
-              [selectedGrupoId]="selectedGrupoId"
-              [selectedGrupoNombre]="selectedGrupoNombre"
-              [isLoadingGrupos]="isLoadingGrupos"
-              [isUpdatingGrupo]="isUpdatingGrupo"
-              [isCreatingGrupo]="isCreatingGrupo"
-              [loadingError]="loadingError"
-              [feedbackMessage]="grupoFeedbackMessage"
-              [feedbackType]="grupoFeedbackType"
-              (grupoSelected)="onGrupoChange($event)"
-              (openCreateGrupo)="openCreateGrupoModal()"
+            <app-grupos-musculares-panel [gruposMusculares]="gruposMusculares" [selectedGrupoId]="selectedGrupoId"
+              [selectedGrupoNombre]="selectedGrupoNombre" [isLoadingGrupos]="isLoadingGrupos"
+              [isUpdatingGrupo]="isUpdatingGrupo" [isCreatingGrupo]="isCreatingGrupo" [loadingError]="loadingError"
+              [feedbackMessage]="grupoFeedbackMessage" [feedbackType]="grupoFeedbackType"
+              (grupoSelected)="onGrupoChange($event)" (openCreateGrupo)="openCreateGrupoModal()"
               (openEditGrupo)="openEditGrupoModal($event)"
-              (retryLoadGrupos)="loadGruposMusculares()"
-            ></app-grupos-musculares-panel>
+              (retryLoadGrupos)="loadGruposMusculares()"></app-grupos-musculares-panel>
           </div>
 
           <!-- Columna 2: Ejercicios del grupo seleccionado -->
           <div class="column-ejercicios-wrapper">
-            <app-ejercicios-list
-              [ejercicios]="selectedEjercicios"
-              [selectedGrupoId]="selectedGrupoId"
-              [selectedGrupoNombre]="selectedGrupoNombre"
-              [isLoadingGrupoDetalle]="isLoadingGrupoDetalle"
-              [hasLoadedGrupoDetalle]="hasLoadedGrupoDetalle"
-              [isUpdatingEjercicio]="isUpdatingEjercicio"
-              [isDeletingEjercicio]="isDeletingEjercicio"
-              [pendingEditEjercicioId]="pendingEditEjercicioId"
+            <app-ejercicios-list [ejercicios]="ejerciciosVisibles" [selectedGrupoId]="selectedGrupoId"
+              [selectedGrupoNombre]="selectedGrupoNombre" [isLoadingGrupoDetalle]="isLoadingGrupoDetalle"
+              [hasLoadedGrupoDetalle]="hasLoadedGrupoDetalle" [isUpdatingEjercicio]="isUpdatingEjercicio"
+              [isDeletingEjercicio]="isDeletingEjercicio" [pendingEditEjercicioId]="pendingEditEjercicioId"
               [pendingDeleteEjercicioId]="pendingDeleteEjercicioId"
               [isUploadingImagenEjercicioId]="isUploadingImagenEjercicioId"
               [recentlyUploadedImagenEjercicioId]="recentlyUploadedImagenEjercicioId"
-              (openCreateEjercicio)="openCreateEjercicioModal()"
-              (openEditEjercicio)="openEditEjercicioModal($event)"
-              (openDetalle)="openDetalleModal($event)"
-              (uploadImage)="triggerImageUpload($event)"
+              (openCreateEjercicio)="openCreateEjercicioModal()" (openEditEjercicio)="openEditEjercicioModal($event)"
+              (openDetalle)="openDetalleModal($event)" (uploadImage)="triggerImageUpload($event)"
               (deleteEjercicio)="removeEjercicio($event)"
-            ></app-ejercicios-list>
+              (searchChange)="onCatalogoSearchChange($event)"></app-ejercicios-list>
           </div>
         </div>
 
         <!-- Modal para Crear / Editar Grupo Muscular -->
-        <app-grupo-modal
-          [isOpen]="isGrupoModalOpen"
-          [isEditing]="isEditingGrupoModal"
-          [initialNombre]="editingGrupoNombre"
-          [isSubmitting]="isCreatingGrupo || isUpdatingGrupo"
-          [feedbackMessage]="grupoFeedbackMessage"
-          [feedbackType]="grupoFeedbackType"
-          (save)="onSaveGrupoModal($event)"
-          (close)="closeGrupoModal()"
-        ></app-grupo-modal>
+        <app-grupo-modal [isOpen]="isGrupoModalOpen" [isEditing]="isEditingGrupoModal"
+          [initialNombre]="editingGrupoNombre" [isSubmitting]="isCreatingGrupo || isUpdatingGrupo"
+          [feedbackMessage]="grupoFeedbackMessage" [feedbackType]="grupoFeedbackType" (save)="onSaveGrupoModal($event)"
+          (close)="closeGrupoModal()"></app-grupo-modal>
 
         <!-- Modal para Crear / Editar Ejercicio -->
-        <app-ejercicio-modal
-          [isOpen]="isEjercicioModalOpen"
-          [isEditing]="isEditingEjercicioModal"
-          [initialNombre]="editingEjercicioNombre"
-          [initialData]="editingEjercicioData"
-          [gruposMusculares]="gruposMusculares"
-          [selectedGrupoId]="selectedGrupoId"
-          [selectedGrupoNombre]="selectedGrupoNombre"
-          [isSubmitting]="isCreatingEjercicio || isUpdatingEjercicio"
-          [feedbackMessage]="ejercicioFeedbackMessage"
-          [feedbackType]="ejercicioFeedbackType"
-          (save)="onSaveEjercicioModal($event)"
-          (close)="closeEjercicioModal()"
-        ></app-ejercicio-modal>
+        <app-ejercicio-modal [isOpen]="isEjercicioModalOpen" [isEditing]="isEditingEjercicioModal"
+          [initialNombre]="editingEjercicioNombre" [initialData]="editingEjercicioData"
+          [gruposMusculares]="gruposMusculares" [selectedGrupoId]="selectedGrupoId"
+          [selectedGrupoNombre]="selectedGrupoNombre" [isSubmitting]="isCreatingEjercicio || isUpdatingEjercicio"
+          [feedbackMessage]="ejercicioFeedbackMessage" [feedbackType]="ejercicioFeedbackType"
+          (save)="onSaveEjercicioModal($event)" (close)="closeEjercicioModal()"></app-ejercicio-modal>
 
         <!-- Modal para Detalle de Ejercicio -->
-        <app-ejercicio-detalle-modal
-          [isOpen]="isDetalleModalOpen"
-          [ejercicio]="selectedEjercicioDetalle"
-          [grupoNombre]="detalleGrupoNombre"
-          (close)="closeDetalleModal()"
-          (edit)="onEditFromDetalle($event)"
-        ></app-ejercicio-detalle-modal>
+        <app-ejercicio-detalle-modal [isOpen]="isDetalleModalOpen" [ejercicio]="selectedEjercicioDetalle"
+          [grupoNombre]="detalleGrupoNombre" (close)="closeDetalleModal()"
+          (edit)="onEditFromDetalle($event)"></app-ejercicio-detalle-modal>
 
         <!-- Input oculto para subida de imagen de ejercicio -->
-        <input
-          #imagenFileInput
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          hidden
-          (change)="onImagenFileSelected($event)"
-        />
+        <input #imagenFileInput type="file" accept="image/png,image/jpeg,image/webp" hidden
+          (change)="onImagenFileSelected($event)" />
       </div>
     </section>
   </main>

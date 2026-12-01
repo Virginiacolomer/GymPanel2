@@ -32,6 +32,7 @@ describe('CrearEjercicios', () => {
       deleteEjercicio: (id) => of({ id, message: 'Eliminado' }),
       uploadEjercicioImagen: (id) =>
         of({ id, imagenUrl: 'https://example.com/img.jpg', message: 'Ok' }),
+      listarCatalogo: () => of([]),
     };
 
     await TestBed.configureTestingModule({
@@ -123,5 +124,22 @@ describe('CrearEjercicios', () => {
     component.closeDetalleModal();
     expect(component.isDetalleModalOpen).toBe(false);
     expect(component.selectedEjercicioDetalle).toBeNull();
+  });
+  it('CA-001.2: consulta GET /ejercicios al buscar por nombre y actualiza ejerciciosVisibles', () => {
+    vi.useFakeTimers();
+    const resultados = [
+      { id: 50, nombre: 'PRESS MILITAR', descripcion: 'Hombros', imagenUrl: null, grupoMuscularId: 3 },
+    ];
+    apiServiceMock.listarCatalogo = vi.fn(() => of(resultados));
+
+    component.onCatalogoSearchChange('press');
+    vi.advanceTimersByTime(300);
+
+    expect(apiServiceMock.listarCatalogo).toHaveBeenCalledWith('press');
+    expect(component.ejerciciosVisibles).toEqual(resultados);
+
+    component.onCatalogoSearchChange('');
+    expect(component.catalogoBusquedaResultados).toBeNull();
+    vi.useRealTimers();
   });
 });
