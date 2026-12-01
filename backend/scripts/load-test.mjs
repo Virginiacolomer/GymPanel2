@@ -63,7 +63,44 @@ const SCENARIOS = {
       password: process.env.LOAD_LOGIN_PASSWORD || process.env.LOGIN_PASSWORD || '123456',
     }),
   },
+  // CU7: el cliente consulta su plan vigente. Requiere LOAD_TOKEN_CLIENTE.
+  'plan-mio': {
+    method: 'GET',
+    path: '/plan-entrenamiento/mio',
+    soloExplicito: true,
+    headers: () => ({ authorization: `Bearer ${requerir('LOAD_TOKEN_CLIENTE')}` }),
+  },
+  // CU6: crear y asignar plan (escribe en la base: usar solo en una base de
+  // prueba). Cada peticion reemplaza el plan vigente del cliente.
+  // Requiere LOAD_TOKEN_ADMIN, LOAD_CLIENTE_ID y LOAD_EJERCICIO_IDS (ej. "1,2,3").
+  'planes-crear': {
+    method: 'POST',
+    path: '/planes',
+    soloExplicito: true,
+    headers: () => ({ authorization: `Bearer ${requerir('LOAD_TOKEN_ADMIN')}` }),
+    body: () => ({
+      cliente_id: Number(requerir('LOAD_CLIENTE_ID')),
+      nombre: `Carga ${Date.now()}`,
+      dias: requerir('LOAD_EJERCICIO_IDS')
+        .split(',')
+        .map((id, i) => ({
+          numero_dia: i + 1,
+          ejercicios: [
+            { ejercicio_id: Number(id), series: 4, repeticiones: 8, carga_kg: 60 },
+          ],
+        })),
+    }),
+  },
 };
+
+function requerir(nombre) {
+  const valor = process.env[nombre];
+  if (!valor) {
+    console.error(`Falta la variable de entorno ${nombre} para este escenario.`);
+    process.exit(1);
+  }
+  return valor;
+}
 
 const API_URL = (process.env.API_URL || process.env.api_url || 'http://localhost:3000').replace(/\/$/, '');
 const CONCURRENCY = Number.parseInt(process.env.LOAD_CONCURRENCY || '50', 10);
@@ -184,7 +221,7 @@ async function runScenario(name) {
         const options = {
           method: cfg.method,
           signal: controller.signal,
-          headers: {},
+          headers: cfg.headers ? cfg.headers() : {},
         };
 
         if (cfg.body) {
@@ -240,7 +277,10 @@ async function main() {
   let totalErrors = 0;
 
   if (scenarioArg === 'all') {
-    for (const key of Object.keys(SCENARIOS)) {
+    // Los escenarios que necesitan token o escriben datos se corren a mano.
+    for (const key of Object.keys(SCENARIOS).filter(
+      (k) => !SCENARIOS[k].soloExplicito,
+    )) {
       totalErrors += await runScenario(key);
     }
   } else {
