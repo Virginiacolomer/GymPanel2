@@ -3,14 +3,6 @@ import {
   DatosPlanPorDias,
   PlanEntrenamiento,
 } from '../domain/plan-entrenamiento';
-import {
-  PLAN_ENTRENAMIENTO_REPOSITORY,
-  PlanEntrenamientoRepository,
-} from '../domain/plan-entrenamiento.repository';
-import {
-  ASIGNACION_DE_PLAN_REPOSITORY,
-  AsignacionDePlanRepository,
-} from '../domain/asignacion-de-plan.repository';
 import { AsignacionDePlan } from '../domain/asignacion-de-plan';
 import { Prescripcion } from '../domain/prescripcion';
 import {
@@ -21,6 +13,10 @@ import {
   CLIENTES_DE_PLANES,
   ClientesDePlanes,
 } from './puertos/clientes-de-planes';
+import {
+  UNIDAD_DE_TRABAJO_PLANES,
+  UnidadDeTrabajoPlanes,
+} from './puertos/unidad-de-trabajo-planes';
 
 export interface DatosCrearYAsignarPlan {
   clienteId: number;
@@ -51,12 +47,10 @@ export interface PlanCreadoYAsignado {
 @Injectable()
 export class CrearYAsignarPlan {
   constructor(
-    @Inject(PLAN_ENTRENAMIENTO_REPOSITORY)
-    private readonly planes: PlanEntrenamientoRepository,
-    @Inject(ASIGNACION_DE_PLAN_REPOSITORY)
-    private readonly asignaciones: AsignacionDePlanRepository,
     @Inject(CLIENTES_DE_PLANES)
     private readonly clientes: ClientesDePlanes,
+    @Inject(UNIDAD_DE_TRABAJO_PLANES)
+    private readonly unidadDeTrabajo: UnidadDeTrabajoPlanes,
   ) {}
 
   async ejecutar(datos: DatosCrearYAsignarPlan): Promise<PlanCreadoYAsignado> {
@@ -71,14 +65,22 @@ export class CrearYAsignarPlan {
     );
     plan.verificarDiasDelCliente(cliente);
 
-    const planId = await this.planes.agregar(plan);
-    if (planId === null) {
-      throw new PlanEditadoNoCreadoError();
-    }
-
-    const vigente = await this.asignaciones.buscarVigente(cliente.id);
-    await this.asignaciones.registrar(
-      AsignacionDePlan.reasignar(cliente, vigente, planId, new Date()),
+    // Guardar el plan, reemplazar el vigente y asignar el nuevo es una sola
+    // operacion (CA-006.3: si algo falla no se guarda nada), con el cliente
+    // bloqueado para que dos asignaciones simultaneas no choquen (R10).
+    const planId = await this.unidadDeTrabajo.paraCliente(
+      cliente.id,
+      async (repos) => {
+        const id = await repos.planes.agregar(plan);
+        if (id === null) {
+          throw new PlanEditadoNoCreadoError();
+        }
+        const vigente = await repos.asignaciones.buscarVigente(cliente.id);
+        await repos.asignaciones.registrar(
+          AsignacionDePlan.reasignar(cliente, vigente, id, new Date()),
+        );
+        return id;
+      },
     );
 
     return { planId, clienteId: cliente.id, plan };

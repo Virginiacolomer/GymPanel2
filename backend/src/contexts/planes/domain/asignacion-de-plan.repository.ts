@@ -11,8 +11,8 @@ export interface AsignacionesPorPlan {
 
 export interface AsignacionDePlanRepository {
   buscarVigente(clienteId: number): Promise<AsignacionDePlan | null>;
-  // Guarda la reasignacion completa en una sola transaccion: el reemplazo del
-  // vigente y la asignacion nueva quedan los dos o ninguno (R10).
+  // Guarda el reemplazo del vigente y la asignacion nueva. Se usa dentro de la
+  // unidad de trabajo de Planes, que los deja los dos o ninguno (R10).
   registrar(reasignacion: Reasignacion): Promise<void>;
   contarPorPlan(planId: number): Promise<AsignacionesPorPlan>;
 }

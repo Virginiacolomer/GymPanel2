@@ -10,6 +10,8 @@ import { AsignacionPlanOrmEntity } from './infrastructure/asignacion-plan.orm-en
 import { TypeOrmPlanEntrenamientoRepository } from './infrastructure/typeorm-plan-entrenamiento.repository';
 import { TypeOrmAsignacionDePlanRepository } from './infrastructure/typeorm-asignacion-de-plan.repository';
 import { UsuariosClientesDePlanes } from './infrastructure/usuarios-clientes-de-planes';
+import { UNIDAD_DE_TRABAJO_PLANES } from './application/puertos/unidad-de-trabajo-planes';
+import { TypeOrmUnidadDeTrabajoPlanes } from './infrastructure/typeorm-unidad-de-trabajo-planes';
 import { CrearPlan } from './application/crear-plan';
 import { ListarPlanesPredeterminados } from './application/listar-planes-predeterminados';
 import { ConsultarPlan } from './application/consultar-plan';
@@ -46,6 +48,10 @@ import { PlanesController } from './presentation/planes.controller';
     {
       provide: CLIENTES_DE_PLANES,
       useClass: UsuariosClientesDePlanes,
+    },
+    {
+      provide: UNIDAD_DE_TRABAJO_PLANES,
+      useClass: TypeOrmUnidadDeTrabajoPlanes,
     },
     CrearPlan,
     ListarPlanesPredeterminados,

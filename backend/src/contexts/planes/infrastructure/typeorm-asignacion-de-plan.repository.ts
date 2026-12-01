@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { InjectEntityManager } from '@nestjs/typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { User } from '../../usuarios';
 import { AsignacionDePlan, Reasignacion } from '../domain/asignacion-de-plan';
 import {
@@ -9,13 +9,16 @@ import {
 } from '../domain/asignacion-de-plan.repository';
 import { AsignacionPlanOrmEntity } from './asignacion-plan.orm-entity';
 
+// Trabaja con el EntityManager que recibe: inyectado por Nest para las
+// lecturas, o el de la transaccion de TypeOrmUnidadDeTrabajoPlanes para los
+// cambios (registrar se usa siempre dentro de esa unidad de trabajo).
 @Injectable()
 export class TypeOrmAsignacionDePlanRepository implements AsignacionDePlanRepository {
-  constructor(
-    @InjectRepository(AsignacionPlanOrmEntity)
-    private readonly repo: Repository<AsignacionPlanOrmEntity>,
-    private readonly dataSource: DataSource,
-  ) {}
+  private readonly repo: Repository<AsignacionPlanOrmEntity>;
+
+  constructor(@InjectEntityManager() private readonly manager: EntityManager) {
+    this.repo = manager.getRepository(AsignacionPlanOrmEntity);
+  }
 
   async buscarVigente(clienteId: number): Promise<AsignacionDePlan | null> {
     const fila = await this.repo.findOne({
@@ -29,26 +32,24 @@ export class TypeOrmAsignacionDePlanRepository implements AsignacionDePlanReposi
       return;
     }
 
-    await this.dataSource.transaction(async (manager) => {
-      // Primero el reemplazo: el indice unico no admite dos VIGENTE a la vez.
-      if (reemplazada) {
-        await manager.update(AsignacionPlanOrmEntity, reemplazada.id, {
-          estado: reemplazada.estado,
-          hasta: reemplazada.hasta,
-        });
-      }
-      await manager.insert(AsignacionPlanOrmEntity, {
-        clienteId: nueva.clienteId,
-        planId: nueva.planId,
-        estado: nueva.estado,
-        desde: nueva.desde,
-        hasta: nueva.hasta,
+    // Primero el reemplazo: el indice unico no admite dos VIGENTE a la vez.
+    if (reemplazada) {
+      await this.repo.update(reemplazada.id, {
+        estado: reemplazada.estado,
+        hasta: reemplazada.hasta,
       });
-      // Compatibilidad (DT-13): Usuarios y el front todavia leen
-      // user.plan_entrenamiento_id. Se mantiene igual al plan vigente.
-      await manager.update(User, nueva.clienteId, {
-        planEntrenamientoId: nueva.planId,
-      });
+    }
+    await this.repo.insert({
+      clienteId: nueva.clienteId,
+      planId: nueva.planId,
+      estado: nueva.estado,
+      desde: nueva.desde,
+      hasta: nueva.hasta,
+    });
+    // Compatibilidad (DT-13): Usuarios y el front todavia leen
+    // user.plan_entrenamiento_id. Se mantiene igual al plan vigente.
+    await this.manager.update(User, nueva.clienteId, {
+      planEntrenamientoId: nueva.planId,
     });
   }
 

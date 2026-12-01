@@ -174,6 +174,23 @@ describe('Crear y asignar plan, CU6 (e2e)', () => {
     expect(vigente?.planId).not.toBe(anterior.body.id);
   });
 
+  it('R10 con concurrencia: asignaciones simultaneas al mismo cliente no fallan y dejan un solo VIGENTE', async () => {
+    const cliente = await fx.createCliente('activo');
+
+    const respuestas = await Promise.all(
+      Array.from({ length: 10 }, () => crear(body(cliente.id))),
+    );
+
+    expect(respuestas.map((r) => r.status)).toEqual(Array(10).fill(201));
+    const estados = await estadosDelCliente(cliente.id);
+    expect(estados).toHaveLength(10);
+    expect(estados.filter((e) => e.estado === 'VIGENTE')).toHaveLength(1);
+    // Cada plan creado quedo asignado (ninguno quedo suelto).
+    expect(new Set(estados.map((e) => e.plan_id))).toEqual(
+      new Set(respuestas.map((r) => String(r.body.id))),
+    );
+  });
+
   it('E16: el plan nuevo queda VIGENTE y el anterior pasa a REEMPLAZADO', async () => {
     const cliente = await fx.createCliente('activo');
     const fuerza = await crear(body(cliente.id)).expect(201);
