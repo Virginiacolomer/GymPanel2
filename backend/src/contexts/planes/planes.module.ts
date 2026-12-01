@@ -18,7 +18,9 @@ import { EliminarPlan } from './application/eliminar-plan';
 import { AsignarPlan } from './application/asignar-plan';
 import { EditarPlanDeUsuario } from './application/editar-plan-de-usuario';
 import { ConsultarPlanDeUsuario } from './application/consultar-plan-de-usuario';
+import { CrearYAsignarPlan } from './application/crear-y-asignar-plan';
 import { PlanEntrenamientoController } from './presentation/plan-entrenamiento.controller';
+import { PlanesController } from './presentation/planes.controller';
 
 @Module({
   imports: [
@@ -29,7 +31,7 @@ import { PlanEntrenamientoController } from './presentation/plan-entrenamiento.c
     AuthGuardsModule,
     UsuariosModule,
   ],
-  controllers: [PlanEntrenamientoController],
+  controllers: [PlanEntrenamientoController, PlanesController],
   providers: [
     {
       provide: PLAN_ENTRENAMIENTO_REPOSITORY,
@@ -51,6 +53,7 @@ import { PlanEntrenamientoController } from './presentation/plan-entrenamiento.c
     AsignarPlan,
     EditarPlanDeUsuario,
     ConsultarPlanDeUsuario,
+    CrearYAsignarPlan,
   ],
 })
 export class PlanesModule {}
