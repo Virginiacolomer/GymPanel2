@@ -1,8 +1,4 @@
 import { Usuario } from './usuario';
-import {
-  SoloClientesCambianDeEstadoError,
-  TransicionDeEstadoInvalidaError,
-} from './errores-usuario';
 import { Email } from './value-objects/email.vo';
 import { EstadoUsuario, UserStatus } from './value-objects/estado-usuario.vo';
 import { Rol, UserRole } from './value-objects/rol.vo';
@@ -45,10 +41,10 @@ describe('Dominio de Usuario', () => {
   });
 
   describe('EstadoUsuario Value Object', () => {
-    it('soporta creado, activo y baja', () => {
+    it('soporta creado, activo e inactivo', () => {
       expect(EstadoUsuario.creado().valor).toBe(UserStatus.CREADO);
       expect(EstadoUsuario.activo().valor).toBe(UserStatus.ACTIVO);
-      expect(EstadoUsuario.baja().valor).toBe(UserStatus.BAJA);
+      expect(EstadoUsuario.inactivo().valor).toBe(UserStatus.INACTIVO);
     });
 
     it('normaliza mayusculas y espacios al crear', () => {
@@ -87,81 +83,10 @@ describe('Dominio de Usuario', () => {
       expect(usuario.estado.esActivo()).toBe(true);
     });
 
-    describe('ciclo de estado del cliente (CREADO -> ACTIVO -> BAJA)', () => {
-      const crearActivo = () => {
-        const usuario = crearUsuarioPrueba();
-        usuario.activar();
-        return usuario;
-      };
-
-      it('da de baja a un cliente activo (R8)', () => {
-        const usuario = crearActivo();
-        usuario.darDeBaja();
-        expect(usuario.estado.esBaja()).toBe(true);
-      });
-
-      it('reactiva a un cliente dado de baja', () => {
-        const usuario = crearActivo();
-        usuario.darDeBaja();
-        usuario.reactivar();
-        expect(usuario.estado.esActivo()).toBe(true);
-      });
-
-      it('no activa dos veces al mismo cliente', () => {
-        const usuario = crearActivo();
-        expect(() => usuario.activar()).toThrow(
-          TransicionDeEstadoInvalidaError,
-        );
-      });
-
-      it('no da de baja a un cliente que todavia no fue activado', () => {
-        const usuario = crearUsuarioPrueba();
-        expect(() => usuario.darDeBaja()).toThrow(
-          TransicionDeEstadoInvalidaError,
-        );
-        expect(usuario.estado.esCreado()).toBe(true);
-      });
-
-      it('no reactiva a un cliente que no esta dado de baja', () => {
-        const usuario = crearActivo();
-        expect(() => usuario.reactivar()).toThrow(
-          TransicionDeEstadoInvalidaError,
-        );
-      });
-
-      it('cambiarEstado traduce el estado pedido al comando correcto', () => {
-        const usuario = crearUsuarioPrueba();
-        usuario.cambiarEstado(EstadoUsuario.activo());
-        expect(usuario.estado.esActivo()).toBe(true);
-        usuario.cambiarEstado(EstadoUsuario.baja());
-        expect(usuario.estado.esBaja()).toBe(true);
-        usuario.cambiarEstado(EstadoUsuario.activo());
-        expect(usuario.estado.esActivo()).toBe(true);
-      });
-
-      it('cambiarEstado no permite volver a CREADO', () => {
-        const usuario = crearActivo();
-        expect(() => usuario.cambiarEstado(EstadoUsuario.creado())).toThrow(
-          TransicionDeEstadoInvalidaError,
-        );
-      });
-
-      it('un administrador no tiene ciclo de estado', () => {
-        const admin = Usuario.reconstituir({
-          id: 1,
-          nombre: 'Admin',
-          apellido: 'Gym',
-          dni: '1',
-          email: Email.crear('admin@gym.com'),
-          passwordHash: 'x',
-          rol: Rol.admin(),
-          estado: EstadoUsuario.activo(),
-          planEntrenamientoId: null,
-        });
-        expect(() => admin.darDeBaja()).toThrow(
-          SoloClientesCambianDeEstadoError,
-        );
-      });
+    it('permite desactivar al usuario', () => {
+      const usuario = crearUsuarioPrueba();
+      usuario.desactivar();
+      expect(usuario.estado.esInactivo()).toBe(true);
     });
 
     it('permite asignar y desasignar plan de entrenamiento', () => {

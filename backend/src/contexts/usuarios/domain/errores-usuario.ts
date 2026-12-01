@@ -21,20 +21,3 @@ export class EstadoInvalidoError extends ReglaDeNegocioError {
     super('Estado invalido.');
   }
 }
-
-// R9 y ciclo de estado del cliente: solo se permiten las transiciones
-// CREADO -> ACTIVO (activar), ACTIVO -> BAJA (dar de baja) y
-// BAJA -> ACTIVO (reactivar).
-export class TransicionDeEstadoInvalidaError extends ReglaDeNegocioError {
-  constructor(desde: string, hacia: string) {
-    super(`No se puede pasar un cliente de ${desde} a ${hacia}.`);
-  }
-}
-
-// Solo los clientes tienen ciclo de estado; un administrador no se activa
-// ni se da de baja desde la gestion de clientes.
-export class SoloClientesCambianDeEstadoError extends ReglaDeNegocioError {
-  constructor() {
-    super('Solo se puede cambiar el estado de un cliente.');
-  }
-}

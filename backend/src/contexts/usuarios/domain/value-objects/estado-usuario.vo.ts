@@ -1,13 +1,10 @@
 import { ValueObject } from '../../../../shared/domain/value-object';
 import { ReglaDeNegocioError } from '../../../../shared/domain/domain-error';
 
-// Estado del Cliente (lenguaje ubicuo, Paso 3): CREADO -> ACTIVO -> BAJA.
-// BAJA reemplaza al antiguo "inactivo" (DT-07); la migracion
-// RenombrarInactivoABaja actualiza las filas existentes.
 export enum UserStatus {
   CREADO = 'creado',
   ACTIVO = 'activo',
-  BAJA = 'baja',
+  INACTIVO = 'inactivo',
 }
 
 export interface EstadoUsuarioProps {
@@ -37,8 +34,8 @@ export class EstadoUsuario extends ValueObject<EstadoUsuarioProps> {
     return new EstadoUsuario({ valor: UserStatus.ACTIVO });
   }
 
-  static baja(): EstadoUsuario {
-    return new EstadoUsuario({ valor: UserStatus.BAJA });
+  static inactivo(): EstadoUsuario {
+    return new EstadoUsuario({ valor: UserStatus.INACTIVO });
   }
 
   get valor(): UserStatus {
@@ -53,7 +50,7 @@ export class EstadoUsuario extends ValueObject<EstadoUsuarioProps> {
     return this.props.valor === UserStatus.CREADO;
   }
 
-  esBaja(): boolean {
-    return this.props.valor === UserStatus.BAJA;
+  esInactivo(): boolean {
+    return this.props.valor === UserStatus.INACTIVO;
   }
 }
