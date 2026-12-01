@@ -117,4 +117,25 @@ describe('Dominio de Usuario', () => {
       expect(usuario.planEntrenamientoId).toBe(5);
     });
   });
+
+  describe('HU-004: Invariantes de dominio del cliente en estado CREADO', () => {
+    it('impide asignar un plan de entrenamiento mientras el cliente permanece en estado CREADO', () => {
+      const clienteCreado = Usuario.nuevo({
+        nombre: 'Tomas',
+        apellido: 'Ferreyra',
+        dni: '38123456',
+        email: Email.crear('tomas@mail.com'),
+        passwordHash: '$2b$10$hash',
+      });
+
+      expect(() => clienteCreado.asignarPlan(10)).toThrow(ReglaDeNegocioError);
+      expect(clienteCreado.planEntrenamientoId).toBeNull();
+    });
+
+    it('rechaza un email con intento de SQL Injection en el Value Object Email', () => {
+      expect(() =>
+        Email.crear("test@mail.com'; DROP TABLE clientes;--"),
+      ).toThrow(ReglaDeNegocioError);
+    });
+  });
 });
