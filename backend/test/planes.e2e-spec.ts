@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { App } from 'supertest/types';
+import { DataSource } from 'typeorm';
 import { createTestApp, Fixtures, planBody } from './support/test-app';
 
 describe('Planes de entrenamiento (e2e)', () => {
@@ -273,7 +274,8 @@ describe('Planes de entrenamiento (e2e)', () => {
         editadoId,
       );
 
-      // Al reasignar un predeterminado, el editado que quedo sin uso se borra.
+      // R10 / E16: al reasignar un predeterminado, el editado pasa a
+      // REEMPLAZADO y queda en el historial del cliente: no se borra.
       await fx
         .http()
         .patch(`/plan-entrenamiento/usuario/${cliente.id}/asignar/${planId}`)
@@ -283,7 +285,78 @@ describe('Planes de entrenamiento (e2e)', () => {
         .http()
         .get(`/plan-entrenamiento/${editadoId}`)
         .set(admin())
-        .expect(404);
+        .expect(200);
+      expect(await estadosDelCliente(cliente.id)).toEqual([
+        { plan_id: String(planId), estado: 'REEMPLAZADO' },
+        { plan_id: String(editadoId), estado: 'REEMPLAZADO' },
+        { plan_id: String(planId), estado: 'VIGENTE' },
+      ]);
+
+      // Un plan que es historial de un cliente no se puede borrar.
+      await fx
+        .http()
+        .delete(`/plan-entrenamiento/${editadoId}`)
+        .set(admin())
+        .expect(400)
+        .expect({
+          message:
+            'No se puede eliminar un plan que forma parte del historial de un cliente.',
+          error: 'Bad Request',
+          statusCode: 400,
+        });
+    });
+
+    it('R10 / E16: asignar otro plan deja un solo VIGENTE y el anterior REEMPLAZADO', async () => {
+      const cliente = await fx.createCliente('activo');
+      const fuerza = await createPlanNamed(fx.unique('e2e fuerza'));
+      const nuevo = await createPlanNamed(fx.unique('e2e nuevo'));
+
+      for (const planId of [fuerza, nuevo]) {
+        await fx
+          .http()
+          .patch(`/plan-entrenamiento/usuario/${cliente.id}/asignar/${planId}`)
+          .set(admin())
+          .expect(200);
+      }
+
+      expect(await estadosDelCliente(cliente.id)).toEqual([
+        { plan_id: String(fuerza), estado: 'REEMPLAZADO' },
+        { plan_id: String(nuevo), estado: 'VIGENTE' },
+      ]);
+    });
+
+    it('reasignar el mismo plan vigente no cambia el historial', async () => {
+      const cliente = await fx.createCliente('activo');
+      const planId = await createPlanNamed(fx.unique('e2e plan'));
+
+      for (let i = 0; i < 2; i += 1) {
+        await fx
+          .http()
+          .patch(`/plan-entrenamiento/usuario/${cliente.id}/asignar/${planId}`)
+          .set(admin())
+          .expect(200);
+      }
+
+      expect(await estadosDelCliente(cliente.id)).toEqual([
+        { plan_id: String(planId), estado: 'VIGENTE' },
+      ]);
+    });
+
+    it('CA-006.6: no se asigna plan a un cliente CREADO', async () => {
+      const cliente = await fx.createCliente('creado');
+      const planId = await createPlanNamed(fx.unique('e2e plan'));
+
+      await fx
+        .http()
+        .patch(`/plan-entrenamiento/usuario/${cliente.id}/asignar/${planId}`)
+        .set(admin())
+        .expect(400)
+        .expect({
+          message: 'El cliente debe estar activo para recibir un plan.',
+          error: 'Bad Request',
+          statusCode: 400,
+        });
+      expect(await estadosDelCliente(cliente.id)).toEqual([]);
     });
 
     it('asignar 404 si el plan o el usuario no existen', async () => {
@@ -324,6 +397,18 @@ describe('Planes de entrenamiento (e2e)', () => {
       return fx.http().get('/plan-entrenamiento/mio').set(admin()).expect(403);
     });
   });
+
+  // Historial de planes del cliente, en el orden en que se asignaron.
+  function estadosDelCliente(
+    clienteId: number,
+  ): Promise<Array<{ plan_id: string; estado: string }>> {
+    return app
+      .get(DataSource)
+      .query(
+        `SELECT plan_id, estado FROM "public"."asignacion_plan" WHERE cliente_id = $1 ORDER BY id`,
+        [clienteId],
+      );
+  }
 
   async function createPlanNamed(nombre: string): Promise<number> {
     const res = await fx

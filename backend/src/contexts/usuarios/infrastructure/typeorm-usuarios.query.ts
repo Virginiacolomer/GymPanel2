@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { UserStatus } from '../domain/value-objects/estado-usuario.vo';
 import {
+  ClienteParaPlan,
   UsuarioConCredenciales,
   UsuariosQuery,
 } from '../application/puertos/usuarios.query';
@@ -40,5 +41,15 @@ export class TypeOrmUsuariosQuery implements UsuariosQuery {
       select: { id: true, estado: true },
     });
     return user ? user.estado : null;
+  }
+
+  async buscarClienteParaPlan(id: number): Promise<ClienteParaPlan | null> {
+    const user = await this.userRepository.findOne({
+      where: { id },
+      select: { id: true, estado: true, diasSemana: true },
+    });
+    return user
+      ? { estado: user.estado, diasPorSemana: user.diasSemana ?? null }
+      : null;
   }
 }

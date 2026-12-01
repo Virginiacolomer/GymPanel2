@@ -24,6 +24,52 @@ export class SemanaInvalidaError extends ReglaDeNegocioError {
   }
 }
 
+// Series, repeticiones o carga fuera de rango (Paso 7: Cantidad > 0, Peso >= 0).
+export class PrescripcionInvalidaError extends ReglaDeNegocioError {
+  constructor(message: string) {
+    super(message);
+  }
+}
+
+// R6 / E5: cada ejercicio aparece una sola vez dentro del plan. El dominio
+// solo conoce el id; el caso de uso agrega el nombre (catalogo de Ejercicios)
+// para el mensaje de E5.
+export class EjercicioRepetidoEnPlanError extends ReglaDeNegocioError {
+  constructor(
+    readonly ejercicioId: number,
+    nombre?: string,
+  ) {
+    super(
+      nombre
+        ? `El ejercicio "${nombre}" ya está en el plan.`
+        : `El ejercicio con id ${ejercicioId} ya está en el plan.`,
+    );
+  }
+}
+
+// R4 / E3: el plan no puede tener mas dias que los que el cliente va al gimnasio.
+export class PlanExcedeDiasDelClienteError extends ReglaDeNegocioError {
+  constructor(diasDelPlan: number, diasPorSemana: number) {
+    super(
+      `El plan tiene ${diasDelPlan} dias y el cliente asiste ${diasPorSemana} dias por semana.`,
+    );
+  }
+}
+
+// R9 / CA-006.6: no se asigna plan a un cliente CREADO o dado de BAJA.
+export class ClienteNoActivoError extends ReglaDeNegocioError {
+  constructor() {
+    super('El cliente debe estar activo para recibir un plan.');
+  }
+}
+
+// R10: una asignacion REEMPLAZADA es historial y no vuelve a cambiar.
+export class AsignacionYaReemplazadaError extends ReglaDeNegocioError {
+  constructor() {
+    super('La asignacion del plan ya fue reemplazada.');
+  }
+}
+
 export class PlanPredeterminadoNoSeEliminaError extends ReglaDeNegocioError {
   constructor() {
     super('Los planes predeterminados no se pueden eliminar.');
@@ -33,6 +79,14 @@ export class PlanPredeterminadoNoSeEliminaError extends ReglaDeNegocioError {
 export class PlanEditadoAsignadoNoSeEliminaError extends ReglaDeNegocioError {
   constructor() {
     super('No se puede eliminar un plan editado que esta asignado a usuarios.');
+  }
+}
+
+export class PlanEnHistorialNoSeEliminaError extends ReglaDeNegocioError {
+  constructor() {
+    super(
+      'No se puede eliminar un plan que forma parte del historial de un cliente.',
+    );
   }
 }
 

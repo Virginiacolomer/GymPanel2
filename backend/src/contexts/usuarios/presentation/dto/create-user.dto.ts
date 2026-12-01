@@ -1,4 +1,11 @@
-import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
+import {
+  IsEmail,
+  IsIn,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MinLength,
+} from 'class-validator';
 
 export class CreateUserDto {
   @IsNotEmpty({ message: 'El correo electronico es obligatorio.' })
@@ -19,4 +26,9 @@ export class CreateUserDto {
   @IsNotEmpty({ message: 'La contrasena es obligatoria.' })
   @MinLength(6, { message: 'La contrasena debe tener al menos 6 caracteres.' })
   password: string;
+
+  // CU4 / R5 / E4 (contrato del Paso 11: dias_semana).
+  @IsOptional()
+  @IsIn([3, 5], { message: 'Los dias por semana deben ser 3 o 5.' })
+  dias_semana?: number;
 }

@@ -1,9 +1,13 @@
 import { Entity } from '../../../shared/domain/entity';
+import type { ClienteDePlan } from './asignacion-de-plan';
 import {
   PlanEditadoAsignadoNoSeEliminaError,
+  PlanEnHistorialNoSeEliminaError,
+  PlanExcedeDiasDelClienteError,
   PlanPredeterminadoNoSeEliminaError,
 } from './errores-planes';
 import {
+  DatosDiaPlan,
   EjerciciosPorDia,
   RepeticionesPorDia,
   SemanaDeEntrenamiento,
@@ -22,6 +26,13 @@ export interface DatosPlan {
   ejercicios: EjerciciosPorDia;
   repeticiones: RepeticionesPorDia;
   descripcionesDias?: DescripcionesDias;
+}
+
+// Plan armado por dias para un cliente (CU6).
+export interface DatosPlanPorDias {
+  nombre: string;
+  descripcion?: string;
+  dias: DatosDiaPlan[];
 }
 
 // En una edicion cada campo es opcional: lo que no llega se conserva.
@@ -64,6 +75,19 @@ export class PlanEntrenamiento extends Entity<number> {
 
   static crearEditado(datos: DatosPlan): PlanEntrenamiento {
     return PlanEntrenamiento.nuevo('editado', datos);
+  }
+
+  // CU6: el entrenador arma el plan de un cliente por dias, con prescripciones.
+  // Es una copia personalizada (tipo editado), no una plantilla.
+  static crearPersonalizado(datos: DatosPlanPorDias): PlanEntrenamiento {
+    return new PlanEntrenamiento({
+      id: 0,
+      nombre: datos.nombre.trim(),
+      descripcion: datos.descripcion?.trim() ?? null,
+      tipo: 'editado',
+      semana: SemanaDeEntrenamiento.desdeDias(datos.dias),
+      descripcionesDias: null,
+    });
   }
 
   static reconstruir(props: PlanProps): PlanEntrenamiento {
@@ -124,19 +148,34 @@ export class PlanEntrenamiento extends Entity<number> {
     }
   }
 
-  // Un predeterminado no se elimina nunca; un editado, solo si nadie lo usa.
-  verificarQueSePuedeEliminar(usuariosQueLoUsan: number): void {
-    if (this._tipo === 'predeterminado') {
-      throw new PlanPredeterminadoNoSeEliminaError();
-    }
-    if (usuariosQueLoUsan > 0) {
-      throw new PlanEditadoAsignadoNoSeEliminaError();
+  // R4 / E3: el plan no puede tener mas dias que los que el cliente va al
+  // gimnasio por semana. R5: puede tener menos. Sin el dato del cliente no hay
+  // contra que comparar y no se rechaza (DT-16).
+  verificarDiasDelCliente(cliente: ClienteDePlan): void {
+    const { diasPorSemana } = cliente;
+    if (diasPorSemana !== null && this._semana.cantidadDias > diasPorSemana) {
+      throw new PlanExcedeDiasDelClienteError(
+        this._semana.cantidadDias,
+        diasPorSemana,
+      );
     }
   }
 
-  // Al reasignar, el plan anterior se descarta solo si era una copia editada
-  // que quedo sin usuarios. Los predeterminados se conservan siempre.
-  debeDescartarse(usuariosQueLoUsan: number): boolean {
-    return this._tipo === 'editado' && usuariosQueLoUsan === 0;
+  // Un predeterminado no se elimina nunca. Un editado, solo si no es el plan
+  // vigente de nadie ni quedo en el historial de un cliente como REEMPLAZADO
+  // (R10: el historial de planes no se pierde).
+  verificarQueSePuedeEliminar(asignaciones: {
+    vigentes: number;
+    reemplazadas: number;
+  }): void {
+    if (this._tipo === 'predeterminado') {
+      throw new PlanPredeterminadoNoSeEliminaError();
+    }
+    if (asignaciones.vigentes > 0) {
+      throw new PlanEditadoAsignadoNoSeEliminaError();
+    }
+    if (asignaciones.reemplazadas > 0) {
+      throw new PlanEnHistorialNoSeEliminaError();
+    }
   }
 }

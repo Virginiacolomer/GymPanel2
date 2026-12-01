@@ -1,8 +1,17 @@
 import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 
+export interface PrescripcionGuardada {
+  series: number;
+  repeticiones: number;
+  carga_kg: number | null;
+}
+
+export type PrescripcionesGuardadas =
+  Array<Array<PrescripcionGuardada | null> | null>;
+
 // No declara la relacion inversa con User: la clave foranea la define
-// User.planEntrenamiento (contexto Usuarios) y Planes accede a las asignaciones
-// por el puerto AsignacionesDePlan. Sacarla no cambia el esquema.
+// User.planEntrenamiento (contexto Usuarios), y las asignaciones viven en
+// asignacion_plan (AsignacionPlanOrmEntity). Sacarla no cambia el esquema.
 @Entity({ name: 'plan_entrenamiento', schema: 'public' })
 export class PlanEntrenamientoOrmEntity {
   @PrimaryGeneratedColumn({ type: 'bigint' })
@@ -33,6 +42,11 @@ export class PlanEntrenamientoOrmEntity {
     default: () => "'[null,null,null,null,null,null,null]'::jsonb",
   })
   repeticiones!: Array<string[] | null>;
+
+  // Alineado con ejercicios. null en una posicion: texto de repeticiones que
+  // no se pudo interpretar (planes anteriores a CU6).
+  @Column({ name: 'prescripciones', type: 'jsonb', nullable: true })
+  prescripciones!: PrescripcionesGuardadas | null;
 
   @Column({
     name: 'descripciones_dias',

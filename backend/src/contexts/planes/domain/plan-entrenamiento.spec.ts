@@ -1,9 +1,13 @@
 import { DatosPlan, PlanEntrenamiento } from './plan-entrenamiento';
 import {
+  EjercicioRepetidoEnPlanError,
   PlanEditadoAsignadoNoSeEliminaError,
+  PlanEnHistorialNoSeEliminaError,
+  PlanExcedeDiasDelClienteError,
   PlanPredeterminadoNoSeEliminaError,
   SemanaInvalidaError,
 } from './errores-planes';
+import { Prescripcion } from './prescripcion';
 
 const datos = (cambios: Partial<DatosPlan> = {}): DatosPlan => ({
   nombre: '  Fuerza  ',
@@ -76,31 +80,106 @@ describe('PlanEntrenamiento', () => {
     });
   });
 
+  describe('crearPersonalizado (CU6)', () => {
+    const datosPorDias = (dias: number) => ({
+      nombre: '  Hipertrofia 5 dias ',
+      dias: Array.from({ length: dias }, (_, i) => ({
+        numeroDia: i + 1,
+        ejercicios: [
+          { ejercicioId: i + 1, prescripcion: Prescripcion.crear(4, 8, 60) },
+        ],
+      })),
+    });
+
+    it('arma un plan personalizado (editado) por dias con sus prescripciones', () => {
+      const plan = PlanEntrenamiento.crearPersonalizado(datosPorDias(5));
+
+      expect(plan.tipo).toBe('editado');
+      expect(plan.nombre).toBe('Hipertrofia 5 dias');
+      expect(plan.semana.cantidadDias).toBe(5);
+      expect(plan.semana.prescripciones[4]).toEqual([
+        Prescripcion.crear(4, 8, 60),
+      ]);
+    });
+
+    it('R6 / E5: rechaza un ejercicio repetido en el plan', () => {
+      const datos = datosPorDias(3);
+      datos.dias[2].ejercicios[0].ejercicioId = 1;
+
+      expect(() => PlanEntrenamiento.crearPersonalizado(datos)).toThrow(
+        new EjercicioRepetidoEnPlanError(1),
+      );
+    });
+  });
+
+  describe('R4: dias del plan frente a los dias por semana del cliente', () => {
+    const planDe = (cantidadDias: number) =>
+      PlanEntrenamiento.crearPersonalizado({
+        nombre: 'Plan',
+        dias: Array.from({ length: cantidadDias }, (_, i) => ({
+          numeroDia: i + 1,
+          ejercicios: [
+            { ejercicioId: i + 1, prescripcion: Prescripcion.crear(4, 8) },
+          ],
+        })),
+      });
+
+    const clienteDe = (diasPorSemana: number | null) => ({
+      id: 1,
+      activo: true,
+      diasPorSemana,
+    });
+
+    it('E3: un plan de 5 dias no entra en un cliente de 3 dias', () => {
+      expect(() => planDe(5).verificarDiasDelCliente(clienteDe(3))).toThrow(
+        new PlanExcedeDiasDelClienteError(5, 3),
+      );
+    });
+
+    it('E1: un plan de 5 dias entra en un cliente de 5 dias', () => {
+      expect(() =>
+        planDe(5).verificarDiasDelCliente(clienteDe(5)),
+      ).not.toThrow();
+    });
+
+    it('R5: el plan puede tener menos dias que el cliente', () => {
+      expect(() =>
+        planDe(2).verificarDiasDelCliente(clienteDe(3)),
+      ).not.toThrow();
+    });
+
+    it('sin dias por semana cargados no se puede verificar y no se rechaza', () => {
+      expect(() =>
+        planDe(7).verificarDiasDelCliente(clienteDe(null)),
+      ).not.toThrow();
+    });
+  });
+
   describe('eliminar', () => {
+    const sinAsignaciones = { vigentes: 0, reemplazadas: 0 };
+
     it('un predeterminado no se elimina nunca', () => {
       const plan = PlanEntrenamiento.crearPredeterminado(datos());
-      expect(() => plan.verificarQueSePuedeEliminar(0)).toThrow(
+      expect(() => plan.verificarQueSePuedeEliminar(sinAsignaciones)).toThrow(
         PlanPredeterminadoNoSeEliminaError,
       );
     });
 
-    it('un editado asignado a usuarios no se elimina', () => {
+    it('un editado vigente para algun cliente no se elimina', () => {
       const plan = PlanEntrenamiento.crearEditado(datos());
-      expect(() => plan.verificarQueSePuedeEliminar(1)).toThrow(
-        PlanEditadoAsignadoNoSeEliminaError,
-      );
-      expect(() => plan.verificarQueSePuedeEliminar(0)).not.toThrow();
+      expect(() =>
+        plan.verificarQueSePuedeEliminar({ vigentes: 1, reemplazadas: 0 }),
+      ).toThrow(PlanEditadoAsignadoNoSeEliminaError);
+      expect(() =>
+        plan.verificarQueSePuedeEliminar(sinAsignaciones),
+      ).not.toThrow();
     });
-  });
 
-  describe('debeDescartarse (al reasignar)', () => {
-    it('solo se descarta un editado que quedo sin usuarios', () => {
-      const editado = PlanEntrenamiento.crearEditado(datos());
-      const predeterminado = PlanEntrenamiento.crearPredeterminado(datos());
-
-      expect(editado.debeDescartarse(0)).toBe(true);
-      expect(editado.debeDescartarse(1)).toBe(false);
-      expect(predeterminado.debeDescartarse(0)).toBe(false);
+    it('R10: un editado REEMPLAZADO es historial y no se elimina', () => {
+      const plan = PlanEntrenamiento.crearEditado(datos());
+      expect(() =>
+        plan.verificarQueSePuedeEliminar({ vigentes: 0, reemplazadas: 1 }),
+      ).toThrow(PlanEnHistorialNoSeEliminaError);
     });
   });
 });

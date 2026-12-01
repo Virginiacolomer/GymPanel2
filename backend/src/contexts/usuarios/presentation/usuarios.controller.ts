@@ -35,7 +35,11 @@ export class UsuariosController {
 
   @Post()
   async create(@Body() createUserDto: CreateUserDto) {
-    return await this.registrarUsuario.ejecutar(createUserDto);
+    const { dias_semana, ...datos } = createUserDto;
+    return await this.registrarUsuario.ejecutar({
+      ...datos,
+      diasPorSemana: dias_semana,
+    });
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)

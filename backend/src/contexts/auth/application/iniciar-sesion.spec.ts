@@ -28,6 +28,11 @@ class UsuariosEnMemoria implements UsuariosQuery {
       this.usuarios.find((u) => u.id === id)?.estado ?? null,
     );
   }
+
+  // El login no lo usa.
+  buscarClienteParaPlan() {
+    return Promise.resolve(null);
+  }
 }
 
 class HasherFalso implements HasherContrasenas {

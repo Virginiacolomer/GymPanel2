@@ -379,7 +379,7 @@ Para cada módulo/archivo revisado, producir hallazgos con este formato:
 | Contexto | Tipo | Dueño de | Puerto que expone |
 |---|---|---|---|
 | Sesiones | **Core** | Sesión de entrenamiento, ejercicios realizados, historial y progreso | `SesionesQuery` (a definir) |
-| Planes | Soporte | Plan, días del plan, asignación, estado (VIGENTE/REEMPLAZADO) | `PlanesQuery` (a definir cuando alguien lo necesite) |
+| Planes | Soporte | Plan, días del plan, asignación, estado (VIGENTE/REEMPLAZADO) | `PlanesQuery.buscarPlanVigente` (**implementado**, en `contexts/planes/contrato.ts`; lo usa Sesiones para E13 y el día del plan) |
 | Usuarios | Soporte | Cliente/entrenador, roles, estado (CREADO/ACTIVO/BAJA), credenciales | `UsuariosQuery.buscarPorEmail` (**implementado**) |
 | Ejercicios | Soporte | Nombre, descripción, grupo muscular e imagen | `EjerciciosQuery` (a definir cuando alguien lo necesite) |
 | Auth | Soporte | Login, JWT, guards | usa `UsuariosQuery` (no el repo de usuarios) |
@@ -478,7 +478,7 @@ Las herramientas son **orientativas** y no reemplazan al entrenador: dejarlo exp
 - Casos de uso: `RegistrarUsuario`, `CambiarEstado`, `ListarPendientes`, `ListarClientesActivos`, `ObtenerUsuario`, `EliminarUsuario`. Repositorio como interfaz + TypeORM.
 - Mantener el puerto `UsuariosQuery` y moverlo a la API pública del contexto; actualizar el import de Auth.
 - Hallazgos a resolver: `findCreatedUsers` filtra en memoria (pasar a query), `console.log` de depuración en service y controller (pasar a `Logger` o sacar).
-- Coordinar con 4: hoy la asignación de plan vive en `user.plan_entrenamiento_id` y Planes usa el repositorio de usuarios directo (ver 16.6).
+- La asignación de plan ya no vive en Usuarios: es la tabla `asignacion_plan` de Planes (16.6, CU6). `user.plan_entrenamiento_id` queda solo por compatibilidad (DT-13).
 
 **Sección 3 — Ejercicios (backend)**
 - **Primer PR junto con la sección 4:** mover `Ejercicio`, `GrupoMuscular`, sus DTOs, endpoints y `SupabaseStorageService` a `contexts/ejercicios`, sin cambiar lógica. Las rutas siguen siendo `/plan-entrenamiento/ejercicios/...` y `/plan-entrenamiento/grupos-musculares...`.
@@ -533,7 +533,7 @@ Los bloques se generan solos leyendo las carpetas de `src/contexts`: al crear un
 
 | Tema | Secciones | Opciones a evaluar (las decide el equipo) |
 |---|---|---|
-| Dónde vive la asignación de plan (hoy columna `user.plan_entrenamiento_id`, usada por Planes con el repositorio de usuarios) | 2 ↔ 4 | (a) Usuarios expone un puerto para leer/escribir el plan asignado; (b) Planes pasa a ser dueño de la asignación con una tabla propia (requiere migración de datos); (c) dejarlo como está y registrarlo como deuda |
+| Dónde vive la asignación de plan | 2 ↔ 4 | **Decidido (CU6): (b)** tabla propia de Planes `asignacion_plan` con estado VIGENTE/REEMPLAZADO; se mantienen las plantillas. Planes consulta al cliente por `UsuariosQuery.buscarClienteParaPlan`. Queda la columna vieja por compatibilidad (DT-13) |
 | Orden de registro de módulos con rutas bajo `plan-entrenamiento` | 3 ↔ 4 | Ver la advertencia de la sección 3 |
 
 ### 16.7 Comandos útiles (backend)
@@ -567,6 +567,10 @@ Variables de entorno: `backend/.env.example`.
 | DT-10 | Tests unitarios con `--passWithNoTests` | Pruebas | Quitar el flag cuando haya tests en todos los contextos | 6 |
 | DT-11 | Calculadora de Carga Sugerida fuera del MVP | Alcance / funcionalidad | Sugerir la carga para un ejercicio nuevo del mismo grupo muscular. Se posterga: falta definir "ejercicio equivalente" y tener historial suficiente | Lourdes (registro) |
 | DT-12 | Rol Administrador fuera del MVP | Alcance / dominio | R2 actualizada: un entrenador autenticado registra a otros entrenadores. En el futuro podrá restringirse a un Administrador. Hoy el código tiene `ADMIN` (creado por seed), que hace de entrenador hasta que exista el rol (HU-005) | Equipo |
+| DT-13 | `user.plan_entrenamiento_id` duplica el plan vigente | Arquitectónica / backend + frontend | La asignación vive en `asignacion_plan` (CU6), pero el adapter `typeorm-asignacion-de-plan.repository.ts` sigue actualizando la columna vieja en la misma transacción porque Usuarios (`UsuarioRespuesta.planEntrenamientoId`) y el front (`mi-plan`, `plan.model`) la leen. Tareas: que Usuarios y el front lean el plan vigente desde Planes, y después una migración que borre la columna y su FK | 2, 5, 7 ↔ 4 |
+| DT-14 | Prescripción guardada dos veces | Datos / backend + frontend | `repeticiones` (texto libre, lo leen las pantallas actuales) y `prescripciones` (estructurada, CU6). Los planes nuevos de CU6 escriben las dos; los textos viejos que no tienen la forma "series x reps" quedan con prescripción `null`. Tareas: migrar el front a `prescripciones`, revisar a mano los `null` y borrar `repeticiones` | 4, 7 |
+| DT-15 | ~~Crear el plan y asignarlo no es una sola transacción~~ | Consistencia / backend | **Resuelta:** `UnidadDeTrabajoPlanes` (sección 4.7) guarda el plan y la asignación en una transacción con un bloqueo por cliente. La medición de carga mostró que sin esto 20 asignaciones simultáneas al mismo cliente daban 500 y dejaban planes sin asignar | 4 |
+| DT-16 | Clientes sin días por semana | Funcionalidad faltante / backend + frontend | `dias_semana` es opcional en `POST /users` porque el formulario de registro todavía no lo envía, y los clientes ya registrados lo tienen en `null`. Para ellos R4 no se verifica. Tareas: que el registro lo pida (CU4, y pasarlo a obligatorio en `CreateUserDto`), una forma de cargarlo a los clientes existentes, y después volver la columna `NOT NULL` para clientes | 1, 5 ↔ 4 |
 
 ---
 

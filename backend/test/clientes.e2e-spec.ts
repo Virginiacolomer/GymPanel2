@@ -40,12 +40,42 @@ describe('Clientes y ciclo de estado (e2e)', () => {
         dni: '12345678',
         email: creado.email,
         estado: 'creado',
+        dias_semana: null,
       });
       expect(lista.find((c) => c.id === activo.id)).toMatchObject({
         estado: 'activo',
       });
       expect(lista.every((c) => !('role' in c))).toBe(true);
       expect(lista.every((c) => !('password_hash' in c))).toBe(true);
+    });
+
+    it('CU4 / R5: muestra los dias por semana con los que se registro el cliente', async () => {
+      const ana = await fx.createCliente('activo', 5);
+
+      const res = await fx.http().get('/clientes').set(auth()).expect(200);
+      const lista = res.body as Array<Record<string, unknown>>;
+
+      expect(lista.find((c) => c.id === ana.id)).toMatchObject({
+        dias_semana: 5,
+      });
+    });
+
+    it('E4 / R5: el registro rechaza dias por semana distintos de 3 o 5', async () => {
+      const res = await fx
+        .http()
+        .post('/users')
+        .send({
+          email: fx.email('cliente'),
+          nombre: 'E2E',
+          apellido: 'Cliente',
+          dni: '12345678',
+          password: PASSWORD,
+          dias_semana: 4,
+        })
+        .expect(400);
+      expect(res.body.message).toEqual([
+        'Los dias por semana deben ser 3 o 5.',
+      ]);
     });
 
     it('filtra por estado', async () => {

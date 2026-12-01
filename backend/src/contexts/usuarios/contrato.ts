@@ -6,6 +6,7 @@ export {
   USUARIOS_QUERY,
   type UsuariosQuery,
   type UsuarioConCredenciales,
+  type ClienteParaPlan,
 } from './application/puertos/usuarios.query';
 export { UserRole } from './domain/value-objects/rol.vo';
 export { UserStatus } from './domain/value-objects/estado-usuario.vo';

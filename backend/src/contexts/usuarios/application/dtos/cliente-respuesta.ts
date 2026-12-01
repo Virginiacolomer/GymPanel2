@@ -2,7 +2,7 @@ import { Usuario } from '../../domain/usuario';
 import { UserStatus } from '../../domain/value-objects/estado-usuario.vo';
 
 // Modelo de lectura de CU3. No incluye la contrasena ni el rol (son todos
-// clientes). dias_semana se suma cuando exista en el dominio (CU4, R5).
+// clientes). dias_semana en null si el cliente no lo tiene cargado (DT-16).
 export interface ClienteRespuesta {
   id: number;
   nombre: string;
@@ -10,6 +10,7 @@ export interface ClienteRespuesta {
   dni: string;
   email: string;
   estado: UserStatus;
+  dias_semana: number | null;
 }
 
 export function mapearAClienteRespuesta(usuario: Usuario): ClienteRespuesta {
@@ -20,5 +21,6 @@ export function mapearAClienteRespuesta(usuario: Usuario): ClienteRespuesta {
     dni: usuario.dni,
     email: usuario.email.valor,
     estado: usuario.estado.valor,
+    dias_semana: usuario.diasPorSemana?.valor ?? null,
   };
 }
