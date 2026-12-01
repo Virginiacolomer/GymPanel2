@@ -226,4 +226,48 @@ describe('Dominio de Usuario', () => {
       expect(usuario.planEntrenamientoId).toBe(5);
     });
   });
+
+  describe('HU-004: Invariantes de dominio del cliente en estado CREADO', () => {
+    it('impide asignar un plan de entrenamiento mientras el cliente permanece en estado CREADO', () => {
+      const clienteCreado = Usuario.nuevo({
+        nombre: 'Tomas',
+        apellido: 'Ferreyra',
+        dni: '38123456',
+        email: Email.crear('tomas@mail.com'),
+        passwordHash: '$2b$10$hash',
+      });
+
+      expect(() => clienteCreado.asignarPlan(10)).toThrow(ReglaDeNegocioError);
+      expect(clienteCreado.planEntrenamientoId).toBeNull();
+    });
+
+    it('rechaza un email con intento de SQL Injection en el Value Object Email', () => {
+      expect(() =>
+        Email.crear("test@mail.com'; DROP TABLE clientes;--"),
+      ).toThrow(ReglaDeNegocioError);
+    });
+  });
+
+  describe('HU-005: Registrar entrenador (invariantes de dominio)', () => {
+    it('soporta el rol ENTRENADOR en el Value Object Rol', () => {
+      const rolEntrenador = Rol.crear('ENTRENADOR');
+      expect(rolEntrenador.valor).toBe('ENTRENADOR');
+    });
+
+    it('crea un entrenador con rol ENTRENADOR en estado directamente ACTIVO y sin plan asignado', () => {
+      const entrenador = Usuario.nuevo({
+        nombre: 'Martin',
+        apellido: 'Suarez',
+        dni: '',
+        email: Email.crear('martin@mail.com'),
+        passwordHash: '$2b$10$hash',
+        rol: Rol.crear('ENTRENADOR'),
+        estado: EstadoUsuario.activo(),
+      });
+
+      expect(entrenador.rol.valor).toBe('ENTRENADOR');
+      expect(entrenador.estado.esActivo()).toBe(true);
+      expect(entrenador.planEntrenamientoId).toBeNull();
+    });
+  });
 });
