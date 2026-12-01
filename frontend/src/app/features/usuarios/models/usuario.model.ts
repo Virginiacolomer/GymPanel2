@@ -1,4 +1,6 @@
-export type UserStatus = 'creado' | 'activo' | 'inactivo';
+// Estado del cliente (CU3): CREADO -> ACTIVO -> BAJA. Las reglas de las
+// transiciones las valida el backend.
+export type UserStatus = 'creado' | 'activo' | 'baja';
 
 export interface AdminUserItem {
   id: number;
@@ -17,3 +19,13 @@ export interface ActiveClientUserItem {
   estado: UserStatus;
 }
 
+
+// Fila de CU3 (GET /clientes).
+export interface ClienteItem {
+  id: number;
+  nombre: string;
+  apellido: string;
+  dni: string;
+  email: string;
+  estado: UserStatus;
+}

@@ -561,7 +561,7 @@ Variables de entorno: `backend/.env.example`.
 | DT-04 | Texto con caracteres rotos en `ver-plan` | Calidad / frontend | "Â¿Confirmar asignaciÃ³n..." (encoding) | 7 |
 | DT-05 | Falso positivo de TypeORM en defaults jsonb | Herramientas / BD | `schema:log`/`migration:generate` siempre proponen 3 `SET DEFAULT` en `plan_entrenamiento`; ignorarlos | 7 |
 | DT-06 | ~~Secreto JWT con fallback repetido~~ | Seguridad / backend | **Resuelta:** se lee solo en `resolverSecretoJwt`. En producción el backend no arranca sin `JWT_SECRET`; el valor por defecto queda solo para desarrollo | 1 |
-| DT-07 | Lenguaje ubicuo distinto entre análisis y código | Lenguaje ubicuo | Cliente/Entrenador/BAJA (análisis) vs `User`/`ADMIN`/`inactivo` (código); se alinea en la etapa de funcionalidades | Equipo |
+| DT-07 | Lenguaje ubicuo distinto entre análisis y código | Lenguaje ubicuo | Cliente/Entrenador (análisis) vs `User`/`ADMIN` (código); se alinea en la etapa de funcionalidades. **Parcial:** el estado `inactivo` ya se llama `baja` (CU3) | Equipo |
 | DT-08 | Variables de entorno sin uso en Railway | Configuración | `MERCADOPAGO_*`, `GYM_SETUP_SECRET`, `BACKEND_URL`, `FRONTEND_URL` | Equipo |
 | DT-09 | `user_role_enum` puede conservar `SUPERADMIN` en bases viejas | BD | Postgres no permite borrar un valor de enum sin recrear el tipo; no afecta al código | 7 |
 | DT-10 | Tests unitarios con `--passWithNoTests` | Pruebas | Quitar el flag cuando haya tests en todos los contextos | 6 |

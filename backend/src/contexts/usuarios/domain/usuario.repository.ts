@@ -1,5 +1,6 @@
 import { Usuario } from './usuario';
 import { Email } from './value-objects/email.vo';
+import { UserStatus } from './value-objects/estado-usuario.vo';
 
 export interface UsuarioRepository {
   guardar(usuario: Usuario): Promise<Usuario>;
@@ -8,6 +9,8 @@ export interface UsuarioRepository {
   buscarPendientes(): Promise<Usuario[]>;
   buscarClientesActivos(): Promise<Usuario[]>;
   buscarTodos(): Promise<Usuario[]>;
+  // CU3: solo clientes (no administradores), con filtro opcional por estado.
+  buscarClientes(estado?: UserStatus): Promise<Usuario[]>;
   eliminar(id: number): Promise<boolean>;
 }
 

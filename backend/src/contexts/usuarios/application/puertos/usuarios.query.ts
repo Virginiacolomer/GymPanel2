@@ -17,6 +17,9 @@ export interface UsuarioConCredenciales {
 
 export interface UsuariosQuery {
   buscarPorEmail(email: string): Promise<UsuarioConCredenciales | null>;
+  // Estado actual del usuario, o null si ya no existe. Lo usa Auth en cada
+  // request para bloquear a los clientes dados de baja (R8).
+  buscarEstadoPorId(id: number): Promise<UserStatus | null>;
 }
 
 export { UserRole, UserStatus };
