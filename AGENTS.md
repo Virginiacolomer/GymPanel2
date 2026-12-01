@@ -3,9 +3,7 @@
 Este archivo reúne las reglas de la cátedra (apuntes de clase) y las decisiones del equipo.
 **Leelo completo antes de revisar, refactorizar o agregar código.** Si una regla de acá choca con lo que te pide el usuario, avisá y preguntá; no resuelvas en silencio.
 
-> **Etapa de funcionalidades (en curso).** El trabajo se organiza por **historias de usuario** (`specs/HU-001` a `specs/HU-011`) y cada integrante tiene una vertical (sección 18). Antes de escribir código seguí el flujo **Especificación → Plan de implementación → Aprobación → Código** (sección 0, regla 10). Preguntá al usuario **qué historia le toca** si no lo dijo, y trabajá solo dentro de esa historia.
->
-> La **sección 16** queda como registro de la Fase 2 de la reestructuración (estado del código, receta para migrar un módulo a `contexts/`, regla de fronteras). Sigue valiendo para los refactors que falten.
+> **Fase 2 de la reestructuración (en curso).** Si te piden trabajar en una de las secciones 1 a 7, leé primero la **sección 16** (estado actual del código, qué hace cada sección, coordinaciones y checklist de PR) y después las reglas generales. Preguntá al usuario **qué sección (1–7) le toca** si no lo dijo, y trabajá solo dentro de esa sección.
 
 ---
 
@@ -20,13 +18,6 @@ Este archivo reúne las reglas de la cátedra (apuntes de clase) y las decisione
 7. **Cada cambio deja una huella** (complejidad, acoplamiento, deuda técnica, riesgo). Indicá si la huella es positiva o negativa.
 8. **Los criterios de aceptación mandan.** Si un cambio no está en un criterio de aceptación, está mal. Si un criterio no se cumple en código, va a deuda técnica.
 9. **No uses IA como excusa.** Todo código generado debe ser entendido por el equipo; el docente puede detectar secciones "puramente de IA".
-10. **Flujo Antigravity: Especificación → Plan → Aprobación → Código.**
-    1. *Especificación:* leé la historia en `specs/HU-XXX-*.md` (criterios EARS, escenarios, reglas). Si falta un criterio o es ambiguo, preguntá; no lo inventes.
-    2. *Plan de implementación:* antes de tocar código, proponé qué archivos se crean o modifican en backend y frontend, qué tests se agregan (uno por criterio como mínimo) y el checklist de tareas. Si hay más de una opción de diseño, mostralas con pros y contras (regla 1).
-    3. *Aprobación:* esperá el OK explícito del integrante dueño de la historia.
-    4. *Código:* implementá solo lo aprobado, con sus tests, y actualizá la columna "Rama / Commit" y "Evidencia" de la historia y de la matriz de trazabilidad.
-11. **No ejecutes comandos por tu cuenta** (instalar, migrar, borrar datos, push, merge) sin autorización explícita en la conversación.
-12. **Registrá el uso de IA:** al terminar, anotá en el registro de uso de IA del informe qué se le pidió, qué se usó, qué se descartó y qué se adaptó.
 
 ---
 
@@ -39,10 +30,8 @@ Este archivo reúne las reglas de la cátedra (apuntes de clase) y las decisione
 - **Core domain:** *Sesiones* (registrar entrenamiento y seguir la evolución). Soporte: *Planes*, *Usuarios*, *Ejercicios*.
 - **Enfoque del MVP:** las **herramientas inteligentes** planteadas en la landing (ver sección 14).
 
-### Regla de oro de los refactors
-En un PR de **refactor**, **la app se comporta exactamente igual**: mismos endpoints, mismas respuestas JSON, mismos códigos de error, mismas pantallas. Nada de funcionalidades nuevas mezcladas con el refactor; si ves algo para mejorar, anotalo para después. Si un test e2e se pone rojo, el cambio no entra.
-
-En un PR de **funcionalidad** (`feat`), el comportamiento cambia solo como lo pide su historia de usuario. Si un e2e existente cambia, se explica en el PR qué criterio lo justifica.
+### Regla de oro de la fase de reestructuración
+Salvo lo que se borra, **la app se comporta exactamente igual**: mismos endpoints, mismas respuestas JSON, mismos códigos de error, mismas pantallas. Nada de funcionalidades nuevas mezcladas con el refactor; si ves algo para mejorar, anotalo para después. Si un test e2e se pone rojo, el cambio no entra.
 
 ---
 
@@ -300,12 +289,7 @@ Impacto y riesgo actual (tabla solo si hace falta)
 - Un pedido de cambio puede dispararse en 2–3 historias. No generar historias con muchos criterios sin relación (típico de IA).
 - Criterios de aceptación **sin ambigüedad** (ej. definir si la coincidencia parcial es "contiene" o "comienza con").
 - Si hay dudas del requerimiento → **preguntar o mostrar un prototipo** (papel o Figma) antes de comprometer.
-- **EARS en español** (lo usa Antigravity y el informe). Cada criterio lleva un ID (`CA-XXX.n`) y, al final, la regla o escenario que lo respalda:
-  - Evento: **Cuando** [condición], **entonces el sistema debe** [...]
-  - Rechazo / error: **Si** [condición inválida], **entonces el sistema debe** [...]
-  - Estado: **Mientras** [estado], **el sistema debe** [...]
-  - Regla general: **El sistema debe** [...]
-- Las historias viven en `specs/` (una por archivo, desde `specs/plantilla-historia.md`) y son la fuente de verdad: el informe copia de ahí, no al revés.
+- **EARS** para Kiro: `WHEN [evento] THEN THE SYSTEM SHALL …` / `IF [error] THEN …` / `WHILE [estado] …` / ubicuo `THE SYSTEM SHALL …`. Palabras clave en inglés, contenido en castellano con el lenguaje ubicuo.
 - **Caso de prueba:** ID, título, **precondición**, **entrada**, **resultado esperado**, **oráculo** (a quién se consulta), **criterio pasa/falla**, **postcondición**. Al menos uno por criterio de aceptación.
 - **Gherkin:** `Feature` / `Scenario` / `Given` / `When` / `Then` (bueno para tests unitarios).
 - Tests desde el principio, no como carga posterior; más tests automáticos de los que solemos hacer. Los e2e fijan el comportamiento actual antes de refactorizar.
@@ -343,8 +327,7 @@ Impacto y riesgo actual (tabla solo si hace falta)
 ## 11. Git, commits y deploy
 
 - Commits **pequeños y atómicos**, un cambio lógico, mensajes claros, frecuentes, **no commitear código roto**. Conventional Commits: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`. Relacionar con issue/ticket. Usar `.gitignore`.
-- Nunca una sola rama. Ramas cortas (1–3 días), **una por historia de usuario**: `feature/CU-XX-<nombre>` (ej. `feature/CU-08-registrar-sesion`). Para el resto: `docs/<qué>`, `refactor/<contexto>-<qué>`, `chore/<qué>`. Commits con el caso de uso como scope: `feat(CU8): ...`, `test(CU6): ...`, `docs(specs): ...`. Salen de **`develop`** y se mergean por PR a `develop` (rama de integración).
-- **Revisión cruzada en anillo, sin auto-merge:** Esteban → Simona → Bianca → Virginia → Elbi → Victoria → Lourdes → Esteban (cada uno revisa los PR del siguiente). Nadie mergea su propio PR. `git pull --rebase origin develop` todos los días. `main` es lo que se deploya: solo recibe merges de `develop` cuando el equipo lo decide. Importa más **quién mergea** que quién crea ramas.
+- Nunca una sola rama. Ramas cortas (1–3 días): `chore/limpieza-<qué>`, `refactor/<contexto>-<qué>`, o una por historia de usuario. Salen de **`develop`** y se mergean por PR a `develop` (rama de integración). `git pull --rebase origin develop` todos los días. `main` es lo que se deploya: solo recibe merges de `develop` cuando el equipo lo decide. Importa más **quién mergea** que quién crea ramas.
 - Deploy actual: backend en **Railway** (`backend/railway.json`, healthcheck `/health`) y frontend en **Vercel** (`frontend/vercel.json`), ambos desde `main`. **Al arrancar, el backend aplica las migraciones pendientes**: no mergear a `main` una migración destructiva sin avisar al equipo. `develop` no se deploya. El esquema con Docker (build → tag con versión → push → `pull` y `up -d --force-recreate`) es el que propone la cátedra; adoptarlo es decisión del equipo.
 - Cambios de BD **solo por migración**.
 
@@ -384,22 +367,21 @@ Para cada módulo/archivo revisado, producir hallazgos con este formato:
 | Ejercicios | Soporte | Nombre, descripción, grupo muscular e imagen | `EjerciciosQuery` (a definir cuando alguien lo necesite) |
 | Auth | Soporte | Login, JWT, guards | usa `UsuariosQuery` (no el repo de usuarios) |
 
-> **Lenguaje ubicuo vs. código actual (DT-07):** el análisis dice Cliente/Entrenador/Administrador; el código tiene `User` con roles `CLIENTE`/`ADMIN`. Se alinea en la etapa de funcionalidades, historia por historia. El término **Carga** (kg movilizados en un ejercicio) reemplaza a "Peso" para no confundirlo con el peso corporal del cliente.
+> **Lenguaje ubicuo vs. código actual (pendiente, decisión registrada como DT-07):** el análisis dice Cliente/Entrenador/Administrador y estados CREADO/ACTIVO/BAJA; el código actual tiene `User` con roles `CLIENTE`/`ADMIN` y estados `creado`/`activo`/`inactivo`. Durante la reestructuración **se mantiene lo del código** (cambiarlo altera respuestas y datos); se alinea en la etapa de funcionalidades.
 
-Reglas de negocio vigentes (R1–R11) y escenarios E1–E20 están en el análisis de dominio del proyecto y en `specs/`; **cualquier cambio de código debe poder rastrearse a una regla o escenario**.
+Reglas de negocio vigentes (R1–R11) y escenarios E1–E18 están en el análisis de dominio del proyecto; **cualquier cambio de código debe poder rastrearse a una regla o escenario**.
 
 ---
 
-## 14. Herramientas inteligentes: alcance acordado del MVP
+## 14. Herramientas inteligentes (foco del MVP) — PENDIENTE de dividir y plantear
 
-El equipo decidió incorporar al MVP **solo dos** herramientas, cada una con su historia de usuario:
+Aún falta el análisis (lenguaje ubicuo, contexto, reglas, casos de uso, criterios de aceptación) antes de programar:
 
-1. **Calculadora de 1RM (CU10, `specs/HU-010`)**: estima la carga máxima para una repetición con la fórmula de Epley, `1RM = carga × (1 + repeticiones / 30)`. Es precisa hasta unas 10 repeticiones; el resultado se redondea hacia abajo de a 2,5 kg. También muestra cargas equivalentes para otras repeticiones objetivo.
-2. **Evolución física opcional (CU11, `specs/HU-011`)**: el cliente registra, si quiere, sus mediciones mes a mes (peso corporal, cintura y notas) y ve su evolución. No es obligatorio para entrenar.
+1. **Calculadora de peso máximo (1RM)** — Epley: `1RM = peso × (1 + reps/30)`; peso sugerido por repeticiones objetivo; redondeo hacia abajo de a 2,5 kg; precisa hasta ~10 reps.
+2. **Peso sugerido para un ejercicio nuevo** (mismo grupo muscular) — usa historial; rango conservador; se ajusta según desempeño. Requiere `GrupoMuscular` en el dominio y definir qué es "equivalente".
+3. **Evaluaciones mensuales** — mediciones (peso corporal, altura, medidas, resistencia, fuerza) + gráficos de evolución.
 
-**Fuera del MVP (deuda técnica DT-11):** la *Calculadora de Carga Sugerida* para un ejercicio nuevo del mismo grupo muscular (antes "peso sugerido"). Requiere definir qué es un ejercicio "equivalente" y tener historial suficiente.
-
-Las herramientas son **orientativas** y no reemplazan al entrenador: dejarlo explícito en las reglas y en la interfaz. La calculadora de 1RM se resuelve en el frontend, sin guardar datos (HU-010). Para CU11 el contexto se decide en su plan de implementación (dentro de Sesiones o un contexto nuevo "Progreso").
+**Antes de implementar cada una:** definir contexto (¿nuevo bounded context "Progreso/Evaluaciones" o dentro de Sesiones?), términos del lenguaje ubicuo, reglas e invariantes, eventos de dominio, historias con criterios de aceptación (EARS/Gherkin), casos de prueba, OKR con outcome medible, y qué queda fuera del MVP. Las sugerencias son **orientativas**, no reemplazan al entrenador (dejarlo explícito en reglas y UI).
 
 ---
 
@@ -565,23 +547,3 @@ Variables de entorno: `backend/.env.example`.
 | DT-08 | Variables de entorno sin uso en Railway | Configuración | `MERCADOPAGO_*`, `GYM_SETUP_SECRET`, `BACKEND_URL`, `FRONTEND_URL` | Equipo |
 | DT-09 | `user_role_enum` puede conservar `SUPERADMIN` en bases viejas | BD | Postgres no permite borrar un valor de enum sin recrear el tipo; no afecta al código | 7 |
 | DT-10 | Tests unitarios con `--passWithNoTests` | Pruebas | Quitar el flag cuando haya tests en todos los contextos | 6 |
-| DT-11 | Calculadora de Carga Sugerida fuera del MVP | Alcance / funcionalidad | Sugerir la carga para un ejercicio nuevo del mismo grupo muscular. Se posterga: falta definir "ejercicio equivalente" y tener historial suficiente | Lourdes (registro) |
-| DT-12 | Rol Administrador fuera del MVP | Alcance / dominio | R2 actualizada: un entrenador autenticado registra a otros entrenadores. En el futuro podrá restringirse a un Administrador. Hoy el código tiene `ADMIN` (creado por seed), que hace de entrenador hasta que exista el rol (HU-005) | Equipo |
-
----
-
-## 18. División del trabajo por verticales
-
-Cada integrante es dueño de una vertical completa (especificación + backend + frontend + tests + tabla de decisiones técnicas) y de un rol transversal para el informe.
-
-| Integrante | Historias / casos de uso | Rol transversal |
-|---|---|---|
-| Esteban (Persona 1) | HU-004 (CU4 Registrar cliente), HU-005 (CU5 Registrar entrenador), login y permisos por rol | Arquitecto / guardián del dominio (Parte 1, Paso 12, decisiones de modelado) |
-| Simona (Persona 2) | HU-003 (CU3 Consulta de clientes y ciclo de estado: activar, dar de baja, reactivar) | Owner de specs (`AGENTS.md`, `specs/`) y Planning Poker |
-| Bianca (Persona 3) | HU-001 (CU1 Consultar ejercicios), HU-002 (CU2 Registrar ejercicio) | Release manager y Git flow (ramas, commits, revisión cruzada) |
-| Virginia (Persona 4) | HU-006 backend (CU6 Crear y asignar plan) | Métricas y OKRs |
-| Elbi (Persona 5) | HU-006 frontend, HU-007 (CU7 Consultar plan vigente) | QA y matriz de trazabilidad |
-| Victoria (Persona 6) | HU-008 (CU8 Registrar sesión, core) | Project manager (tablero y retrospectiva) |
-| Lourdes (Persona 7) | HU-009 (CU9 Historial), HU-010 (CU10 1RM), HU-011 (CU11 Evolución física) | Registro de uso de IA y ensamblado del PDF final |
-
-Numeración: una historia por caso de uso (HU-001 = CU1 … HU-011 = CU11). Índice de historias: `specs/README.md`. Estimaciones: `specs/planning-poker.md`.
