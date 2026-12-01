@@ -7,8 +7,8 @@
 | Responsable | Virginia (backend, Persona 4) y Elbi (frontend, Persona 5) |
 | Prioridad | Alta |
 | Puntos de historia | A definir en Planning Poker |
-| Estado | Lista para estimar (base documental de Elbi) |
-| Rama | `feature/CU-06-crear-asignar-plan` |
+| Estado | Backend terminado, en revisión (PR #8). Frontend: Elbi |
+| Rama | Backend: `feature/CU-06-planes-backend` (PR #8 a `develop`) |
 
 ## Historia
 
@@ -67,10 +67,34 @@ Como **entrenador** quiero **armar un plan de entrenamiento organizado por días
 
 ## Dudas abiertas
 
-- R11 (dar de baja un plan usado por varios clientes): ¿un plan puede estar asignado a más de un cliente? Hoy existen planes "predeterminados" que se copian.
+- ~~R11: ¿un plan puede estar asignado a más de un cliente?~~ **Resuelta (decisión del equipo):** sí. Se mantienen las plantillas (`predeterminado`) y cada cliente tiene su propia asignación con estado VIGENTE/REEMPLAZADO. R11 queda cubierta porque un plan que es el vigente de algún cliente no se puede eliminar: el entrenador primero le asigna otro.
+- Código HTTP de los rechazos por regla de negocio: hoy responden **400** (formato de error de Nest, sección 4.9 de `AGENTS.md`); el contrato del Paso 11 pide **422**. Lo decide la sección 1 para todo el backend.
 
 ## Trazabilidad
 
-| Criterio | Rama / Commit | Evidencia de testing |
+Backend en la rama `feature/CU-06-planes-backend` (PR #8). Unitarios en `backend/src/contexts/planes/domain/` y `backend/src/contexts/planes/application/`; e2e en `backend/test/planes-cu6.e2e-spec.ts` y `backend/test/planes.e2e-spec.ts`. Se corren con `npm test` y `npm run test:e2e` (CI en cada PR). Frontend: lo completa Elbi.
+
+| Criterio | Rama / Commit (backend) | Evidencia de testing |
 |---|---|---|
-| CA-006.1 a CA-006.7 | [Completar] | [Completar] |
+| CA-006.1 (R4, E1) | `6deba8a` POST /planes · `9df7524` R4 | e2e `planes-cu6`: "E1: crea el plan, lo deja VIGENTE y el cliente lo ve en su perfil", "E1: a un cliente de 5 dias si se le crea un plan de 4 dias" · unit `plan-entrenamiento.spec`: "E1: un plan de 5 dias entra en un cliente de 5 dias" |
+| CA-006.2 (R10, R11, E16) | `aa8cebe` dominio · `b24ee3e` tabla `asignacion_plan` · `d5b538c` unidad de trabajo | unit `asignacion-de-plan.spec`: "R10 / E16" · e2e `planes-cu6`: "E16", "R10 con concurrencia" · e2e `planes`: "R10 / E16: asignar otro plan deja un solo VIGENTE", "asignar, consultar, editar para el usuario y reasignar" (paso "Un editado asignado no se puede borrar", R11) |
+| CA-006.3 (R4, E3) | `9df7524` R4 · `d5b538c` sin guardar nada | unit `plan-entrenamiento.spec`: "E3: un plan de 5 dias no entra en un cliente de 3 dias" · e2e `planes-cu6`: "E3: a un cliente de 3 dias no se le crea un plan de 4 dias, y no se guarda nada", "E3: tampoco se le asigna una plantilla de 4 dias" |
+| CA-006.4 (R6, E5) | `ca9d2d3` R6 · `2885694` nombre del ejercicio | unit `semana-de-entrenamiento.spec`: "R6 / E5" · e2e `planes-cu6`: "E5 / R6: rechaza el mismo ejercicio en el dia 1 y en el dia 2, sin guardar nada" |
+| CA-006.5 (R3, E7) | `6deba8a` · `2885694` mensaje del 403 | e2e `planes-cu6`: "E7 / R3: un cliente no puede crear planes (403)", "E15: sin token se rechaza (401)" |
+| CA-006.6 (R9) | `aa8cebe` · `b24ee3e` | unit `asignacion-de-plan.spec`: "R9 / CA-006.6" · e2e `planes-cu6` y `planes`: "CA-006.6: no se asigna plan a un cliente CREADO" |
+| CA-006.7 (integridad) | `ca9d2d3` Prescripcion · `6deba8a` DTO | unit `prescripcion.spec` · e2e `planes-cu6`: "400 con los mensajes de validacion del contrato" |
+
+## Decisiones técnicas (backend)
+
+| # | Decide | Opción elegida | Alternativas descartadas | Justificación |
+|---|---|---|---|---|
+| 1 | ¿Dónde vive la asignación y su estado (R10)? | Tabla propia de Planes, `asignacion_plan` (cliente, plan, VIGENTE/REEMPLAZADO, desde, hasta), con índice único parcial: un solo VIGENTE por cliente. | (a) Estado dentro del plan, un plan por cliente, como en el diagrama del Paso 7. (b) Dejar la columna `user.plan_entrenamiento_id`. | Decisión del equipo: se mantienen las plantillas y una misma plantilla se asigna a varios clientes. Conserva el historial que Sesiones necesita (una sesión vieja sigue apuntando a su plan) y la base garantiza R10 aunque fallara el código. |
+| 2 | ¿Qué pasa con el plan anterior? | Pasa a REEMPLAZADO y se conserva; un plan que es historial de un cliente no se puede borrar. | Borrar el plan editado anterior (comportamiento previo). | R10, E16 y la decisión (c) del Paso 12. Cambio de comportamiento explícito, con su e2e. |
+| 3 | ¿Cómo se modela la prescripción? | VO `Prescripcion` (series × repeticiones × carga opcional en kg) y columna `prescripciones`. | Seguir con texto libre ("4x8"). | Paso 7 (Cantidad > 0, Peso ≥ 0) y CA-006.7: el back valida números, no texto. El texto viejo se conserva para las pantallas actuales (DT-14). |
+| 4 | ¿R6 vale por día o por plan? | Por plan completo. | Por día (redacción literal de R6). | E5 y CA-006.4 rechazan Sentadilla en el Día 1 y en el Día 3. Se pide corregir la redacción de R6 en la Parte 1. |
+| 5 | ¿Quién valida R4 y de dónde salen los días del cliente? | La entidad `PlanEntrenamiento.verificarDiasDelCliente`, con los días que da Usuarios por el puerto `UsuariosQuery.buscarClienteParaPlan`. | Validar en el controller o leer la tabla de usuarios desde Planes. | Regla de negocio en el dominio (`AGENTS.md` 3.5) y contextos integrados por puertos (3.3). Clientes sin `dias_semana` cargado no se validan (DT-16). |
+| 6 | ¿Cómo se evita un estado a medias y el choque de asignaciones simultáneas? | Unit of Work (`UnidadDeTrabajoPlanes`): guardar el plan, reemplazar el vigente y asignar el nuevo en una sola transacción, con un bloqueo por cliente. | Capturar el error del índice único y responder 409 (el usuario reintenta y quedan planes sueltos). | CA-006.3 ("sin guardar nada"). La medición de carga mostró 3772 errores 500 de 4410 sin esto; con el cambio, 0 errores (ver `docs/metricas/okrs-y-mediciones.md`). |
+| 7 | ¿Qué contrato expone CU6? | `POST /planes` en snake_case (Paso 11), sin el prefijo `/api`. Las rutas de `/plan-entrenamiento` siguen. | Reusar las rutas viejas. | El front de Elbi consume el contrato del Paso 11. El prefijo global y el formato de error los decide la sección 1 para todo el backend. |
+| 8 | ¿Cómo se nombra el ejercicio repetido (E5) si Planes solo guarda ids? | Puerto `EjerciciosQuery.buscarNombrePorId`; el dominio sigue usando ids. | Copiar el nombre del ejercicio dentro del plan. | Los contextos se referencian solo por id (Paso 4); el nombre es del catálogo de Ejercicios. |
+| 9 | ¿Cómo responde el 403 con el texto de E7? | Decorador `@MensajeSinPermiso` por ruta en Auth. | Cambiar el mensaje genérico para todas las rutas. | Cumple E7 sin cambiar las demás respuestas. |
+| 10 | ¿Cómo sabe Sesiones (CU8) si el cliente tiene plan vigente? | Puerto `PlanesQuery.buscarPlanVigente` (sin frameworks, `contrato.ts`). | Que Sesiones lea `asignacion_plan` o `user.plan_entrenamiento_id`. | Primer consumidor real (Victoria). Respeta las fronteras de contexto. |
