@@ -80,8 +80,10 @@ export class Fixtures {
   }
 
   // Registra un cliente por la API y opcionalmente lo activa en la base.
+  // diasSemana es opcional, como en el registro (CU4).
   async createCliente(
     estado: 'creado' | 'activo' = 'activo',
+    diasSemana?: 3 | 5,
   ): Promise<{ id: number; email: string }> {
     const email = this.email('cliente');
     const res = await this.http()
@@ -92,6 +94,7 @@ export class Fixtures {
         apellido: 'Cliente',
         dni: '12345678',
         password: PASSWORD,
+        ...(diasSemana === undefined ? {} : { dias_semana: diasSemana }),
       })
       .expect(201);
     const id = (res.body as { id: number }).id;

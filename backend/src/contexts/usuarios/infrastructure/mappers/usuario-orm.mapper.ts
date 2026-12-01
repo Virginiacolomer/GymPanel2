@@ -2,6 +2,7 @@ import { Usuario } from '../../domain/usuario';
 import { Email } from '../../domain/value-objects/email.vo';
 import { EstadoUsuario } from '../../domain/value-objects/estado-usuario.vo';
 import { Rol } from '../../domain/value-objects/rol.vo';
+import { DiasPorSemana } from '../../domain/value-objects/dias-por-semana.vo';
 import { User } from '../entities/user.entity';
 
 export class UsuarioOrmMapper {
@@ -16,6 +17,10 @@ export class UsuarioOrmMapper {
       rol: Rol.crear(orm.role),
       estado: EstadoUsuario.crear(orm.estado),
       planEntrenamientoId: orm.planEntrenamientoId ?? null,
+      diasPorSemana:
+        orm.diasSemana === null || orm.diasSemana === undefined
+          ? null
+          : DiasPorSemana.crear(orm.diasSemana),
     });
   }
 
@@ -32,6 +37,7 @@ export class UsuarioOrmMapper {
     orm.role = domain.rol.valor;
     orm.estado = domain.estado.valor;
     orm.planEntrenamientoId = domain.planEntrenamientoId;
+    orm.diasSemana = domain.diasPorSemana?.valor ?? null;
     return orm;
   }
 }

@@ -10,6 +10,13 @@ export class EmailYaRegistradoError extends ConflictoError {
   }
 }
 
+// R5 / E4: el cliente va al gimnasio 3 o 5 dias por semana.
+export class DiasPorSemanaInvalidosError extends ReglaDeNegocioError {
+  constructor() {
+    super('Los dias por semana deben ser 3 o 5.');
+  }
+}
+
 export class UsuarioNoEncontradoError extends NoEncontradoError {
   constructor(id: number) {
     super(`No se encontro el usuario con id ${id}`);

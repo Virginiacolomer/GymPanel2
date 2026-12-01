@@ -6,6 +6,7 @@ import {
   TransicionDeEstadoInvalidaError,
 } from './errores-usuario';
 import { Rol } from './value-objects/rol.vo';
+import { DiasPorSemana } from './value-objects/dias-por-semana.vo';
 
 export interface UsuarioCrearProps {
   nombre: string;
@@ -16,6 +17,7 @@ export interface UsuarioCrearProps {
   rol?: Rol;
   estado?: EstadoUsuario;
   planEntrenamientoId?: number | null;
+  diasPorSemana?: DiasPorSemana | null;
 }
 
 export interface UsuarioReconstituirProps {
@@ -28,6 +30,8 @@ export interface UsuarioReconstituirProps {
   rol: Rol;
   estado: EstadoUsuario;
   planEntrenamientoId: number | null;
+  // null: cliente registrado antes de CU4 o sin el dato cargado.
+  diasPorSemana: DiasPorSemana | null;
 }
 
 export class Usuario extends Entity<number> {
@@ -39,6 +43,7 @@ export class Usuario extends Entity<number> {
   private _rol: Rol;
   private _estado: EstadoUsuario;
   private _planEntrenamientoId: number | null;
+  private readonly _diasPorSemana: DiasPorSemana | null;
 
   private constructor(props: UsuarioReconstituirProps) {
     super(props.id);
@@ -50,6 +55,7 @@ export class Usuario extends Entity<number> {
     this._rol = props.rol;
     this._estado = props.estado;
     this._planEntrenamientoId = props.planEntrenamientoId;
+    this._diasPorSemana = props.diasPorSemana;
   }
 
   static nuevo(props: UsuarioCrearProps): Usuario {
@@ -63,6 +69,7 @@ export class Usuario extends Entity<number> {
       rol: props.rol ?? Rol.cliente(),
       estado: props.estado ?? EstadoUsuario.creado(),
       planEntrenamientoId: props.planEntrenamientoId ?? null,
+      diasPorSemana: props.diasPorSemana ?? null,
     });
   }
 
@@ -96,6 +103,10 @@ export class Usuario extends Entity<number> {
 
   get estado(): EstadoUsuario {
     return this._estado;
+  }
+
+  get diasPorSemana(): DiasPorSemana | null {
+    return this._diasPorSemana;
   }
 
   get planEntrenamientoId(): number | null {

@@ -5,6 +5,7 @@ import {
 } from '../../../shared/domain/hasher-contrasenas';
 import { Email } from '../domain/value-objects/email.vo';
 import { Usuario } from '../domain/usuario';
+import { DiasPorSemana } from '../domain/value-objects/dias-por-semana.vo';
 import {
   USUARIO_REPOSITORY,
   UsuarioRepository,
@@ -21,6 +22,8 @@ export interface RegistrarUsuarioComando {
   dni: string;
   email: string;
   password: string;
+  // CU4 / R5. Opcional hasta que el formulario de registro lo envie (DT-16).
+  diasPorSemana?: number;
 }
 
 @Injectable()
@@ -34,6 +37,10 @@ export class RegistrarUsuario {
 
   async ejecutar(comando: RegistrarUsuarioComando): Promise<UsuarioRespuesta> {
     const emailVO = Email.crear(comando.email);
+    const diasPorSemana =
+      comando.diasPorSemana === undefined
+        ? null
+        : DiasPorSemana.crear(comando.diasPorSemana);
 
     const usuarioExistente =
       await this.usuarioRepository.buscarPorEmail(emailVO);
@@ -49,6 +56,7 @@ export class RegistrarUsuario {
       dni: comando.dni,
       email: emailVO,
       passwordHash: hashedPassword,
+      diasPorSemana,
     });
 
     const guardado = await this.usuarioRepository.guardar(nuevoUsuario);

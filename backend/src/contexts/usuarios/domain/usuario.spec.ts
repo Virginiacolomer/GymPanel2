@@ -1,8 +1,10 @@
 import { Usuario } from './usuario';
 import {
+  DiasPorSemanaInvalidosError,
   SoloClientesCambianDeEstadoError,
   TransicionDeEstadoInvalidaError,
 } from './errores-usuario';
+import { DiasPorSemana } from './value-objects/dias-por-semana.vo';
 import { Email } from './value-objects/email.vo';
 import { EstadoUsuario, UserStatus } from './value-objects/estado-usuario.vo';
 import { Rol, UserRole } from './value-objects/rol.vo';
@@ -21,6 +23,36 @@ describe('Dominio de Usuario', () => {
 
     it('falla si el email es vacio', () => {
       expect(() => Email.crear('')).toThrow(ReglaDeNegocioError);
+    });
+  });
+
+  describe('DiasPorSemana Value Object (R5)', () => {
+    it('admite 3 o 5 dias', () => {
+      expect(DiasPorSemana.crear(3).valor).toBe(3);
+      expect(DiasPorSemana.crear(5).valor).toBe(5);
+    });
+
+    it('E4: rechaza cualquier otro valor', () => {
+      for (const invalido of [0, 4, 7, 3.5]) {
+        expect(() => DiasPorSemana.crear(invalido)).toThrow(
+          new DiasPorSemanaInvalidosError(),
+        );
+      }
+    });
+
+    it('un cliente nuevo guarda sus dias por semana, o null si no los indica', () => {
+      const base = {
+        nombre: 'Ana',
+        apellido: 'Lopez',
+        dni: '1',
+        email: Email.crear('ana@mail.com'),
+        passwordHash: 'hash',
+      };
+      expect(
+        Usuario.nuevo({ ...base, diasPorSemana: DiasPorSemana.crear(5) })
+          .diasPorSemana?.valor,
+      ).toBe(5);
+      expect(Usuario.nuevo(base).diasPorSemana).toBeNull();
     });
   });
 
@@ -157,6 +189,7 @@ describe('Dominio de Usuario', () => {
           rol: Rol.admin(),
           estado: EstadoUsuario.activo(),
           planEntrenamientoId: null,
+          diasPorSemana: null,
         });
         expect(() => admin.darDeBaja()).toThrow(
           SoloClientesCambianDeEstadoError,
@@ -184,6 +217,7 @@ describe('Dominio de Usuario', () => {
         rol: Rol.admin(),
         estado: EstadoUsuario.activo(),
         planEntrenamientoId: 5,
+        diasPorSemana: DiasPorSemana.crear(3),
       });
 
       expect(usuario.id).toBe(42);
