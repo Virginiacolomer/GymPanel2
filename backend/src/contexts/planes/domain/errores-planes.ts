@@ -47,6 +47,20 @@ export class PlanExcedeDiasDelClienteError extends ReglaDeNegocioError {
   }
 }
 
+// R9 / CA-006.6: no se asigna plan a un cliente CREADO o dado de BAJA.
+export class ClienteNoActivoError extends ReglaDeNegocioError {
+  constructor() {
+    super('El cliente debe estar activo para recibir un plan.');
+  }
+}
+
+// R10: una asignacion REEMPLAZADA es historial y no vuelve a cambiar.
+export class AsignacionYaReemplazadaError extends ReglaDeNegocioError {
+  constructor() {
+    super('La asignacion del plan ya fue reemplazada.');
+  }
+}
+
 export class PlanPredeterminadoNoSeEliminaError extends ReglaDeNegocioError {
   constructor() {
     super('Los planes predeterminados no se pueden eliminar.');
