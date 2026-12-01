@@ -4,7 +4,11 @@ import { Repository } from 'typeorm';
 import { PlanEntrenamiento } from '../domain/plan-entrenamiento';
 import { PlanEntrenamientoRepository } from '../domain/plan-entrenamiento.repository';
 import { SemanaDeEntrenamiento } from '../domain/semana-de-entrenamiento';
-import { PlanEntrenamientoOrmEntity } from './plan-entrenamiento.orm-entity';
+import { Prescripcion } from '../domain/prescripcion';
+import {
+  PlanEntrenamientoOrmEntity,
+  PrescripcionGuardada,
+} from './plan-entrenamiento.orm-entity';
 
 // La columna id es bigint: Postgres la devuelve como string y aca se pasa a
 // number para el dominio. La respuesta HTTP la vuelve a mostrar como string.
@@ -62,6 +66,9 @@ export class TypeOrmPlanEntrenamientoRepository implements PlanEntrenamientoRepo
       cantidadDias: plan.semana.cantidadDias,
       ejercicios: plan.semana.ejercicios,
       repeticiones: plan.semana.repeticiones,
+      prescripciones: plan.semana.prescripciones.map((dia) =>
+        dia ? dia.map((p) => (p ? this.prescripcionAFila(p) : null)) : null,
+      ),
       descripcionesDias: plan.descripcionesDias,
     };
   }
@@ -72,12 +79,30 @@ export class TypeOrmPlanEntrenamientoRepository implements PlanEntrenamientoRepo
       nombre: fila.nombre,
       descripcion: fila.descripcion,
       tipo: fila.tipo,
+      // Sin prescripciones guardadas, el dominio las interpreta del texto.
       semana: SemanaDeEntrenamiento.reconstruir(
         fila.cantidadDias,
         fila.ejercicios,
         fila.repeticiones,
+        fila.prescripciones?.map((dia) =>
+          dia
+            ? dia.map((p) =>
+                p
+                  ? Prescripcion.crear(p.series, p.repeticiones, p.carga_kg)
+                  : null,
+              )
+            : null,
+        ),
       ),
       descripcionesDias: fila.descripcionesDias,
     });
+  }
+
+  private prescripcionAFila(prescripcion: Prescripcion): PrescripcionGuardada {
+    return {
+      series: prescripcion.series,
+      repeticiones: prescripcion.repeticiones,
+      carga_kg: prescripcion.cargaKg,
+    };
   }
 }
