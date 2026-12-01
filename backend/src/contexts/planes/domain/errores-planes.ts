@@ -31,10 +31,19 @@ export class PrescripcionInvalidaError extends ReglaDeNegocioError {
   }
 }
 
-// R6 / E5: cada ejercicio aparece una sola vez dentro del plan.
+// R6 / E5: cada ejercicio aparece una sola vez dentro del plan. El dominio
+// solo conoce el id; el caso de uso agrega el nombre (catalogo de Ejercicios)
+// para el mensaje de E5.
 export class EjercicioRepetidoEnPlanError extends ReglaDeNegocioError {
-  constructor(ejercicioId: number) {
-    super(`El ejercicio con id ${ejercicioId} ya esta en el plan.`);
+  constructor(
+    readonly ejercicioId: number,
+    nombre?: string,
+  ) {
+    super(
+      nombre
+        ? `El ejercicio "${nombre}" ya está en el plan.`
+        : `El ejercicio con id ${ejercicioId} ya está en el plan.`,
+    );
   }
 }
 

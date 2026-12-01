@@ -10,6 +10,7 @@ describe('Crear y asignar plan, CU6 (e2e)', () => {
   let fx: Fixtures;
   let adminToken: string;
   let sentadilla: number;
+  let nombreSentadilla: string;
   let pressBanca: number;
 
   beforeAll(async () => {
@@ -17,7 +18,9 @@ describe('Crear y asignar plan, CU6 (e2e)', () => {
     fx = new Fixtures(app);
     adminToken = await fx.adminToken();
     const grupo = await fx.createGrupo(adminToken);
-    sentadilla = (await fx.createEjercicio(adminToken, grupo.id)).id;
+    const ejercicio = await fx.createEjercicio(adminToken, grupo.id);
+    sentadilla = ejercicio.id;
+    nombreSentadilla = ejercicio.nombre;
     pressBanca = (await fx.createEjercicio(adminToken, grupo.id)).id;
   });
 
@@ -207,13 +210,13 @@ describe('Crear y asignar plan, CU6 (e2e)', () => {
     const payload = body(cliente.id);
     payload.dias[1].ejercicios[0].ejercicio_id = sentadilla;
 
-    await crear(payload)
-      .expect(400)
-      .expect({
-        message: `El ejercicio con id ${sentadilla} ya esta en el plan.`,
-        error: 'Bad Request',
-        statusCode: 400,
-      });
+    const res = await crear(payload).expect(400);
+    // El catalogo guarda los nombres en mayusculas.
+    expect(res.body).toEqual({
+      message: `El ejercicio "${nombreSentadilla.toUpperCase()}" ya está en el plan.`,
+      error: 'Bad Request',
+      statusCode: 400,
+    });
     expect(await estadosDelCliente(cliente.id)).toEqual([]);
   });
 
@@ -226,7 +229,12 @@ describe('Crear y asignar plan, CU6 (e2e)', () => {
       .post('/planes')
       .set('Authorization', `Bearer ${token}`)
       .send(body(cliente.id))
-      .expect(403);
+      .expect(403)
+      .expect({
+        message: 'No tenés permiso para crear planes.',
+        error: 'Forbidden',
+        statusCode: 403,
+      });
     expect(await estadosDelCliente(cliente.id)).toEqual([]);
   });
 

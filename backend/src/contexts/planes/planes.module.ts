@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthGuardsModule } from '../auth';
 import { UsuariosModule } from '../usuarios';
+import { EjerciciosModule } from '../ejercicios';
 import { PLAN_ENTRENAMIENTO_REPOSITORY } from './domain/plan-entrenamiento.repository';
 import { ASIGNACION_DE_PLAN_REPOSITORY } from './domain/asignacion-de-plan.repository';
 import { CLIENTES_DE_PLANES } from './application/puertos/clientes-de-planes';
@@ -34,6 +35,7 @@ import { PlanesController } from './presentation/planes.controller';
     ]),
     AuthGuardsModule,
     UsuariosModule,
+    EjerciciosModule,
   ],
   controllers: [PlanEntrenamientoController, PlanesController],
   providers: [

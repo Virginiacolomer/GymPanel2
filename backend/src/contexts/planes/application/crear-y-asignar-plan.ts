@@ -6,6 +6,11 @@ import {
 import { AsignacionDePlan } from '../domain/asignacion-de-plan';
 import { Prescripcion } from '../domain/prescripcion';
 import {
+  EJERCICIOS_QUERY,
+  type EjerciciosQuery,
+} from '../../ejercicios/contrato';
+import {
+  EjercicioRepetidoEnPlanError,
   PlanEditadoNoCreadoError,
   UsuarioNoEncontradoError,
 } from '../domain/errores-planes';
@@ -51,6 +56,8 @@ export class CrearYAsignarPlan {
     private readonly clientes: ClientesDePlanes,
     @Inject(UNIDAD_DE_TRABAJO_PLANES)
     private readonly unidadDeTrabajo: UnidadDeTrabajoPlanes,
+    @Inject(EJERCICIOS_QUERY)
+    private readonly ejercicios: EjerciciosQuery,
   ) {}
 
   async ejecutar(datos: DatosCrearYAsignarPlan): Promise<PlanCreadoYAsignado> {
@@ -60,9 +67,7 @@ export class CrearYAsignarPlan {
     }
     AsignacionDePlan.verificarQuePuedeRecibirPlan(cliente);
 
-    const plan = PlanEntrenamiento.crearPersonalizado(
-      this.aDatosDelPlan(datos),
-    );
+    const plan = await this.armarPlan(datos);
     plan.verificarDiasDelCliente(cliente);
 
     // Guardar el plan, reemplazar el vigente y asignar el nuevo es una sola
@@ -84,6 +89,27 @@ export class CrearYAsignarPlan {
     );
 
     return { planId, clienteId: cliente.id, plan };
+  }
+
+  // R6 / E5: si un ejercicio se repite, el mensaje lo nombra como en el
+  // catalogo ("El ejercicio "SENTADILLA" ya está en el plan.").
+  private async armarPlan(
+    datos: DatosCrearYAsignarPlan,
+  ): Promise<PlanEntrenamiento> {
+    try {
+      return PlanEntrenamiento.crearPersonalizado(this.aDatosDelPlan(datos));
+    } catch (error) {
+      if (error instanceof EjercicioRepetidoEnPlanError) {
+        const nombre = await this.ejercicios.buscarNombrePorId(
+          error.ejercicioId,
+        );
+        throw new EjercicioRepetidoEnPlanError(
+          error.ejercicioId,
+          nombre ?? undefined,
+        );
+      }
+      throw error;
+    }
   }
 
   private aDatosDelPlan(datos: DatosCrearYAsignarPlan): DatosPlanPorDias {

@@ -1,6 +1,6 @@
 import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { UserRole } from '../../usuarios';
-import { JwtAuthGuard, Roles, RolesGuard } from '../../auth';
+import { JwtAuthGuard, MensajeSinPermiso, Roles, RolesGuard } from '../../auth';
 import { CrearYAsignarPlan } from '../application/crear-y-asignar-plan';
 import { CrearPlanDto } from './crear-plan.dto';
 import { aRespuestaDePlanDeCliente } from './plan-de-cliente-respuesta';
@@ -16,6 +16,7 @@ export class PlanesController {
   // ADMIN (DT-07); un cliente recibe 403.
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
+  @MensajeSinPermiso('No tenés permiso para crear planes.')
   @Post()
   async crear(@Body() dto: CrearPlanDto) {
     const resultado = await this.crearYAsignarPlan.ejecutar({

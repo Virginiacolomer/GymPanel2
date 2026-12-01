@@ -22,6 +22,9 @@ import { BuscarGrupoMuscularPorId } from './application/buscar-grupo-muscular-po
 import { ListarEjerciciosPorGrupo } from './application/listar-ejercicios-por-grupo';
 import { EjerciciosController } from './presentation/ejercicios.controller';
 
+import { EJERCICIOS_QUERY } from './application/puertos/ejercicios.query';
+import { ConsultarEjercicios } from './application/consultar-ejercicios';
+
 @Module({
   imports: [
     TypeOrmModule.forFeature([EjercicioOrmEntity, GrupoMuscularOrmEntity]),
@@ -52,7 +55,9 @@ import { EjerciciosController } from './presentation/ejercicios.controller';
     ListarGruposMuscularesResumen,
     BuscarGrupoMuscularPorId,
     ListarEjerciciosPorGrupo,
+    { provide: EJERCICIOS_QUERY, useClass: ConsultarEjercicios },
   ],
-  exports: [TypeOrmModule],
+  // EJERCICIOS_QUERY: puerto para otros contextos (Planes, CU6).
+  exports: [TypeOrmModule, EJERCICIOS_QUERY],
 })
 export class EjerciciosModule {}
