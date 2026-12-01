@@ -10,6 +10,5 @@ export interface PlanEntrenamientoRepository {
   guardar(plan: PlanEntrenamiento): Promise<PlanEntrenamiento>;
   buscarPorId(id: number): Promise<PlanEntrenamiento | null>;
   listarPredeterminados(): Promise<PlanEntrenamiento[]>;
-  existe(id: number): Promise<boolean>;
   eliminar(id: number): Promise<void>;
 }

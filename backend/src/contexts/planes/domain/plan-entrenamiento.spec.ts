@@ -124,18 +124,34 @@ describe('PlanEntrenamiento', () => {
         })),
       });
 
+    const clienteDe = (diasPorSemana: number | null) => ({
+      id: 1,
+      activo: true,
+      diasPorSemana,
+    });
+
     it('E3: un plan de 5 dias no entra en un cliente de 3 dias', () => {
-      expect(() => planDe(5).verificarDiasPorSemana(3)).toThrow(
+      expect(() => planDe(5).verificarDiasDelCliente(clienteDe(3))).toThrow(
         new PlanExcedeDiasDelClienteError(5, 3),
       );
     });
 
     it('E1: un plan de 5 dias entra en un cliente de 5 dias', () => {
-      expect(() => planDe(5).verificarDiasPorSemana(5)).not.toThrow();
+      expect(() =>
+        planDe(5).verificarDiasDelCliente(clienteDe(5)),
+      ).not.toThrow();
     });
 
     it('R5: el plan puede tener menos dias que el cliente', () => {
-      expect(() => planDe(2).verificarDiasPorSemana(3)).not.toThrow();
+      expect(() =>
+        planDe(2).verificarDiasDelCliente(clienteDe(3)),
+      ).not.toThrow();
+    });
+
+    it('sin dias por semana cargados no se puede verificar y no se rechaza', () => {
+      expect(() =>
+        planDe(7).verificarDiasDelCliente(clienteDe(null)),
+      ).not.toThrow();
     });
   });
 

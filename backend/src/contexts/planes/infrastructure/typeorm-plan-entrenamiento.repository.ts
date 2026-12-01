@@ -49,10 +49,6 @@ export class TypeOrmPlanEntrenamientoRepository implements PlanEntrenamientoRepo
     return filas.map((fila) => this.aDominio(fila));
   }
 
-  existe(id: number): Promise<boolean> {
-    return this.repo.existsBy({ id });
-  }
-
   async eliminar(id: number): Promise<void> {
     await this.repo.delete(id);
   }

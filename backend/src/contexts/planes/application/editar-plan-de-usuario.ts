@@ -49,6 +49,7 @@ export class EditarPlanDeUsuario {
     AsignacionDePlan.verificarQuePuedeRecibirPlan(cliente);
 
     const copia = PlanEntrenamiento.crearEditado(datos);
+    copia.verificarDiasDelCliente(cliente);
     const copiaId = await this.planes.agregar(copia);
     if (copiaId === null) {
       throw new PlanEditadoNoCreadoError();

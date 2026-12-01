@@ -14,6 +14,9 @@ export type EstadoAsignacion = 'VIGENTE' | 'REEMPLAZADO';
 export interface ClienteDePlan {
   id: number;
   activo: boolean;
+  // R4: tope de dias de su plan. null si el cliente no tiene el dato cargado
+  // (registrado antes de CU4): en ese caso R4 no se puede verificar (DT-16).
+  diasPorSemana: number | null;
 }
 
 interface AsignacionProps {

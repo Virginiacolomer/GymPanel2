@@ -1,4 +1,5 @@
 import { Entity } from '../../../shared/domain/entity';
+import type { ClienteDePlan } from './asignacion-de-plan';
 import {
   PlanEditadoAsignadoNoSeEliminaError,
   PlanEnHistorialNoSeEliminaError,
@@ -148,9 +149,11 @@ export class PlanEntrenamiento extends Entity<number> {
   }
 
   // R4 / E3: el plan no puede tener mas dias que los que el cliente va al
-  // gimnasio por semana.
-  verificarDiasPorSemana(diasPorSemana: number): void {
-    if (this._semana.cantidadDias > diasPorSemana) {
+  // gimnasio por semana. R5: puede tener menos. Sin el dato del cliente no hay
+  // contra que comparar y no se rechaza (DT-16).
+  verificarDiasDelCliente(cliente: ClienteDePlan): void {
+    const { diasPorSemana } = cliente;
+    if (diasPorSemana !== null && this._semana.cantidadDias > diasPorSemana) {
       throw new PlanExcedeDiasDelClienteError(
         this._semana.cantidadDias,
         diasPorSemana,

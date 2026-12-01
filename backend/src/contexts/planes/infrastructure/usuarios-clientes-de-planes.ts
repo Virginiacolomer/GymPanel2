@@ -10,10 +10,14 @@ export class UsuariosClientesDePlanes implements ClientesDePlanes {
   ) {}
 
   async buscar(clienteId: number): Promise<ClienteDePlan | null> {
-    const estado = await this.usuarios.buscarEstadoPorId(clienteId);
-    if (estado === null) {
+    const cliente = await this.usuarios.buscarClienteParaPlan(clienteId);
+    if (!cliente) {
       return null;
     }
-    return { id: clienteId, activo: estado === UserStatus.ACTIVO };
+    return {
+      id: clienteId,
+      activo: cliente.estado === UserStatus.ACTIVO,
+      diasPorSemana: cliente.diasPorSemana,
+    };
   }
 }

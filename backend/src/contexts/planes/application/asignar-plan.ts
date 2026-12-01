@@ -18,7 +18,7 @@ import {
 } from './puertos/clientes-de-planes';
 
 // Asignar un plan existente (por ejemplo una plantilla) a un cliente. El plan
-// que tenia pasa a REEMPLAZADO (R10, E16).
+// que tenia pasa a REEMPLAZADO (R10, E16). R4 tambien vale para plantillas.
 @Injectable()
 export class AsignarPlan {
   constructor(
@@ -36,9 +36,11 @@ export class AsignarPlan {
       throw new UsuarioNoEncontradoError(userId);
     }
 
-    if (!(await this.planes.existe(planId))) {
+    const plan = await this.planes.buscarPorId(planId);
+    if (!plan) {
       throw new PlanNoEncontradoError(planId);
     }
+    plan.verificarDiasDelCliente(cliente);
 
     const vigente = await this.asignaciones.buscarVigente(userId);
     await this.asignaciones.registrar(

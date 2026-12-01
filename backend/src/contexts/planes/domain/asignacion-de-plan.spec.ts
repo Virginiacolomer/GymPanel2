@@ -7,7 +7,7 @@ import {
 const ayer = new Date('2026-11-30T10:00:00.000Z');
 const hoy = new Date('2026-12-01T10:00:00.000Z');
 
-const tomas: ClienteDePlan = { id: 1, activo: true };
+const tomas: ClienteDePlan = { id: 1, activo: true, diasPorSemana: 3 };
 const fuerza3Dias = 10;
 const planNuevo = 20;
 
@@ -71,7 +71,11 @@ describe('AsignacionDePlan', () => {
   });
 
   it('R9 / CA-006.6: no se asigna plan a un cliente CREADO o dado de BAJA', () => {
-    const noActivo: ClienteDePlan = { id: 2, activo: false };
+    const noActivo: ClienteDePlan = {
+      id: 2,
+      activo: false,
+      diasPorSemana: 3,
+    };
 
     expect(() =>
       AsignacionDePlan.reasignar(noActivo, null, planNuevo, hoy),

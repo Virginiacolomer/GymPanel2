@@ -48,10 +48,6 @@ export interface PlanCreadoYAsignado {
 // contextos (el cliente existe y esta activo), despues las reglas del plan
 // (R6 al construirlo) y recien al final se guarda. El plan anterior del
 // cliente pasa a REEMPLAZADO (R10, E16).
-//
-// Pendiente R4 / E3: comparar con los dias por semana del cliente cuando
-// Usuarios tenga ese dato (CU4). PlanEntrenamiento.verificarDiasPorSemana ya
-// esta listo.
 @Injectable()
 export class CrearYAsignarPlan {
   constructor(
@@ -73,6 +69,7 @@ export class CrearYAsignarPlan {
     const plan = PlanEntrenamiento.crearPersonalizado(
       this.aDatosDelPlan(datos),
     );
+    plan.verificarDiasDelCliente(cliente);
 
     const planId = await this.planes.agregar(plan);
     if (planId === null) {

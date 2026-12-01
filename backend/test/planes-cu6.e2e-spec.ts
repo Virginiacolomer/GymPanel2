@@ -222,7 +222,76 @@ describe('Crear y asignar plan, CU6 (e2e)', () => {
     });
   });
 
-  it.todo(
-    'E3 / R4: rechaza un plan con mas dias que los dias por semana del cliente (falta dias_semana del cliente, CU4)',
-  );
+  describe('R4: dias del plan frente a los dias por semana del cliente', () => {
+    // Plan de 4 dias, con un ejercicio distinto por dia (R6).
+    let ejerciciosCuatroDias: number[];
+
+    beforeAll(async () => {
+      const grupo = await fx.createGrupo(adminToken);
+      const extra1 = (await fx.createEjercicio(adminToken, grupo.id)).id;
+      const extra2 = (await fx.createEjercicio(adminToken, grupo.id)).id;
+      ejerciciosCuatroDias = [sentadilla, pressBanca, extra1, extra2];
+    });
+
+    const cuatroDias = (clienteId: number) => ({
+      cliente_id: clienteId,
+      nombre: fx.unique('e2e 4 dias'),
+      dias: ejerciciosCuatroDias.map((ejercicioId, i) => ({
+        numero_dia: i + 1,
+        ejercicios: [{ ejercicio_id: ejercicioId, series: 4, repeticiones: 8 }],
+      })),
+    });
+
+    it('E3: a un cliente de 3 dias no se le crea un plan de 4 dias, y no se guarda nada', async () => {
+      const tomas = await fx.createCliente('activo', 3);
+
+      await crear(cuatroDias(tomas.id)).expect(400).expect({
+        message: 'El plan tiene 4 dias y el cliente asiste 3 dias por semana.',
+        error: 'Bad Request',
+        statusCode: 400,
+      });
+      expect(await estadosDelCliente(tomas.id)).toEqual([]);
+    });
+
+    it('E1: a un cliente de 5 dias si se le crea un plan de 4 dias', async () => {
+      const ana = await fx.createCliente('activo', 5);
+      await crear(cuatroDias(ana.id)).expect(201);
+    });
+
+    it('E3: tampoco se le asigna una plantilla de 4 dias a un cliente de 3 dias', async () => {
+      const tomas = await fx.createCliente('activo', 3);
+      const nulos = [null, null, null];
+      const plantilla = await fx
+        .http()
+        .post('/plan-entrenamiento')
+        .set(admin())
+        .send({
+          nombre: fx.unique('e2e plantilla 4 dias'),
+          cantidadDias: 4,
+          ejercicios: [...ejerciciosCuatroDias.map((id) => [id]), ...nulos],
+          repeticiones: [...ejerciciosCuatroDias.map(() => ['4x8']), ...nulos],
+        })
+        .expect(201);
+      fx.trackPlan(plantilla.body.id);
+
+      await fx
+        .http()
+        .patch(
+          `/plan-entrenamiento/usuario/${tomas.id}/asignar/${plantilla.body.id}`,
+        )
+        .set(admin())
+        .expect(400)
+        .expect({
+          message:
+            'El plan tiene 4 dias y el cliente asiste 3 dias por semana.',
+          error: 'Bad Request',
+          statusCode: 400,
+        });
+    });
+
+    it('un cliente sin dias por semana cargados no se valida contra R4 (DT-16)', async () => {
+      const sinDato = await fx.createCliente('activo');
+      await crear(cuatroDias(sinDato.id)).expect(201);
+    });
+  });
 });
