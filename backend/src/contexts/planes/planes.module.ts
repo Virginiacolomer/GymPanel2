@@ -1,12 +1,15 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthGuardsModule } from '../auth';
-import { User } from '../usuarios';
+import { UsuariosModule } from '../usuarios';
 import { PLAN_ENTRENAMIENTO_REPOSITORY } from './domain/plan-entrenamiento.repository';
-import { ASIGNACIONES_DE_PLAN } from './application/puertos/asignaciones-de-plan';
+import { ASIGNACION_DE_PLAN_REPOSITORY } from './domain/asignacion-de-plan.repository';
+import { CLIENTES_DE_PLANES } from './application/puertos/clientes-de-planes';
 import { PlanEntrenamientoOrmEntity } from './infrastructure/plan-entrenamiento.orm-entity';
+import { AsignacionPlanOrmEntity } from './infrastructure/asignacion-plan.orm-entity';
 import { TypeOrmPlanEntrenamientoRepository } from './infrastructure/typeorm-plan-entrenamiento.repository';
-import { TypeOrmAsignacionesDePlan } from './infrastructure/typeorm-asignaciones-de-plan';
+import { TypeOrmAsignacionDePlanRepository } from './infrastructure/typeorm-asignacion-de-plan.repository';
+import { UsuariosClientesDePlanes } from './infrastructure/usuarios-clientes-de-planes';
 import { CrearPlan } from './application/crear-plan';
 import { ListarPlanesPredeterminados } from './application/listar-planes-predeterminados';
 import { ConsultarPlan } from './application/consultar-plan';
@@ -15,13 +18,16 @@ import { EliminarPlan } from './application/eliminar-plan';
 import { AsignarPlan } from './application/asignar-plan';
 import { EditarPlanDeUsuario } from './application/editar-plan-de-usuario';
 import { ConsultarPlanDeUsuario } from './application/consultar-plan-de-usuario';
-import { DescartarPlanSinUso } from './application/descartar-plan-sin-uso';
 import { PlanEntrenamientoController } from './presentation/plan-entrenamiento.controller';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([PlanEntrenamientoOrmEntity, User]),
+    TypeOrmModule.forFeature([
+      PlanEntrenamientoOrmEntity,
+      AsignacionPlanOrmEntity,
+    ]),
     AuthGuardsModule,
+    UsuariosModule,
   ],
   controllers: [PlanEntrenamientoController],
   providers: [
@@ -30,8 +36,12 @@ import { PlanEntrenamientoController } from './presentation/plan-entrenamiento.c
       useClass: TypeOrmPlanEntrenamientoRepository,
     },
     {
-      provide: ASIGNACIONES_DE_PLAN,
-      useClass: TypeOrmAsignacionesDePlan,
+      provide: ASIGNACION_DE_PLAN_REPOSITORY,
+      useClass: TypeOrmAsignacionDePlanRepository,
+    },
+    {
+      provide: CLIENTES_DE_PLANES,
+      useClass: UsuariosClientesDePlanes,
     },
     CrearPlan,
     ListarPlanesPredeterminados,
@@ -41,7 +51,6 @@ import { PlanEntrenamientoController } from './presentation/plan-entrenamiento.c
     AsignarPlan,
     EditarPlanDeUsuario,
     ConsultarPlanDeUsuario,
-    DescartarPlanSinUso,
   ],
 })
 export class PlanesModule {}

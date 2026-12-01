@@ -163,6 +163,14 @@ export class Fixtures {
         [this.userIds],
       );
       rows.forEach((row) => this.planIds.push(Number(row.id)));
+      // Tambien los planes que quedaron en su historial (REEMPLAZADO). Las
+      // asignaciones se borran solas con el usuario (ON DELETE CASCADE).
+      const historial: Array<{ id: string }> = await this.dataSource.query(
+        `SELECT DISTINCT plan_id AS id FROM "public"."asignacion_plan"
+         WHERE cliente_id = ANY($1)`,
+        [this.userIds],
+      );
+      historial.forEach((row) => this.planIds.push(Number(row.id)));
       await this.dataSource.query(
         `UPDATE "public"."user" SET plan_entrenamiento_id = NULL WHERE id = ANY($1)`,
         [this.userIds],
@@ -175,7 +183,8 @@ export class Fixtures {
     if (this.planIds.length) {
       await this.dataSource.query(
         `DELETE FROM "public"."plan_entrenamiento" WHERE id = ANY($1)
-         AND NOT EXISTS (SELECT 1 FROM "public"."user" u WHERE u.plan_entrenamiento_id = plan_entrenamiento.id)`,
+         AND NOT EXISTS (SELECT 1 FROM "public"."user" u WHERE u.plan_entrenamiento_id = plan_entrenamiento.id)
+         AND NOT EXISTS (SELECT 1 FROM "public"."asignacion_plan" a WHERE a.plan_id = plan_entrenamiento.id)`,
         [this.planIds],
       );
     }

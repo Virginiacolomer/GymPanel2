@@ -1,6 +1,7 @@
 import { Entity } from '../../../shared/domain/entity';
 import {
   PlanEditadoAsignadoNoSeEliminaError,
+  PlanEnHistorialNoSeEliminaError,
   PlanExcedeDiasDelClienteError,
   PlanPredeterminadoNoSeEliminaError,
 } from './errores-planes';
@@ -157,19 +158,21 @@ export class PlanEntrenamiento extends Entity<number> {
     }
   }
 
-  // Un predeterminado no se elimina nunca; un editado, solo si nadie lo usa.
-  verificarQueSePuedeEliminar(usuariosQueLoUsan: number): void {
+  // Un predeterminado no se elimina nunca. Un editado, solo si no es el plan
+  // vigente de nadie ni quedo en el historial de un cliente como REEMPLAZADO
+  // (R10: el historial de planes no se pierde).
+  verificarQueSePuedeEliminar(asignaciones: {
+    vigentes: number;
+    reemplazadas: number;
+  }): void {
     if (this._tipo === 'predeterminado') {
       throw new PlanPredeterminadoNoSeEliminaError();
     }
-    if (usuariosQueLoUsan > 0) {
+    if (asignaciones.vigentes > 0) {
       throw new PlanEditadoAsignadoNoSeEliminaError();
     }
-  }
-
-  // Al reasignar, el plan anterior se descarta solo si era una copia editada
-  // que quedo sin usuarios. Los predeterminados se conservan siempre.
-  debeDescartarse(usuariosQueLoUsan: number): boolean {
-    return this._tipo === 'editado' && usuariosQueLoUsan === 0;
+    if (asignaciones.reemplazadas > 0) {
+      throw new PlanEnHistorialNoSeEliminaError();
+    }
   }
 }

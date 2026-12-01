@@ -2,6 +2,7 @@ import { DatosPlan, PlanEntrenamiento } from './plan-entrenamiento';
 import {
   EjercicioRepetidoEnPlanError,
   PlanEditadoAsignadoNoSeEliminaError,
+  PlanEnHistorialNoSeEliminaError,
   PlanExcedeDiasDelClienteError,
   PlanPredeterminadoNoSeEliminaError,
   SemanaInvalidaError,
@@ -139,30 +140,30 @@ describe('PlanEntrenamiento', () => {
   });
 
   describe('eliminar', () => {
+    const sinAsignaciones = { vigentes: 0, reemplazadas: 0 };
+
     it('un predeterminado no se elimina nunca', () => {
       const plan = PlanEntrenamiento.crearPredeterminado(datos());
-      expect(() => plan.verificarQueSePuedeEliminar(0)).toThrow(
+      expect(() => plan.verificarQueSePuedeEliminar(sinAsignaciones)).toThrow(
         PlanPredeterminadoNoSeEliminaError,
       );
     });
 
-    it('un editado asignado a usuarios no se elimina', () => {
+    it('un editado vigente para algun cliente no se elimina', () => {
       const plan = PlanEntrenamiento.crearEditado(datos());
-      expect(() => plan.verificarQueSePuedeEliminar(1)).toThrow(
-        PlanEditadoAsignadoNoSeEliminaError,
-      );
-      expect(() => plan.verificarQueSePuedeEliminar(0)).not.toThrow();
+      expect(() =>
+        plan.verificarQueSePuedeEliminar({ vigentes: 1, reemplazadas: 0 }),
+      ).toThrow(PlanEditadoAsignadoNoSeEliminaError);
+      expect(() =>
+        plan.verificarQueSePuedeEliminar(sinAsignaciones),
+      ).not.toThrow();
     });
-  });
 
-  describe('debeDescartarse (al reasignar)', () => {
-    it('solo se descarta un editado que quedo sin usuarios', () => {
-      const editado = PlanEntrenamiento.crearEditado(datos());
-      const predeterminado = PlanEntrenamiento.crearPredeterminado(datos());
-
-      expect(editado.debeDescartarse(0)).toBe(true);
-      expect(editado.debeDescartarse(1)).toBe(false);
-      expect(predeterminado.debeDescartarse(0)).toBe(false);
+    it('R10: un editado REEMPLAZADO es historial y no se elimina', () => {
+      const plan = PlanEntrenamiento.crearEditado(datos());
+      expect(() =>
+        plan.verificarQueSePuedeEliminar({ vigentes: 0, reemplazadas: 1 }),
+      ).toThrow(PlanEnHistorialNoSeEliminaError);
     });
   });
 });

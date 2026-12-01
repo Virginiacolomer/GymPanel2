@@ -4,28 +4,35 @@ import {
   PlanEntrenamientoRepository,
 } from '../domain/plan-entrenamiento.repository';
 import {
+  ASIGNACION_DE_PLAN_REPOSITORY,
+  AsignacionDePlanRepository,
+} from '../domain/asignacion-de-plan.repository';
+import { AsignacionDePlan } from '../domain/asignacion-de-plan';
+import {
   PlanNoEncontradoError,
   UsuarioNoEncontradoError,
 } from '../domain/errores-planes';
 import {
-  ASIGNACIONES_DE_PLAN,
-  AsignacionesDePlan,
-} from './puertos/asignaciones-de-plan';
-import { DescartarPlanSinUso } from './descartar-plan-sin-uso';
+  CLIENTES_DE_PLANES,
+  ClientesDePlanes,
+} from './puertos/clientes-de-planes';
 
+// Asignar un plan existente (por ejemplo una plantilla) a un cliente. El plan
+// que tenia pasa a REEMPLAZADO (R10, E16).
 @Injectable()
 export class AsignarPlan {
   constructor(
     @Inject(PLAN_ENTRENAMIENTO_REPOSITORY)
     private readonly planes: PlanEntrenamientoRepository,
-    @Inject(ASIGNACIONES_DE_PLAN)
-    private readonly asignaciones: AsignacionesDePlan,
-    private readonly descartarPlanSinUso: DescartarPlanSinUso,
+    @Inject(ASIGNACION_DE_PLAN_REPOSITORY)
+    private readonly asignaciones: AsignacionDePlanRepository,
+    @Inject(CLIENTES_DE_PLANES)
+    private readonly clientes: ClientesDePlanes,
   ) {}
 
   async ejecutar(userId: number, planId: number): Promise<{ message: string }> {
-    const asignacion = await this.asignaciones.buscar(userId);
-    if (!asignacion) {
+    const cliente = await this.clientes.buscar(userId);
+    if (!cliente) {
       throw new UsuarioNoEncontradoError(userId);
     }
 
@@ -33,11 +40,10 @@ export class AsignarPlan {
       throw new PlanNoEncontradoError(planId);
     }
 
-    await this.asignaciones.asignar(userId, planId);
-
-    if (asignacion.planId !== planId) {
-      await this.descartarPlanSinUso.ejecutar(asignacion.planId);
-    }
+    const vigente = await this.asignaciones.buscarVigente(userId);
+    await this.asignaciones.registrar(
+      AsignacionDePlan.reasignar(cliente, vigente, planId, new Date()),
+    );
 
     return { message: 'Plan asignado correctamente' };
   }

@@ -55,6 +55,14 @@ export class AsignacionDePlan extends Entity<number> {
     return new AsignacionDePlan(props);
   }
 
+  // R9 / CA-006.6. Los casos de uso que crean un plan para el cliente lo
+  // verifican antes de guardar el plan, para no dejar un plan sin asignar.
+  static verificarQuePuedeRecibirPlan(cliente: ClienteDePlan): void {
+    if (!cliente.activo) {
+      throw new ClienteNoActivoError();
+    }
+  }
+
   // R10 / E16: al asignar un plan nuevo, el vigente pasa a REEMPLAZADO y el
   // nuevo queda como unico vigente. R9 / CA-006.6: solo a un cliente ACTIVO.
   static reasignar(
@@ -63,9 +71,7 @@ export class AsignacionDePlan extends Entity<number> {
     planId: number,
     fecha: Date,
   ): Reasignacion {
-    if (!cliente.activo) {
-      throw new ClienteNoActivoError();
-    }
+    AsignacionDePlan.verificarQuePuedeRecibirPlan(cliente);
     if (vigente?.planId === planId) {
       return { nueva: null, reemplazada: null };
     }

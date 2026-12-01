@@ -73,6 +73,14 @@ export class PlanEditadoAsignadoNoSeEliminaError extends ReglaDeNegocioError {
   }
 }
 
+export class PlanEnHistorialNoSeEliminaError extends ReglaDeNegocioError {
+  constructor() {
+    super(
+      'No se puede eliminar un plan que forma parte del historial de un cliente.',
+    );
+  }
+}
+
 export class PlanEditadoNoCreadoError extends ReglaDeNegocioError {
   constructor() {
     super('No se pudo crear el plan editado para el usuario.');

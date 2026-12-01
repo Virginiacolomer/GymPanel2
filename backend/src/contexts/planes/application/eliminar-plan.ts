@@ -5,17 +5,17 @@ import {
 } from '../domain/plan-entrenamiento.repository';
 import { PlanNoEncontradoError } from '../domain/errores-planes';
 import {
-  ASIGNACIONES_DE_PLAN,
-  AsignacionesDePlan,
-} from './puertos/asignaciones-de-plan';
+  ASIGNACION_DE_PLAN_REPOSITORY,
+  AsignacionDePlanRepository,
+} from '../domain/asignacion-de-plan.repository';
 
 @Injectable()
 export class EliminarPlan {
   constructor(
     @Inject(PLAN_ENTRENAMIENTO_REPOSITORY)
     private readonly planes: PlanEntrenamientoRepository,
-    @Inject(ASIGNACIONES_DE_PLAN)
-    private readonly asignaciones: AsignacionesDePlan,
+    @Inject(ASIGNACION_DE_PLAN_REPOSITORY)
+    private readonly asignaciones: AsignacionDePlanRepository,
   ) {}
 
   async ejecutar(id: number): Promise<{ message: string }> {
@@ -24,8 +24,7 @@ export class EliminarPlan {
       throw new PlanNoEncontradoError(id);
     }
 
-    const usuarios = await this.asignaciones.contarUsuariosConPlan(id);
-    plan.verificarQueSePuedeEliminar(usuarios);
+    plan.verificarQueSePuedeEliminar(await this.asignaciones.contarPorPlan(id));
 
     await this.planes.eliminar(id);
     return { message: 'Plan de entrenamiento eliminado correctamente' };

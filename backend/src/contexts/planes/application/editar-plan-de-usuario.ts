@@ -5,14 +5,18 @@ import {
   PlanEntrenamientoRepository,
 } from '../domain/plan-entrenamiento.repository';
 import {
+  ASIGNACION_DE_PLAN_REPOSITORY,
+  AsignacionDePlanRepository,
+} from '../domain/asignacion-de-plan.repository';
+import { AsignacionDePlan } from '../domain/asignacion-de-plan';
+import {
   PlanEditadoNoCreadoError,
   UsuarioNoEncontradoError,
 } from '../domain/errores-planes';
 import {
-  ASIGNACIONES_DE_PLAN,
-  AsignacionesDePlan,
-} from './puertos/asignaciones-de-plan';
-import { DescartarPlanSinUso } from './descartar-plan-sin-uso';
+  CLIENTES_DE_PLANES,
+  ClientesDePlanes,
+} from './puertos/clientes-de-planes';
 
 export interface PlanDeUsuarioEditadoResultado {
   id: number;
@@ -21,25 +25,28 @@ export interface PlanDeUsuarioEditadoResultado {
 }
 
 // Editar el plan de un usuario no toca el plan original: crea una copia
-// "editado" con los datos nuevos y se la asigna.
+// "editado" con los datos nuevos y se la asigna. El plan anterior queda como
+// REEMPLAZADO en su historial (R10).
 @Injectable()
 export class EditarPlanDeUsuario {
   constructor(
     @Inject(PLAN_ENTRENAMIENTO_REPOSITORY)
     private readonly planes: PlanEntrenamientoRepository,
-    @Inject(ASIGNACIONES_DE_PLAN)
-    private readonly asignaciones: AsignacionesDePlan,
-    private readonly descartarPlanSinUso: DescartarPlanSinUso,
+    @Inject(ASIGNACION_DE_PLAN_REPOSITORY)
+    private readonly asignaciones: AsignacionDePlanRepository,
+    @Inject(CLIENTES_DE_PLANES)
+    private readonly clientes: ClientesDePlanes,
   ) {}
 
   async ejecutar(
     userId: number,
     datos: DatosPlan,
   ): Promise<PlanDeUsuarioEditadoResultado> {
-    const asignacion = await this.asignaciones.buscar(userId);
-    if (!asignacion) {
+    const cliente = await this.clientes.buscar(userId);
+    if (!cliente) {
       throw new UsuarioNoEncontradoError(userId);
     }
+    AsignacionDePlan.verificarQuePuedeRecibirPlan(cliente);
 
     const copia = PlanEntrenamiento.crearEditado(datos);
     const copiaId = await this.planes.agregar(copia);
@@ -47,11 +54,10 @@ export class EditarPlanDeUsuario {
       throw new PlanEditadoNoCreadoError();
     }
 
-    await this.asignaciones.asignar(userId, copiaId);
-
-    if (asignacion.planId !== copiaId) {
-      await this.descartarPlanSinUso.ejecutar(asignacion.planId);
-    }
+    const vigente = await this.asignaciones.buscarVigente(userId);
+    await this.asignaciones.registrar(
+      AsignacionDePlan.reasignar(cliente, vigente, copiaId, new Date()),
+    );
 
     return {
       id: copiaId,
