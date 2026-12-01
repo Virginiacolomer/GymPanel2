@@ -24,6 +24,29 @@ export class SemanaInvalidaError extends ReglaDeNegocioError {
   }
 }
 
+// Series, repeticiones o carga fuera de rango (Paso 7: Cantidad > 0, Peso >= 0).
+export class PrescripcionInvalidaError extends ReglaDeNegocioError {
+  constructor(message: string) {
+    super(message);
+  }
+}
+
+// R6 / E5: cada ejercicio aparece una sola vez dentro del plan.
+export class EjercicioRepetidoEnPlanError extends ReglaDeNegocioError {
+  constructor(ejercicioId: number) {
+    super(`El ejercicio con id ${ejercicioId} ya esta en el plan.`);
+  }
+}
+
+// R4 / E3: el plan no puede tener mas dias que los que el cliente va al gimnasio.
+export class PlanExcedeDiasDelClienteError extends ReglaDeNegocioError {
+  constructor(diasDelPlan: number, diasPorSemana: number) {
+    super(
+      `El plan tiene ${diasDelPlan} dias y el cliente asiste ${diasPorSemana} dias por semana.`,
+    );
+  }
+}
+
 export class PlanPredeterminadoNoSeEliminaError extends ReglaDeNegocioError {
   constructor() {
     super('Los planes predeterminados no se pueden eliminar.');

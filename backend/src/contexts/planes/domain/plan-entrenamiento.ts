@@ -1,9 +1,11 @@
 import { Entity } from '../../../shared/domain/entity';
 import {
   PlanEditadoAsignadoNoSeEliminaError,
+  PlanExcedeDiasDelClienteError,
   PlanPredeterminadoNoSeEliminaError,
 } from './errores-planes';
 import {
+  DatosDiaPlan,
   EjerciciosPorDia,
   RepeticionesPorDia,
   SemanaDeEntrenamiento,
@@ -22,6 +24,13 @@ export interface DatosPlan {
   ejercicios: EjerciciosPorDia;
   repeticiones: RepeticionesPorDia;
   descripcionesDias?: DescripcionesDias;
+}
+
+// Plan armado por dias para un cliente (CU6).
+export interface DatosPlanPorDias {
+  nombre: string;
+  descripcion?: string;
+  dias: DatosDiaPlan[];
 }
 
 // En una edicion cada campo es opcional: lo que no llega se conserva.
@@ -64,6 +73,19 @@ export class PlanEntrenamiento extends Entity<number> {
 
   static crearEditado(datos: DatosPlan): PlanEntrenamiento {
     return PlanEntrenamiento.nuevo('editado', datos);
+  }
+
+  // CU6: el entrenador arma el plan de un cliente por dias, con prescripciones.
+  // Es una copia personalizada (tipo editado), no una plantilla.
+  static crearPersonalizado(datos: DatosPlanPorDias): PlanEntrenamiento {
+    return new PlanEntrenamiento({
+      id: 0,
+      nombre: datos.nombre.trim(),
+      descripcion: datos.descripcion?.trim() ?? null,
+      tipo: 'editado',
+      semana: SemanaDeEntrenamiento.desdeDias(datos.dias),
+      descripcionesDias: null,
+    });
   }
 
   static reconstruir(props: PlanProps): PlanEntrenamiento {
@@ -121,6 +143,17 @@ export class PlanEntrenamiento extends Entity<number> {
     }
     if (cambios.descripcionesDias !== undefined) {
       this._descripcionesDias = cambios.descripcionesDias;
+    }
+  }
+
+  // R4 / E3: el plan no puede tener mas dias que los que el cliente va al
+  // gimnasio por semana.
+  verificarDiasPorSemana(diasPorSemana: number): void {
+    if (this._semana.cantidadDias > diasPorSemana) {
+      throw new PlanExcedeDiasDelClienteError(
+        this._semana.cantidadDias,
+        diasPorSemana,
+      );
     }
   }
 

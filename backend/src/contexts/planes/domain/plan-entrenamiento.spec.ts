@@ -1,9 +1,12 @@
 import { DatosPlan, PlanEntrenamiento } from './plan-entrenamiento';
 import {
+  EjercicioRepetidoEnPlanError,
   PlanEditadoAsignadoNoSeEliminaError,
+  PlanExcedeDiasDelClienteError,
   PlanPredeterminadoNoSeEliminaError,
   SemanaInvalidaError,
 } from './errores-planes';
+import { Prescripcion } from './prescripcion';
 
 const datos = (cambios: Partial<DatosPlan> = {}): DatosPlan => ({
   nombre: '  Fuerza  ',
@@ -73,6 +76,65 @@ describe('PlanEntrenamiento', () => {
         SemanaInvalidaError,
       );
       expect(plan.nombre).toBe('Fuerza');
+    });
+  });
+
+  describe('crearPersonalizado (CU6)', () => {
+    const datosPorDias = (dias: number) => ({
+      nombre: '  Hipertrofia 5 dias ',
+      dias: Array.from({ length: dias }, (_, i) => ({
+        numeroDia: i + 1,
+        ejercicios: [
+          { ejercicioId: i + 1, prescripcion: Prescripcion.crear(4, 8, 60) },
+        ],
+      })),
+    });
+
+    it('arma un plan personalizado (editado) por dias con sus prescripciones', () => {
+      const plan = PlanEntrenamiento.crearPersonalizado(datosPorDias(5));
+
+      expect(plan.tipo).toBe('editado');
+      expect(plan.nombre).toBe('Hipertrofia 5 dias');
+      expect(plan.semana.cantidadDias).toBe(5);
+      expect(plan.semana.prescripciones[4]).toEqual([
+        Prescripcion.crear(4, 8, 60),
+      ]);
+    });
+
+    it('R6 / E5: rechaza un ejercicio repetido en el plan', () => {
+      const datos = datosPorDias(3);
+      datos.dias[2].ejercicios[0].ejercicioId = 1;
+
+      expect(() => PlanEntrenamiento.crearPersonalizado(datos)).toThrow(
+        new EjercicioRepetidoEnPlanError(1),
+      );
+    });
+  });
+
+  describe('R4: dias del plan frente a los dias por semana del cliente', () => {
+    const planDe = (cantidadDias: number) =>
+      PlanEntrenamiento.crearPersonalizado({
+        nombre: 'Plan',
+        dias: Array.from({ length: cantidadDias }, (_, i) => ({
+          numeroDia: i + 1,
+          ejercicios: [
+            { ejercicioId: i + 1, prescripcion: Prescripcion.crear(4, 8) },
+          ],
+        })),
+      });
+
+    it('E3: un plan de 5 dias no entra en un cliente de 3 dias', () => {
+      expect(() => planDe(5).verificarDiasPorSemana(3)).toThrow(
+        new PlanExcedeDiasDelClienteError(5, 3),
+      );
+    });
+
+    it('E1: un plan de 5 dias entra en un cliente de 5 dias', () => {
+      expect(() => planDe(5).verificarDiasPorSemana(5)).not.toThrow();
+    });
+
+    it('R5: el plan puede tener menos dias que el cliente', () => {
+      expect(() => planDe(2).verificarDiasPorSemana(3)).not.toThrow();
     });
   });
 
