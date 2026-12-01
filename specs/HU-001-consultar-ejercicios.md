@@ -59,4 +59,9 @@ Como **entrenador** quiero **consultar el catálogo de ejercicios con su nombre,
 
 | Criterio | Rama / Commit | Evidencia de testing |
 |---|---|---|
-| CA-001.1 a CA-001.6 | `feature/CU-01-consultar-ejercicios` | [Completar al cerrar] |
+| CA-001.1 | `feature/CU-01-consultar-ejercicios` | `listar-catalogo-ejercicios.spec.ts`, `ejercicios-cu1.e2e-spec.ts`, `ejercicio.service.spec.ts` |
+| CA-001.2 | `feature/CU-01-consultar-ejercicios` | `listar-catalogo-ejercicios.spec.ts`, `ejercicios-cu1.e2e-spec.ts`, `ejercicio.service.spec.ts`, `ejercicios-list.spec.ts`, `crear-ejercicios.spec.ts` |
+| CA-001.3 | `feature/CU-01-consultar-ejercicios` | `listar-catalogo-ejercicios.spec.ts`, `ejercicios-cu1.e2e-spec.ts`, `ejercicios-list.spec.ts` |
+| CA-001.4 (E15) | `feature/CU-01-consultar-ejercicios` | `ejercicios-cu1.e2e-spec.ts` (401 sin token) + `authGuard` en `/crear-ejercicios` |
+| CA-001.5 | `feature/CU-01-consultar-ejercicios` | `ejercicios-cu1.e2e-spec.ts` (403 rol cliente) + `data: { role: 'ADMIN' }` en `/crear-ejercicios` |
+| CA-001.6 | `feature/CU-01-consultar-ejercicios` | `listar-catalogo-ejercicios.spec.ts` (solo lectura, no invoca `guardar`/`eliminar`), `ejercicio.spec.ts` |
