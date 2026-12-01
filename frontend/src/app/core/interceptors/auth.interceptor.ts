@@ -4,9 +4,6 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AuthStateService } from '../services/auth-state.service';
 
-// Mensaje del backend cuando un cliente dado de baja intenta operar (R8).
-export const MENSAJE_CLIENTE_DADO_DE_BAJA = 'El cliente esta dado de baja.';
-
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const authStateService = inject(AuthStateService);
   const router = inject(Router);
@@ -35,14 +32,6 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
       } else if (error?.status === 403) {
         if (isLoginRequest) {
           // En login dejamos que el componente muestre el mensaje especifico del backend.
-          return throwError(() => error);
-        }
-
-        if (error?.error?.message === MENSAJE_CLIENTE_DADO_DE_BAJA) {
-          // R8: si lo dieron de baja con la sesion abierta, se cierra la sesion.
-          window.alert('Tu cuenta esta dada de baja. Consulta con tu entrenador.');
-          authStateService.logout();
-          router.navigate(['/login']);
           return throwError(() => error);
         }
 

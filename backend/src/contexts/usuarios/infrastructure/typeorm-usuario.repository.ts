@@ -78,22 +78,6 @@ export class TypeOrmUsuarioRepository implements UsuarioRepository {
     return orms.map((orm) => UsuarioOrmMapper.toDomain(orm));
   }
 
-  async buscarClientes(estado?: UserStatus): Promise<Usuario[]> {
-    const query = this.ormRepo
-      .createQueryBuilder('user')
-      .where('user.role = :role', { role: UserRole.CLIENTE });
-
-    if (estado) {
-      query.andWhere('LOWER(TRIM(user.estado)) = :estado', { estado });
-    }
-
-    const orms = await query
-      .orderBy('user.apellido', 'ASC')
-      .addOrderBy('user.nombre', 'ASC')
-      .getMany();
-    return orms.map((orm) => UsuarioOrmMapper.toDomain(orm));
-  }
-
   async eliminar(id: number): Promise<boolean> {
     const result = await this.ormRepo.delete({ id });
     return !!(result.affected && result.affected > 0);

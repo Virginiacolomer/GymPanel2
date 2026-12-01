@@ -22,12 +22,6 @@ class UsuariosEnMemoria implements UsuariosQuery {
       this.usuarios.find((u) => u.email === email) ?? null,
     );
   }
-
-  buscarEstadoPorId(id: number) {
-    return Promise.resolve(
-      this.usuarios.find((u) => u.id === id)?.estado ?? null,
-    );
-  }
 }
 
 class HasherFalso implements HasherContrasenas {

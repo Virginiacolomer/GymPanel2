@@ -5,11 +5,10 @@ import { environment } from '../../../../environments/environment';
 import {
   ActiveClientUserItem,
   AdminUserItem,
-  ClienteItem,
   UserStatus,
 } from '../models/usuario.model';
 
-export type { UserStatus, AdminUserItem, ActiveClientUserItem, ClienteItem };
+export type { UserStatus, AdminUserItem, ActiveClientUserItem };
 
 @Injectable({ providedIn: 'root' })
 export class UsuarioService {
@@ -22,12 +21,6 @@ export class UsuarioService {
 
   getClientesActivos(): Observable<ActiveClientUserItem[]> {
     return this.http.get<ActiveClientUserItem[]>(`${this.apiBaseUrl}/users/clientes-activos`);
-  }
-
-  // CU3: clientes con filtro opcional por estado.
-  getClientes(estado?: UserStatus): Observable<ClienteItem[]> {
-    const params = estado ? { estado } : undefined;
-    return this.http.get<ClienteItem[]>(`${this.apiBaseUrl}/clientes`, { params });
   }
 
   updateEstado(userId: number, estado: UserStatus): Observable<AdminUserItem> {

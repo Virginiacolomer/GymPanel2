@@ -106,7 +106,7 @@ export class AltaUsuarios implements OnInit {
       });
   }
 
-  private updateUserStatus(accountId: number, status: 'activo'): void {
+  private updateUserStatus(accountId: number, status: 'activo' | 'inactivo'): void {
     this.processingUserId = accountId;
     this.statusMessage = '';
     const previousAccounts = [...this.pendingAccounts];
@@ -126,7 +126,10 @@ export class AltaUsuarios implements OnInit {
           this.pendingAccounts = this.pendingAccounts.filter(
             (account) => Number(account.id) !== Number(accountId),
           );
-          this.statusMessage = 'Usuario aprobado y cambiado a estado activo.';
+          this.statusMessage =
+            status === 'activo'
+              ? 'Usuario aprobado y cambiado a estado activo.'
+              : 'Usuario cambiado a estado inactivo.';
           this.cdr.detectChanges();
         },
         error: () => {
