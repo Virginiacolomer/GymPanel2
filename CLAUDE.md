@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Team rules (DDD, SOLID, layering, what the AI may decide on its own) live in `AGENTS.md`; read it before changing code.
+Team rules (DDD, SOLID, layering, what the AI may decide on its own) live in `AGENTS.md`; read it before changing code. User stories (HU-001 to HU-011, EARS acceptance criteria) live in `specs/`: read the story before implementing it.
 
 ## Repository structure
 
