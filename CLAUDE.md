@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Team rules (DDD, SOLID, layering, what the AI may decide on its own) live in `AGENTS.md`; read it before changing code.
+Team rules (DDD, SOLID, layering, what the AI may decide on its own) live in `AGENTS.md`; read it before changing code. User stories (HU-001 to HU-011, EARS acceptance criteria) live in `specs/`: read the story before implementing it.
 
 ## Repository structure
 
@@ -68,7 +68,7 @@ Authorization is per-route: protected endpoints stack `@UseGuards(JwtAuthGuard, 
 
 ### User lifecycle
 
-`User.estado` (`creado` → `activo` → `inactivo`) gates login: only `activo` users can log in (rule in `contexts/auth/domain/politica-de-acceso.ts`). New registrations (`POST /users`) always land as `role: CLIENTE`, `estado: CREADO`; an admin activates them with `PATCH /users/:id/estado`. Emails are unique system-wide. There is no endpoint to create admins: use `npm run seed`.
+`User.estado` follows the client lifecycle `creado` → `activo` → `baja` (and `baja` → `activo` to reactivate). The transitions are validated in the domain entity `Usuario` (`activar()`, `darDeBaja()`, `reactivar()`); only clients change state. New registrations (`POST /users`) always land as `role: CLIENTE`, `estado: CREADO`; an admin changes the state with `PATCH /users/:id/estado`, and lists clients with `GET /clientes?estado=` (CU3). Which roles can manage clients lives in `ROLES_GESTION_CLIENTES` (add the trainer role there when it exists). Only `activo` users can log in, and `JwtAuthGuard` re-checks the current state on every request through `UsuariosQuery.buscarEstadoPorId`, so a client set to `baja` gets 403 right away (rules in `contexts/auth/domain/politica-de-acceso.ts`). Emails are unique system-wide. There is no endpoint to create admins: use `npm run seed`.
 
 ### Training plans
 

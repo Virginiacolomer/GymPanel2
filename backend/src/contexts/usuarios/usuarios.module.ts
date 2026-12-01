@@ -8,6 +8,8 @@ import { TypeOrmUsuarioRepository } from './infrastructure/typeorm-usuario.repos
 import { USUARIOS_QUERY } from './application/puertos/usuarios.query';
 import { TypeOrmUsuariosQuery } from './infrastructure/typeorm-usuarios.query';
 import { UsuariosController } from './presentation/usuarios.controller';
+import { ClientesController } from './presentation/clientes.controller';
+import { ListarClientes } from './application/listar-clientes';
 import { RegistrarUsuario } from './application/registrar-usuario';
 import { CambiarEstadoUsuario } from './application/cambiar-estado-usuario';
 import { ListarUsuariosPendientes } from './application/listar-usuarios-pendientes';
@@ -22,7 +24,7 @@ import { EliminarUsuario } from './application/eliminar-usuario';
     AuthGuardsModule,
     HasherContrasenasModule,
   ],
-  controllers: [UsuariosController],
+  controllers: [UsuariosController, ClientesController],
   providers: [
     { provide: USUARIO_REPOSITORY, useClass: TypeOrmUsuarioRepository },
     { provide: USUARIOS_QUERY, useClass: TypeOrmUsuariosQuery },
@@ -33,6 +35,7 @@ import { EliminarUsuario } from './application/eliminar-usuario';
     ObtenerUsuario,
     ListarTodosLosUsuarios,
     EliminarUsuario,
+    ListarClientes,
   ],
   exports: [TypeOrmModule, USUARIOS_QUERY, USUARIO_REPOSITORY],
 })
