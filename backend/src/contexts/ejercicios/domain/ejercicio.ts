@@ -63,11 +63,6 @@ export class Ejercicio extends Entity<number> {
     this._nombre = nuevoNombre;
   }
 
-  actualizarDescripcion(nuevaDescripcion: string | null): void {
-    const limpia = nuevaDescripcion?.trim() ?? null;
-    this._descripcion = limpia && limpia.length > 0 ? limpia : null;
-  }
-
   cambiarGrupoMuscular(nuevoGrupoId: number): void {
     this._grupoMuscularId = nuevoGrupoId;
   }

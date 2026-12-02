@@ -1,5 +1,3 @@
-import { ListarCatalogoEjercicios } from './application/listar-catalogo-ejercicios';
-import { CatalogoEjerciciosController } from './presentation/catalogo-ejercicios.controller';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthGuardsModule } from '../auth';
@@ -22,8 +20,9 @@ import { ListarGruposMusculares } from './application/listar-grupos-musculares';
 import { ListarGruposMuscularesResumen } from './application/listar-grupos-musculares-resumen';
 import { BuscarGrupoMuscularPorId } from './application/buscar-grupo-muscular-por-id';
 import { ListarEjerciciosPorGrupo } from './application/listar-ejercicios-por-grupo';
+import { ListarCatalogoEjercicios } from './application/listar-catalogo-ejercicios';
 import { EjerciciosController } from './presentation/ejercicios.controller';
-
+import { CatalogoEjerciciosController } from './presentation/catalogo-ejercicios.controller';
 import { EJERCICIOS_QUERY } from './application/puertos/ejercicios.query';
 import { ConsultarEjercicios } from './application/consultar-ejercicios';
 

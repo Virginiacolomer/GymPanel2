@@ -26,18 +26,4 @@ describe('Ejercicio', () => {
     });
     expect(conEspacios.descripcion).toBeNull();
   });
-
-  it('permite actualizar o limpiar la descripcion del ejercicio', () => {
-    const ejercicio = Ejercicio.crear({
-      id: 1,
-      nombre: NombreEjercicio.crear('peso muerto'),
-      grupoMuscularId: 4,
-    });
-
-    ejercicio.actualizarDescripcion('  Bisagra de cadera  ');
-    expect(ejercicio.descripcion).toBe('Bisagra de cadera');
-
-    ejercicio.actualizarDescripcion('   ');
-    expect(ejercicio.descripcion).toBeNull();
-  });
 });

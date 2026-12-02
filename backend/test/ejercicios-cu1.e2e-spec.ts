@@ -127,7 +127,68 @@ describe('Consultar catalogo de ejercicios, CU1 (e2e)', () => {
     return fx.http().get('/ejercicios').expect(401);
   });
 
-  it('CA-001.5: GET /ejercicios con token de cliente responde 403', () => {
-    return fx.http().get('/ejercicios').set(cliente()).expect(403);
+  it('CA-001.5: GET /ejercicios con token de cliente responde 403 con mensaje explicito', async () => {
+    const res = await fx.http().get('/ejercicios').set(cliente()).expect(403);
+    expect((res.body as { message: string }).message).toBe(
+      'El catálogo de ejercicios es exclusivo para entrenadores.',
+    );
+  });
+  it('CA-001.2: escapa comodines % y _ y encuentra nombres con mayusculas acentuadas y ñ', async () => {
+    const resConEne = await fx
+      .http()
+      .post('/plan-entrenamiento/ejercicios')
+      .set(admin())
+      .send({
+        nombre: fx.unique('Puño cerrado con balón'),
+        grupoMuscularId: grupoId,
+      })
+      .expect(201);
+    const conEne = resConEne.body as { id: number; nombre: string };
+    fx.trackEjercicio(conEne.id);
+
+    // Mayusculas acentuadas en la query
+    const porMayuscula = await fx
+      .http()
+      .get('/ejercicios')
+      .query({ nombre: `EXTENSIÓN DE TRÍCEPS ${fx.tag}` })
+      .set(admin())
+      .expect(200);
+    expect(porMayuscula.body as EjercicioCatalogoBody[]).toHaveLength(1);
+
+    // Letra ñ tratada igual en JS y Postgres
+    const porEne = await fx
+      .http()
+      .get('/ejercicios')
+      .query({ nombre: `puño cerrado con balon ${fx.tag}` })
+      .set(admin())
+      .expect(200);
+    const listaEne = porEne.body as EjercicioCatalogoBody[];
+    expect(listaEne).toHaveLength(1);
+    expect(listaEne[0].id).toBe(conEne.id);
+
+    // % y _ no actuan como comodines de LIKE
+    const porPorcentaje = await fx
+      .http()
+      .get('/ejercicios')
+      .query({ nombre: '%' })
+      .set(admin())
+      .expect(200);
+    const idsPorcentaje = (porPorcentaje.body as EjercicioCatalogoBody[]).map(
+      (e) => e.id,
+    );
+    expect(idsPorcentaje).not.toContain(ejercicioConTilde.id);
+    expect(idsPorcentaje).not.toContain(otroEjercicio.id);
+
+    const porGuionBajo = await fx
+      .http()
+      .get('/ejercicios')
+      .query({ nombre: '____' })
+      .set(admin())
+      .expect(200);
+    const idsGuionBajo = (porGuionBajo.body as EjercicioCatalogoBody[]).map(
+      (e) => e.id,
+    );
+    expect(idsGuionBajo).not.toContain(ejercicioConTilde.id);
+    expect(idsGuionBajo).not.toContain(otroEjercicio.id);
   });
 });

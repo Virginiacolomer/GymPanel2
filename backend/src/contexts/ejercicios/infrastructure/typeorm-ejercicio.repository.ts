@@ -11,15 +11,37 @@ import { NombreEjercicio } from '../domain/nombre-ejercicio.vo';
 import { EjercicioOrmEntity } from './ejercicio.orm-entity';
 import { GrupoMuscularOrmEntity } from './grupo-muscular.orm-entity';
 
-const ACENTOS_ORIGEN = 'áéíóúüàèìòùâêîôû';
-const ACENTOS_DESTINO = 'aeiouuaeiouaeiou';
+const ACENTOS_ORIGEN = 'ÁÉÍÓÚÜÀÈÌÒÙÂÊÎÔÛáéíóúüàèìòùâêîôûÑ';
+const ACENTOS_DESTINO = 'aeiouuaeiouaeiouaeiouuaeiouaeiouñ';
+
+const ACENTOS_MAP: Record<string, string> = {
+  á: 'a',
+  é: 'e',
+  í: 'i',
+  ó: 'o',
+  ú: 'u',
+  ü: 'u',
+  à: 'a',
+  è: 'e',
+  ì: 'i',
+  ò: 'o',
+  ù: 'u',
+  â: 'a',
+  ê: 'e',
+  î: 'i',
+  ô: 'o',
+  û: 'u',
+};
 
 function normalizarFiltro(texto: string): string {
   return texto
     .trim()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
+    .toLowerCase()
+    .replace(/[áéíóúüàèìòùâêîôû]/g, (c) => ACENTOS_MAP[c] ?? c);
+}
+
+function escaparPatronLike(texto: string): string {
+  return texto.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
 }
 
 @Injectable()
@@ -112,11 +134,11 @@ export class TypeOrmEjercicioRepository implements EjercicioRepository {
 
     if (filtroNormalizado.length > 0) {
       qb.where(
-        `TRANSLATE(LOWER(ejercicio.nombre), :origen, :destino) LIKE :patron`,
+        `LOWER(TRANSLATE(ejercicio.nombre, :origen, :destino)) LIKE :patron ESCAPE '\\'`,
         {
           origen: ACENTOS_ORIGEN,
           destino: ACENTOS_DESTINO,
-          patron: `%${filtroNormalizado}%`,
+          patron: `%${escaparPatronLike(filtroNormalizado)}%`,
         },
       );
     }
