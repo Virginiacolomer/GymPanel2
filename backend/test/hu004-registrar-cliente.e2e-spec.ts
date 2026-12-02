@@ -7,13 +7,13 @@ describe('HU-004: Registrar cliente (CU4) (e2e - TDD)', () => {
   let app: INestApplication<App>;
   let fx: Fixtures;
   let dataSource: DataSource;
-  let adminToken: string;
+  let entrenadorToken: string;
 
   beforeAll(async () => {
     app = await createTestApp();
     fx = new Fixtures(app);
     dataSource = app.get(DataSource);
-    adminToken = await fx.adminToken();
+    entrenadorToken = await fx.entrenadorToken();
   });
 
   afterAll(async () => {
@@ -21,7 +21,7 @@ describe('HU-004: Registrar cliente (CU4) (e2e - TDD)', () => {
     await app.close();
   });
 
-  const adminAuth = () => ({ Authorization: `Bearer ${adminToken}` });
+  const entrenadorAuth = () => ({ Authorization: `Bearer ${entrenadorToken}` });
 
   describe('Escenario 1: Registro exitoso de un nuevo cliente', () => {
     it('crea el cliente en estado CREADO (201), guarda contraseña hasheada, no la expone y aparece en pendientes', async () => {
@@ -68,7 +68,7 @@ describe('HU-004: Registrar cliente (CU4) (e2e - TDD)', () => {
       const pendientes = await fx
         .http()
         .get('/users/pendientes')
-        .set(adminAuth())
+        .set(entrenadorAuth())
         .expect(200);
 
       expect(pendientes.body).toContainEqual({
@@ -191,14 +191,14 @@ describe('HU-004: Registrar cliente (CU4) (e2e - TDD)', () => {
 
     it('impide asignar un plan de entrenamiento a un cliente en estado CREADO', async () => {
       const cliente = await fx.createCliente('creado');
-      const grupo = await fx.createGrupo(adminToken);
-      const ejercicio = await fx.createEjercicio(adminToken, grupo.id);
-      const planId = await fx.createPlan(adminToken, ejercicio.id);
+      const grupo = await fx.createGrupo(entrenadorToken);
+      const ejercicio = await fx.createEjercicio(entrenadorToken, grupo.id);
+      const planId = await fx.createPlan(entrenadorToken, ejercicio.id);
 
       await fx
         .http()
         .patch(`/plan-entrenamiento/usuario/${cliente.id}/asignar/${planId}`)
-        .set(adminAuth())
+        .set(entrenadorAuth())
         .expect(400);
 
       const rows: Array<{ plan_entrenamiento_id: number | null }> =
@@ -232,7 +232,11 @@ describe('HU-004: Registrar cliente (CU4) (e2e - TDD)', () => {
       expect(cuerpo).not.toMatch(/QueryFailedError|syntax error|stack/i);
 
       // La tabla de usuarios sigue operativa tras el intento de inyección.
-      await fx.http().get('/users/pendientes').set(adminAuth()).expect(200);
+      await fx
+        .http()
+        .get('/users/pendientes')
+        .set(entrenadorAuth())
+        .expect(200);
     });
 
     it('rechaza con 400 caracteres no permitidos (SQLi/XSS) en nombre y apellido sin exponer detalles técnicos', async () => {

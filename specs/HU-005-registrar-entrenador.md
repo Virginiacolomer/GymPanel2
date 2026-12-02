@@ -37,4 +37,4 @@ Ver el informe (Parte 2, HU-005): registro exitoso, cliente sin permiso, usuario
 
 | Criterio | Rama / Commit | Evidencia de testing |
 |---|---|---|
-| CA-005.1 a CA-005.7 | [Completar] | [Completar] |
+| CA-005.1 a CA-005.7 | `feature/HU4-HU5` (pendiente de commit) | Back unitarios: `usuario.spec.ts`, `nombre-persona.vo.spec.ts`, `dni.vo.spec.ts`, `verificador-email-disponible.spec.ts`, `registrar-entrenador.spec.ts`, `registrar-entrenador.dto.spec.ts`, `guards-hu005.spec.ts`. Back e2e: `hu005-registrar-entrenador.e2e-spec.ts`. Front unitarios: `auth.guard.spec.ts`, `auth-state.service.spec.ts`, `usuario.service.spec.ts`, `alta-entrenador.spec.ts`, `menu-entrenador.spec.ts`. |

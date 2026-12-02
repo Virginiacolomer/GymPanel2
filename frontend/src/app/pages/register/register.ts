@@ -1,13 +1,21 @@
 import { Component, inject } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { PageHeaderCompactComponent } from '../../shared/page-header-compact/page-header-compact';
 import { PageBgComponent } from '../../shared/page-bg/page-bg';
 import { AuthService } from '../../core/services/auth.service';
+import {
+  crearFormularioDatosPersonales,
+  FormularioDatosPersonalesComponent,
+} from '../../features/usuarios/components/formulario-datos-personales/formulario-datos-personales';
 
 @Component({
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, PageHeaderCompactComponent, PageBgComponent],
+  imports: [
+    RouterLink,
+    PageHeaderCompactComponent,
+    PageBgComponent,
+    FormularioDatosPersonalesComponent,
+  ],
   templateUrl: './register.html',
   styleUrl: './register.css',
 })
@@ -15,14 +23,7 @@ export class Register {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
-  readonly form = new FormGroup({
-    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
-    nombre: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    apellido: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    dni: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    passwordConfirm: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-  });
+  readonly form = crearFormularioDatosPersonales();
 
   loading = false;
   errorMessage = '';

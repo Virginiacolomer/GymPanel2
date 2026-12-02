@@ -66,13 +66,13 @@ export class Fixtures {
     this.grupoIds.push(id);
   }
 
-  // No hay endpoint para crear administradores: se insertan directo.
-  async createAdmin(): Promise<{ id: number; email: string }> {
-    const email = this.email('admin');
+  // Inserta un entrenador inicial directo para autenticar los tests e2e.
+  async createEntrenador(): Promise<{ id: number; email: string }> {
+    const email = this.email('entrenador');
     const hash = await bcrypt.hash(PASSWORD, 4);
     const rows: Array<{ id: number }> = await this.dataSource.query(
       `INSERT INTO "public"."user" (nombre, apellido, dni, email, password_hash, role, estado)
-       VALUES ('E2E', 'Admin', '1', $1, $2, 'ADMIN', 'activo') RETURNING id`,
+       VALUES ('Prueba', 'Entrenador', '10000001', $1, $2, 'ENTRENADOR', 'activo') RETURNING id`,
       [email, hash],
     );
     this.trackUser(rows[0].id);
@@ -90,7 +90,7 @@ export class Fixtures {
       .post('/users')
       .send({
         email,
-        nombre: 'E2E',
+        nombre: 'Prueba',
         apellido: 'Cliente',
         dni: '12345678',
         password: PASSWORD,
@@ -116,9 +116,9 @@ export class Fixtures {
     return (res.body as { accessToken: string }).accessToken;
   }
 
-  async adminToken(): Promise<string> {
-    const admin = await this.createAdmin();
-    return this.login(admin.email);
+  async entrenadorToken(): Promise<string> {
+    const entrenador = await this.createEntrenador();
+    return this.login(entrenador.email);
   }
 
   async createGrupo(token: string): Promise<{ id: number; nombre: string }> {

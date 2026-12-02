@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { finalize } from 'rxjs';
 import { PageHeaderCompactComponent } from '../../shared/page-header-compact/page-header-compact';
 import { PageBgComponent } from '../../shared/page-bg/page-bg';
-import { AdminUserItem, UsuarioService } from '../../features/usuarios/services/usuario.service';
+import { UsuarioPendienteItem, UsuarioService } from '../../features/usuarios/services/usuario.service';
 
 @Component({
   standalone: true,
@@ -16,7 +16,7 @@ export class AltaUsuarios implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
 
 
-  pendingAccounts: AdminUserItem[] = [];
+  pendingAccounts: UsuarioPendienteItem[] = [];
   isLoading = false;
   processingUserId: number | null = null;
   statusMessage = '';
@@ -29,7 +29,7 @@ export class AltaUsuarios implements OnInit {
     this.loadPendingUsers();
   }
 
-  trackByAccountId(_index: number, account: AdminUserItem): number {
+  trackByAccountId(_index: number, account: UsuarioPendienteItem): number {
     return account.id;
   }
 

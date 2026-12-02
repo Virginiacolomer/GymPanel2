@@ -2,11 +2,11 @@ import { Injectable } from '@angular/core';
 import {
   UsuarioService,
   UserStatus,
-  AdminUserItem,
+  UsuarioPendienteItem,
   ActiveClientUserItem,
 } from '../../features/usuarios/services/usuario.service';
 
-export type { UserStatus, AdminUserItem, ActiveClientUserItem };
+export type { UserStatus, UsuarioPendienteItem, ActiveClientUserItem };
 
 /**
  * @deprecated Use `UsuarioService` de `features/usuarios/services/usuario.service`.

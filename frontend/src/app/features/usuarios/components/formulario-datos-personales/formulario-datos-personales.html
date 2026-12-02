@@ -1,0 +1,73 @@
+<div class="register-shell">
+  <h1>{{ titulo() }}</h1>
+
+  <form class="register-form" [formGroup]="form()" (ngSubmit)="onSubmit()" novalidate>
+    <label class="sr-only" [attr.for]="idPrefix() + '-email'">Correo electronico</label>
+    <input
+      [id]="idPrefix() + '-email'"
+      type="email"
+      placeholder="correo electronico"
+      autocomplete="email"
+      formControlName="email"
+    />
+
+    <label class="sr-only" [attr.for]="idPrefix() + '-name'">Nombre</label>
+    <input
+      [id]="idPrefix() + '-name'"
+      type="text"
+      placeholder="nombre"
+      autocomplete="given-name"
+      formControlName="nombre"
+    />
+
+    <label class="sr-only" [attr.for]="idPrefix() + '-lastname'">Apellido</label>
+    <input
+      [id]="idPrefix() + '-lastname'"
+      type="text"
+      placeholder="apellido"
+      autocomplete="family-name"
+      formControlName="apellido"
+    />
+
+    <label class="sr-only" [attr.for]="idPrefix() + '-dni'">DNI</label>
+    <input
+      [id]="idPrefix() + '-dni'"
+      type="text"
+      placeholder="dni"
+      autocomplete="off"
+      formControlName="dni"
+    />
+
+    <label class="sr-only" [attr.for]="idPrefix() + '-password'">Contraseña</label>
+    <input
+      [id]="idPrefix() + '-password'"
+      type="password"
+      placeholder="contraseña"
+      autocomplete="new-password"
+      formControlName="password"
+    />
+
+    <label class="sr-only" [attr.for]="idPrefix() + '-password-confirm'">Repeti tu contraseña</label>
+    <input
+      [id]="idPrefix() + '-password-confirm'"
+      type="password"
+      placeholder="repeti tu contraseña"
+      autocomplete="new-password"
+      formControlName="passwordConfirm"
+    />
+
+    <button type="submit" class="primary-action" [disabled]="loading()">
+      {{ loading() ? loadingLabel() : submitLabel() }}
+    </button>
+
+    @if (errorMessage()) {
+      <p class="feedback feedback-error">{{ errorMessage() }}</p>
+    }
+
+    @if (successMessage()) {
+      <p class="feedback feedback-success">{{ successMessage() }}</p>
+    }
+
+    <ng-content></ng-content>
+  </form>
+</div>

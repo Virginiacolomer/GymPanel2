@@ -29,7 +29,7 @@ describe('Auth (e2e)', () => {
       expect(res.body.accessToken).toEqual(expect.any(String));
       expect(res.body.user).toEqual({
         id: cliente.id,
-        nombre: 'E2E',
+        nombre: 'Prueba',
         apellido: 'Cliente',
         dni: '12345678',
         email: cliente.email,

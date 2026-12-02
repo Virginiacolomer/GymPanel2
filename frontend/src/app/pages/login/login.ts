@@ -47,8 +47,8 @@ export class Login {
           this.successMessage = '¡Login exitoso! Redirigiendo...';
 
           setTimeout(() => {
-            if (response.user.role === 'ADMIN') {
-              this.router.navigate(['/menu-admin']);
+            if (response.user.role === 'ENTRENADOR') {
+              this.router.navigate(['/menu-entrenador']);
             } else {
               this.router.navigate(['/menu-cliente']);
             }

@@ -3,6 +3,7 @@ import { ReglaDeNegocioError } from '../../../shared/domain/domain-error';
 import { EmailYaRegistradoError } from '../domain/errores-usuario';
 import { Usuario } from '../domain/usuario';
 import { UsuarioRepository } from '../domain/usuario.repository';
+import { VerificadorEmailDisponible } from '../domain/verificador-email-disponible';
 import { Email } from '../domain/value-objects/email.vo';
 import {
   EstadoUsuario,
@@ -92,6 +93,19 @@ class HasherFalso implements HasherContrasenas {
 }
 
 describe('HU-004: RegistrarUsuario (caso de uso)', () => {
+  const crearCasoDeUso = (
+    repo = new UsuarioRepositoryEnMemoria(),
+    hasher = new HasherFalso(),
+  ) => ({
+    repo,
+    hasher,
+    casoDeUso: new RegistrarUsuario(
+      repo,
+      hasher,
+      new VerificadorEmailDisponible(repo),
+    ),
+  });
+
   const comandoValido = (
     overrides: Partial<RegistrarUsuarioComando> = {},
   ): RegistrarUsuarioComando => ({
@@ -105,9 +119,7 @@ describe('HU-004: RegistrarUsuario (caso de uso)', () => {
 
   describe('Escenario 1: Registro exitoso de un nuevo cliente', () => {
     it('crea el cliente en estado CREADO, rol CLIENTE, normaliza email y devuelve datos sin contraseña', async () => {
-      const repo = new UsuarioRepositoryEnMemoria();
-      const hasher = new HasherFalso();
-      const casoDeUso = new RegistrarUsuario(repo, hasher);
+      const { repo, casoDeUso } = crearCasoDeUso();
 
       const respuesta = await casoDeUso.ejecutar(
         comandoValido({ email: '  Tomas@Mail.COM  ' }),
@@ -133,9 +145,7 @@ describe('HU-004: RegistrarUsuario (caso de uso)', () => {
     });
 
     it('almacena la contraseña únicamente como hash y nunca en texto plano', async () => {
-      const repo = new UsuarioRepositoryEnMemoria();
-      const hasher = new HasherFalso();
-      const casoDeUso = new RegistrarUsuario(repo, hasher);
+      const { repo, hasher, casoDeUso } = crearCasoDeUso();
 
       const respuesta = await casoDeUso.ejecutar(
         comandoValido({ password: 'MiClaveSecreta!' }),
@@ -163,9 +173,9 @@ describe('HU-004: RegistrarUsuario (caso de uso)', () => {
         planEntrenamientoId: null,
         diasPorSemana: null,
       });
-      const repo = new UsuarioRepositoryEnMemoria([existente]);
-      const hasher = new HasherFalso();
-      const casoDeUso = new RegistrarUsuario(repo, hasher);
+      const { repo, hasher, casoDeUso } = crearCasoDeUso(
+        new UsuarioRepositoryEnMemoria([existente]),
+      );
 
       await expect(
         casoDeUso.ejecutar(comandoValido({ email: 'TOMAS@mail.com' })),
@@ -178,9 +188,7 @@ describe('HU-004: RegistrarUsuario (caso de uso)', () => {
 
   describe('Escenario 3: Rechazo por datos inválidos', () => {
     it('rechaza si el email es vacío o tiene formato inválido sin guardar', async () => {
-      const repo = new UsuarioRepositoryEnMemoria();
-      const hasher = new HasherFalso();
-      const casoDeUso = new RegistrarUsuario(repo, hasher);
+      const { repo, casoDeUso } = crearCasoDeUso();
 
       await expect(
         casoDeUso.ejecutar(comandoValido({ email: '' })),
@@ -193,9 +201,7 @@ describe('HU-004: RegistrarUsuario (caso de uso)', () => {
     });
 
     it('rechaza si el DNI no tiene 7 u 8 dígitos sin guardar', async () => {
-      const repo = new UsuarioRepositoryEnMemoria();
-      const hasher = new HasherFalso();
-      const casoDeUso = new RegistrarUsuario(repo, hasher);
+      const { repo, casoDeUso } = crearCasoDeUso();
 
       await expect(
         casoDeUso.ejecutar(comandoValido({ dni: '123' })),
@@ -210,9 +216,7 @@ describe('HU-004: RegistrarUsuario (caso de uso)', () => {
 
   describe('Escenario 5: Protección contra caracteres no permitidos (SQLi / XSS)', () => {
     it('rechaza con ReglaDeNegocioError caracteres no permitidos en nombre y apellido sin guardar', async () => {
-      const repo = new UsuarioRepositoryEnMemoria();
-      const hasher = new HasherFalso();
-      const casoDeUso = new RegistrarUsuario(repo, hasher);
+      const { repo, casoDeUso } = crearCasoDeUso();
 
       await expect(
         casoDeUso.ejecutar(

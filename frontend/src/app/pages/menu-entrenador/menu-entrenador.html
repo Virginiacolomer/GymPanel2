@@ -2,13 +2,13 @@
   <main class="page-with-compact-header">
     <app-page-header-compact backHref="/?fromMenu=1"></app-page-header-compact>
     <section class="page-body">
-      <div class="admin-menu">
+      <div class="entrenador-menu">
         <header class="menu-heading">
-          <span class="menu-eyebrow">Panel del administrador</span>
-          <h1>Administracion</h1>
+          <span class="menu-eyebrow">Panel del entrenador</span>
+          <h1>Entrenador</h1>
         </header>
 
-        <nav class="menu-grid" aria-label="Menu del administrador">
+        <nav class="menu-grid" aria-label="Menu del entrenador">
           <a class="menu-tile" routerLink="/asignar-plan">
             <span class="icon-badge" aria-hidden="true">
               <i class="fi fi-sr-list-check" aria-hidden="true"></i>
@@ -22,7 +22,7 @@
               <i class="fi fi-sr-user-add" aria-hidden="true"></i>
             </span>
             <span class="menu-label">Gestion de usuarios</span>
-            <span class="menu-hint">Aprobar y administrar cuentas</span>
+            <span class="menu-hint">Aprobar y gestionar cuentas</span>
           </a>
 
           <a class="menu-tile" routerLink="/crear-plan">
@@ -47,6 +47,14 @@
             </span>
             <span class="menu-label">Alta de usuarios</span>
             <span class="menu-hint">Aceptar nuevas cuentas</span>
+          </a>
+
+          <a class="menu-tile" routerLink="/alta-entrenador">
+            <span class="icon-badge" aria-hidden="true">
+              <i class="fi fi-sr-user-add" aria-hidden="true"></i>
+            </span>
+            <span class="menu-label">Alta de entrenador</span>
+            <span class="menu-hint">Registrar otro entrenador</span>
           </a>
         </nav>
       </div>

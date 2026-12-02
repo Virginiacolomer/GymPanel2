@@ -13,7 +13,7 @@ describe('HU-005: Registrar entrenador (CU5) (e2e - TDD)', () => {
     app = await createTestApp();
     fx = new Fixtures(app);
     dataSource = app.get(DataSource);
-    entrenadorToken = await fx.adminToken();
+    entrenadorToken = await fx.entrenadorToken();
   });
 
   afterAll(async () => {

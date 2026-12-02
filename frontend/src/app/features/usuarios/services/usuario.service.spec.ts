@@ -4,24 +4,11 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
-import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { UsuarioService } from './usuario.service';
+import { RegistrarEntrenadorPayload, UsuarioService } from './usuario.service';
 
-interface RegistrarEntrenadorPayload {
-  nombre: string;
-  apellido: string;
-  dni: string;
-  email: string;
-  password: string;
-}
-
-interface UsuarioServiceConEntrenador extends UsuarioService {
-  registrarEntrenador?: (payload: RegistrarEntrenadorPayload) => Observable<unknown>;
-}
-
-describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
-  let service: UsuarioServiceConEntrenador;
+describe('HU-005: UsuarioService — registrarEntrenador', () => {
+  let service: UsuarioService;
   let httpMock: HttpTestingController;
   const endpoint = `${environment.apiBaseUrl.replace(/\/+$/, '')}/users/entrenadores`;
 
@@ -30,7 +17,7 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
 
-    service = TestBed.inject(UsuarioService) as UsuarioServiceConEntrenador;
+    service = TestBed.inject(UsuarioService);
     httpMock = TestBed.inject(HttpTestingController);
   });
 
@@ -39,8 +26,6 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
   });
 
   it('Escenario 1 (CU5): envía POST /users/entrenadores y devuelve el entrenador activo sin contraseña', () => {
-    expect(typeof service.registrarEntrenador).toBe('function');
-
     const payload: RegistrarEntrenadorPayload = {
       nombre: 'Lucia',
       apellido: 'Mendez',
@@ -50,8 +35,8 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
     };
 
     let respuesta: Record<string, unknown> | undefined;
-    service.registrarEntrenador!(payload).subscribe((res) => {
-      respuesta = res as Record<string, unknown>;
+    service.registrarEntrenador(payload).subscribe((res) => {
+      respuesta = res as unknown as Record<string, unknown>;
     });
 
     const req = httpMock.expectOne(endpoint);
@@ -67,6 +52,7 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
         email: 'lucia@mail.com',
         role: 'ENTRENADOR',
         estado: 'activo',
+        planEntrenamientoId: null,
       },
       { status: 201, statusText: 'Created' },
     );
@@ -79,6 +65,7 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
       email: 'lucia@mail.com',
       role: 'ENTRENADOR',
       estado: 'activo',
+      planEntrenamientoId: null,
     });
     expect(respuesta).not.toHaveProperty('password');
     expect(respuesta).not.toHaveProperty('passwordHash');
@@ -86,8 +73,6 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
   });
 
   it('Escenario 2 y 3: propaga errores 403 (sin permisos) y 401 (no autenticado)', () => {
-    expect(typeof service.registrarEntrenador).toBe('function');
-
     const payload: RegistrarEntrenadorPayload = {
       nombre: 'Coach',
       apellido: 'Test',
@@ -97,7 +82,7 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
     };
 
     let statusRecibido = 0;
-    service.registrarEntrenador!(payload).subscribe({
+    service.registrarEntrenador(payload).subscribe({
       error: (err: { status: number }) => {
         statusRecibido = err.status;
       },
@@ -110,7 +95,7 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
     );
     expect(statusRecibido).toBe(403);
 
-    service.registrarEntrenador!(payload).subscribe({
+    service.registrarEntrenador(payload).subscribe({
       error: (err: { status: number }) => {
         statusRecibido = err.status;
       },
@@ -125,13 +110,11 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
   });
 
   it('Escenario 4 (E17): propaga error 409 ante email duplicado', () => {
-    expect(typeof service.registrarEntrenador).toBe('function');
-
     let errorBody: { message?: string } | undefined;
     let statusRecibido = 0;
 
     service
-      .registrarEntrenador!({
+      .registrarEntrenador({
         nombre: 'Sofia',
         apellido: 'Duplicada',
         dni: '36111225',
@@ -156,13 +139,11 @@ describe('HU-005: UsuarioService — registrarEntrenador (TDD)', () => {
   });
 
   it('Escenarios 5 y 6: propaga error 400 ante datos inválidos o caracteres no permitidos', () => {
-    expect(typeof service.registrarEntrenador).toBe('function');
-
     let errorBody: { message?: string[] } | undefined;
     let statusRecibido = 0;
 
     service
-      .registrarEntrenador!({
+      .registrarEntrenador({
         nombre: "' OR 1=1 --",
         apellido: 'Coach',
         dni: '123',

@@ -1,19 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { MenuAdmin } from './menu-admin';
+import { MenuEntrenador } from './menu-entrenador';
 
-describe('MenuAdmin', () => {
-  let component: MenuAdmin;
-  let fixture: ComponentFixture<MenuAdmin>;
+describe('MenuEntrenador', () => {
+  let component: MenuEntrenador;
+  let fixture: ComponentFixture<MenuEntrenador>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MenuAdmin],
+      imports: [MenuEntrenador],
       providers: [provideRouter([])],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(MenuAdmin);
+    fixture = TestBed.createComponent(MenuEntrenador);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

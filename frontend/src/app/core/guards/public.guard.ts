@@ -22,7 +22,7 @@ export const publicGuard: CanActivateFn = (
   const currentNavigation = router.getCurrentNavigation();
   const previousUrl = currentNavigation?.previousNavigation?.finalUrl?.toString() ?? '';
   const previousPath = normalizePath(previousUrl);
-  const cameFromRoleMenu = previousPath === '/menu-admin' || previousPath === '/menu-cliente';
+  const cameFromRoleMenu = previousPath === '/menu-entrenador' || previousPath === '/menu-cliente';
 
   // Solo cerramos sesion cuando se vuelve desde un menu al inicio.
   if ((isHomeTarget && cameFromRoleMenu) || (isHomeTarget && forceLogoutFromMenu)) {
@@ -31,7 +31,7 @@ export const publicGuard: CanActivateFn = (
   }
 
   const role = authState.getCurrentUser()?.role;
-  const fallbackRoute = role === 'ADMIN' ? '/menu-admin' : '/menu-cliente';
+  const fallbackRoute = role === 'ENTRENADOR' ? '/menu-entrenador' : '/menu-cliente';
   router.navigate([fallbackRoute]);
   return false;
 };

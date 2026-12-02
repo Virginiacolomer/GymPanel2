@@ -44,7 +44,7 @@ describe('Dominio de Usuario', () => {
       const base = {
         nombre: 'Ana',
         apellido: 'Lopez',
-        dni: '1',
+        dni: '35123456',
         email: Email.crear('ana@mail.com'),
         passwordHash: 'hash',
       };
@@ -61,13 +61,13 @@ describe('Dominio de Usuario', () => {
       const rol = Rol.cliente();
       expect(rol.valor).toBe(UserRole.CLIENTE);
       expect(rol.esCliente()).toBe(true);
-      expect(rol.esAdmin()).toBe(false);
+      expect(rol.esEntrenador()).toBe(false);
     });
 
-    it('crea rol ADMIN', () => {
-      const rol = Rol.admin();
-      expect(rol.valor).toBe(UserRole.ADMIN);
-      expect(rol.esAdmin()).toBe(true);
+    it('crea rol ENTRENADOR', () => {
+      const rol = Rol.entrenador();
+      expect(rol.valor).toBe(UserRole.ENTRENADOR);
+      expect(rol.esEntrenador()).toBe(true);
       expect(rol.esCliente()).toBe(false);
     });
 
@@ -178,20 +178,20 @@ describe('Dominio de Usuario', () => {
         );
       });
 
-      it('un administrador no tiene ciclo de estado', () => {
-        const admin = Usuario.reconstituir({
+      it('un entrenador no tiene ciclo de estado', () => {
+        const entrenador = Usuario.reconstituir({
           id: 1,
-          nombre: 'Admin',
+          nombre: 'Entrenador',
           apellido: 'Gym',
-          dni: '1',
-          email: Email.crear('admin@gym.com'),
+          dni: '30111222',
+          email: Email.crear('entrenador@gym.com'),
           passwordHash: 'x',
-          rol: Rol.admin(),
+          rol: Rol.entrenador(),
           estado: EstadoUsuario.activo(),
           planEntrenamientoId: null,
           diasPorSemana: null,
         });
-        expect(() => admin.darDeBaja()).toThrow(
+        expect(() => entrenador.darDeBaja()).toThrow(
           SoloClientesCambianDeEstadoError,
         );
       });
@@ -214,14 +214,14 @@ describe('Dominio de Usuario', () => {
         dni: '40987654',
         email: Email.crear('maria@gym.com'),
         passwordHash: 'hash456',
-        rol: Rol.admin(),
+        rol: Rol.entrenador(),
         estado: EstadoUsuario.activo(),
         planEntrenamientoId: 5,
         diasPorSemana: DiasPorSemana.crear(3),
       });
 
       expect(usuario.id).toBe(42);
-      expect(usuario.rol.esAdmin()).toBe(true);
+      expect(usuario.rol.esEntrenador()).toBe(true);
       expect(usuario.estado.esActivo()).toBe(true);
       expect(usuario.planEntrenamientoId).toBe(5);
     });
@@ -252,23 +252,23 @@ describe('Dominio de Usuario', () => {
     it('soporta el rol ENTRENADOR en el Value Object Rol', () => {
       const rolEntrenador = Rol.crear('ENTRENADOR');
       expect(rolEntrenador.valor).toBe('ENTRENADOR');
+      expect(rolEntrenador.esEntrenador()).toBe(true);
     });
 
-    it('crea un entrenador con rol ENTRENADOR en estado directamente ACTIVO, con DNI y sin plan asignado', () => {
-      const entrenador = Usuario.nuevo({
+    it('nuevoEntrenador crea un entrenador con rol ENTRENADOR directamente ACTIVO, con DNI y sin plan ni dias por semana', () => {
+      const entrenador = Usuario.nuevoEntrenador({
         nombre: 'Martin',
         apellido: 'Suarez',
         dni: '34567890',
         email: Email.crear('martin@mail.com'),
         passwordHash: '$2b$10$hash',
-        rol: Rol.crear('ENTRENADOR'),
-        estado: EstadoUsuario.activo(),
       });
 
-      expect(entrenador.rol.valor).toBe('ENTRENADOR');
+      expect(entrenador.rol.valor).toBe(UserRole.ENTRENADOR);
       expect(entrenador.estado.esActivo()).toBe(true);
       expect(entrenador.dni).toBe('34567890');
       expect(entrenador.planEntrenamientoId).toBeNull();
+      expect(entrenador.diasPorSemana).toBeNull();
     });
   });
 });

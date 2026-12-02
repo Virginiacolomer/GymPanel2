@@ -38,10 +38,32 @@ export class TransicionDeEstadoInvalidaError extends ReglaDeNegocioError {
   }
 }
 
-// Solo los clientes tienen ciclo de estado; un administrador no se activa
+// Solo los clientes tienen ciclo de estado; un entrenador no se activa
 // ni se da de baja desde la gestion de clientes.
 export class SoloClientesCambianDeEstadoError extends ReglaDeNegocioError {
   constructor() {
     super('Solo se puede cambiar el estado de un cliente.');
+  }
+}
+
+export class NombreInvalidoError extends ReglaDeNegocioError {
+  constructor() {
+    super(
+      'El nombre solo puede contener letras, espacios, apostrofes y guiones.',
+    );
+  }
+}
+
+export class ApellidoInvalidoError extends ReglaDeNegocioError {
+  constructor() {
+    super(
+      'El apellido solo puede contener letras, espacios, apostrofes y guiones.',
+    );
+  }
+}
+
+export class DniInvalidoError extends ReglaDeNegocioError {
+  constructor() {
+    super('El DNI debe tener 7 u 8 digitos, sin puntos.');
   }
 }

@@ -49,8 +49,8 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
         window.alert('Advertencia: tu rol no tiene permiso para realizar esta accion.');
 
         const role = authStateService.getCurrentUser()?.role;
-        if (role === 'ADMIN') {
-          router.navigate(['/menu-admin']);
+        if (role === 'ENTRENADOR') {
+          router.navigate(['/menu-entrenador']);
         } else if (role === 'CLIENTE') {
           router.navigate(['/menu-cliente']);
         } else {

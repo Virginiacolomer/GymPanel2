@@ -14,7 +14,7 @@
 	padding: 1.2rem max(1.5rem, env(safe-area-inset-right)) calc(2.2rem + env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
 }
 
-.admin-menu {
+.entrenador-menu {
 	width: min(100%, 900px);
 	font-family: 'Manrope', sans-serif;
 }

@@ -5,12 +5,12 @@ import { createTestApp, Fixtures, PASSWORD } from './support/test-app';
 describe('Users (e2e)', () => {
   let app: INestApplication<App>;
   let fx: Fixtures;
-  let adminToken: string;
+  let entrenadorToken: string;
 
   beforeAll(async () => {
     app = await createTestApp();
     fx = new Fixtures(app);
-    adminToken = await fx.adminToken();
+    entrenadorToken = await fx.entrenadorToken();
   });
 
   afterAll(async () => {
@@ -18,7 +18,7 @@ describe('Users (e2e)', () => {
     await app.close();
   });
 
-  const auth = () => ({ Authorization: `Bearer ${adminToken}` });
+  const auth = () => ({ Authorization: `Bearer ${entrenadorToken}` });
 
   describe('POST /users (registro publico)', () => {
     it('crea un cliente en estado creado, con email en minusculas y sin password_hash', async () => {
@@ -56,7 +56,7 @@ describe('Users (e2e)', () => {
           email: `  ${fx.email('espacios')}  `,
           nombre: 'Ana',
           apellido: 'Lopez',
-          dni: '1',
+          dni: '30111223',
           password: PASSWORD,
         })
         .expect(400);
@@ -74,7 +74,7 @@ describe('Users (e2e)', () => {
           email: cliente.email,
           nombre: 'Otro',
           apellido: 'Usuario',
-          dni: '1',
+          dni: '30111224',
           password: PASSWORD,
         })
         .expect(409)
@@ -99,7 +99,7 @@ describe('Users (e2e)', () => {
     });
   });
 
-  describe('consultas del admin', () => {
+  describe('consultas del entrenador', () => {
     it('GET /users lista usuarios sin password_hash', async () => {
       const cliente = await fx.createCliente('creado');
       const res = await fx.http().get('/users').set(auth()).expect(200);
@@ -119,7 +119,7 @@ describe('Users (e2e)', () => {
 
       expect(res.body).toContainEqual({
         id: pendiente.id,
-        nombre: 'E2E',
+        nombre: 'Prueba',
         apellido: 'Cliente',
         dni: '12345678',
         estado: 'creado',
@@ -139,7 +139,7 @@ describe('Users (e2e)', () => {
 
       expect(res.body).toContainEqual({
         id: activo.id,
-        nombre: 'E2E',
+        nombre: 'Prueba',
         apellido: 'Cliente',
         dni: '12345678',
         email: activo.email,
