@@ -20,8 +20,9 @@ import { ListarGruposMusculares } from './application/listar-grupos-musculares';
 import { ListarGruposMuscularesResumen } from './application/listar-grupos-musculares-resumen';
 import { BuscarGrupoMuscularPorId } from './application/buscar-grupo-muscular-por-id';
 import { ListarEjerciciosPorGrupo } from './application/listar-ejercicios-por-grupo';
+import { ListarCatalogoEjercicios } from './application/listar-catalogo-ejercicios';
 import { EjerciciosController } from './presentation/ejercicios.controller';
-
+import { CatalogoEjerciciosController } from './presentation/catalogo-ejercicios.controller';
 import { EJERCICIOS_QUERY } from './application/puertos/ejercicios.query';
 import { ConsultarEjercicios } from './application/consultar-ejercicios';
 
@@ -30,7 +31,7 @@ import { ConsultarEjercicios } from './application/consultar-ejercicios';
     TypeOrmModule.forFeature([EjercicioOrmEntity, GrupoMuscularOrmEntity]),
     AuthGuardsModule,
   ],
-  controllers: [EjerciciosController],
+  controllers: [EjerciciosController, CatalogoEjerciciosController],
   providers: [
     {
       provide: EJERCICIO_REPOSITORY,
@@ -55,6 +56,7 @@ import { ConsultarEjercicios } from './application/consultar-ejercicios';
     ListarGruposMuscularesResumen,
     BuscarGrupoMuscularPorId,
     ListarEjerciciosPorGrupo,
+    ListarCatalogoEjercicios,
     { provide: EJERCICIOS_QUERY, useClass: ConsultarEjercicios },
   ],
   // EJERCICIOS_QUERY: puerto para otros contextos (Planes, CU6).

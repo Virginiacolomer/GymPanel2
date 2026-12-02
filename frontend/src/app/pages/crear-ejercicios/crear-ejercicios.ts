@@ -1,6 +1,24 @@
-import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  ElementRef,
+  OnInit,
+  ViewChild,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { catchError, finalize, map, timeout } from 'rxjs';
+import {
+  Subject,
+  catchError,
+  debounceTime,
+  finalize,
+  map,
+  of,
+  switchMap,
+  timeout,
+} from 'rxjs';
 import { PageHeaderCompactComponent } from '../../shared/page-header-compact/page-header-compact';
 import { PageBgComponent } from '../../shared/page-bg/page-bg';
 import {
@@ -42,6 +60,8 @@ const MAX_IMAGEN_SIZE_BYTES = 5 * 1024 * 1024;
 export class CrearEjercicios implements OnInit {
   @ViewChild('imagenFileInput') imagenFileInputRef!: ElementRef<HTMLInputElement>;
 
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly catalogoSearch$ = new Subject<string>();
   private readonly planEntrenamientoApiService = inject(PlanEntrenamientoApiService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly ejercicioMetaStorageService = inject(EjercicioMetaStorageService);
@@ -60,6 +80,27 @@ export class CrearEjercicios implements OnInit {
   gruposMusculares: CatalogoGrupoMuscularResumen[] = [];
   selectedGrupoId: number | null = null;
   selectedEjercicios: CatalogoEjercicio[] = [];
+  catalogoCompletoEjercicios: CatalogoEjercicio[] = [];
+  catalogoBusquedaResultados: CatalogoEjercicio[] | null = null;
+  terminoBusquedaActual = '';
+
+  get gruposNombresMapa(): Record<number, string> {
+    const mapa: Record<number, string> = {};
+    for (const grupo of this.gruposMusculares) {
+      mapa[grupo.id] = grupo.nombre;
+    }
+    return mapa;
+  }
+
+  get ejerciciosVisibles(): CatalogoEjercicio[] {
+    if (this.catalogoBusquedaResultados !== null) {
+      return this.catalogoBusquedaResultados;
+    }
+    if (this.selectedGrupoId === null) {
+      return this.catalogoCompletoEjercicios;
+    }
+    return this.selectedEjercicios;
+  }
 
   isLoadingGrupos = false;
   isLoadingGrupoDetalle = false;
@@ -115,7 +156,74 @@ export class CrearEjercicios implements OnInit {
   }
 
   ngOnInit(): void {
+    this.catalogoSearch$
+      .pipe(
+        map((termino) => termino.trim()),
+        debounceTime(250),
+        switchMap((termino) => {
+          if (!termino) {
+            return of(null);
+          }
+          return this.planEntrenamientoApiService.listarCatalogo(termino).pipe(
+            timeout(this.requestTimeoutMs),
+            catchError((err) => {
+              console.warn('Error al buscar en el catalogo de ejercicios:', err);
+              this.setStatus(
+                this.getErrorMessage(err, 'No se pudo buscar en el catálogo de ejercicios.'),
+                'error',
+              );
+              return of(null);
+            }),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((resultados) => {
+        this.catalogoBusquedaResultados = resultados
+          ? this.enriquecerCatalogoApi(resultados)
+          : null;
+        this.cdr.detectChanges();
+      });
+
+    this.loadCatalogoCompleto();
     this.loadGruposMusculares();
+  }
+
+  private enriquecerCatalogoApi(items: CatalogoEjercicio[]): CatalogoEjercicio[] {
+    return items.map((ej) => ({
+      ...this.ejercicioMetaStorageService.enrichEjercicio(ej, ej.grupoMuscularId),
+      descripcion: ej.descripcion ?? this.ejercicioMetaStorageService.getMeta(ej.id)?.descripcion,
+    }));
+  }
+
+  loadCatalogoCompleto(): void {
+    this.isLoadingGrupoDetalle = true;
+    this.cdr.detectChanges();
+
+    this.planEntrenamientoApiService
+      .listarCatalogo()
+      .pipe(
+        timeout(this.requestTimeoutMs),
+        finalize(() => {
+          this.isLoadingGrupoDetalle = false;
+          this.cdr.detectChanges();
+        }),
+      )
+      .subscribe({
+        next: (ejercicios) => {
+          this.catalogoCompletoEjercicios = this.enriquecerCatalogoApi(ejercicios);
+          this.hasLoadedGrupoDetalle = true;
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.setStatus(
+            this.getErrorMessage(err, 'No se pudo cargar el catálogo de ejercicios.'),
+            'error',
+          );
+          console.error('Error al cargar catalogo completo:', err);
+          this.cdr.detectChanges();
+        },
+      });
   }
 
   private clearEjercicioActionFlags(): void {
@@ -174,24 +282,26 @@ export class CrearEjercicios implements OnInit {
             return { id: g.id, nombre: g.nombre };
           });
 
-          if (this.gruposMusculares.length > 0) {
-            if (
-              !this.selectedGrupoId ||
-              !this.gruposMusculares.some((grupo) => grupo.id === this.selectedGrupoId)
-            ) {
-              this.selectedGrupoId = this.gruposMusculares[0].id;
-            }
+          if (
+            this.selectedGrupoId !== null &&
+            !this.gruposMusculares.some((grupo) => grupo.id === this.selectedGrupoId)
+          ) {
+            this.selectedGrupoId = null;
+          }
 
+          if (this.selectedGrupoId !== null) {
             const cached = this.ejerciciosPorGrupoCache.get(this.selectedGrupoId);
             if (cached && cached.length > 0) {
-              this.selectedEjercicios = this.ejercicioMetaStorageService.enrichEjercicios(cached, this.selectedGrupoId);
+              this.selectedEjercicios = this.ejercicioMetaStorageService.enrichEjercicios(
+                cached,
+                this.selectedGrupoId,
+              );
               this.hasLoadedGrupoDetalle = true;
               this.isLoadingGrupoDetalle = false;
             } else {
               this.loadSelectedGrupoDetalle();
             }
           } else {
-            this.selectedGrupoId = null;
             this.selectedEjercicios = [];
           }
           this.cdr.detectChanges();
@@ -241,8 +351,8 @@ export class CrearEjercicios implements OnInit {
   }
 
   openCreateEjercicioModal(): void {
-    if (!this.selectedGrupoId) {
-      this.setStatus('Selecciona un grupo muscular primero', 'error');
+    if (this.gruposMusculares.length === 0) {
+      this.setStatus('Crea un grupo muscular primero', 'error');
       return;
     }
     this.ejercicioFeedbackMessage = '';
@@ -321,8 +431,55 @@ export class CrearEjercicios implements OnInit {
 
   onGrupoChange(grupoId: number | null): void {
     this.selectedGrupoId = grupoId;
-    this.loadSelectedGrupoDetalle();
+    this.catalogoBusquedaResultados = null;
+    if (grupoId === null) {
+      this.loadCatalogoCompleto();
+    } else {
+      this.loadSelectedGrupoDetalle();
+    }
     this.cdr.detectChanges();
+  }
+
+  onCatalogoSearchChange(termino: string): void {
+    this.terminoBusquedaActual = termino;
+    if (!termino.trim()) {
+      this.catalogoBusquedaResultados = null;
+      this.cdr.detectChanges();
+    }
+    this.catalogoSearch$.next(termino);
+  }
+
+  private eliminarDeCatalogos(ejercicioId: number): void {
+    this.catalogoCompletoEjercicios = this.catalogoCompletoEjercicios.filter(
+      (item) => item.id !== ejercicioId,
+    );
+    if (this.catalogoBusquedaResultados !== null) {
+      this.catalogoBusquedaResultados = this.catalogoBusquedaResultados.filter(
+        (item) => item.id !== ejercicioId,
+      );
+    }
+  }
+
+  private actualizarEnCatalogos(
+    ejercicioId: number,
+    actualizador: (ej: CatalogoEjercicio) => CatalogoEjercicio,
+  ): void {
+    this.catalogoCompletoEjercicios = this.catalogoCompletoEjercicios
+      .map((ej) => (ej.id === ejercicioId ? actualizador(ej) : ej))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre));
+    if (this.catalogoBusquedaResultados !== null) {
+      this.catalogoBusquedaResultados = this.catalogoBusquedaResultados
+        .map((ej) => (ej.id === ejercicioId ? actualizador(ej) : ej))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre));
+    }
+  }
+
+  private refrescarVistaActiva(): void {
+    if (this.terminoBusquedaActual.trim()) {
+      this.catalogoSearch$.next(this.terminoBusquedaActual);
+    } else if (this.selectedGrupoId === null) {
+      this.loadCatalogoCompleto();
+    }
   }
 
   private loadSelectedGrupoDetalle(options?: { silent?: boolean }): void {
@@ -475,8 +632,8 @@ export class CrearEjercicios implements OnInit {
           this.gruposMusculares = existsRealGroup
             ? groupsWithoutOptimistic
             : [...groupsWithoutOptimistic, { id: response.id, nombre: response.nombre }].sort(
-                (a, b) => a.nombre.localeCompare(b.nombre),
-              );
+              (a, b) => a.nombre.localeCompare(b.nombre),
+            );
 
           this.selectedGrupoId = response.id;
           this.selectedEjercicios = [];
@@ -675,6 +832,7 @@ export class CrearEjercicios implements OnInit {
 
           this.closeEjercicioModal();
           this.loadGruposMusculares();
+          this.refrescarVistaActiva();
         },
         error: (err) => {
           if (currentGroupId) {
@@ -771,6 +929,7 @@ export class CrearEjercicios implements OnInit {
           this.ejercicioFeedbackType = 'success';
           this.closeEjercicioModal();
           this.loadGruposMusculares();
+          this.refrescarVistaActiva();
         },
         error: (err) => {
           this.ejercicioFeedbackMessage = this.getErrorMessage(err, 'Error al crear el ejercicio');
@@ -859,9 +1018,11 @@ export class CrearEjercicios implements OnInit {
           }
 
           if (targetGrupoId !== currentGrupoId) {
-            const updatedCurrentList = this.selectedEjercicios.filter((ej) => ej.id !== ejercicioId);
-            this.selectedEjercicios = updatedCurrentList;
-            this.ejerciciosPorGrupoCache.set(currentGrupoId, updatedCurrentList);
+            if (currentGrupoId > 0) {
+              const updatedCurrentList = this.selectedEjercicios.filter((ej) => ej.id !== ejercicioId);
+              this.selectedEjercicios = updatedCurrentList;
+              this.ejerciciosPorGrupoCache.set(currentGrupoId, updatedCurrentList);
+            }
 
             const targetCache = this.ejerciciosPorGrupoCache.get(targetGrupoId);
             if (targetCache) {
@@ -908,10 +1069,25 @@ export class CrearEjercicios implements OnInit {
             }, targetGrupoId);
           }
 
+          this.actualizarEnCatalogos(response.id, (ej) =>
+            this.ejercicioMetaStorageService.enrichEjercicio(
+              {
+                ...ej,
+                nombre: response.nombre,
+                grupoMuscularId: targetGrupoId,
+                descripcion: event.descripcion,
+                equipamiento: event.equipamiento,
+                tecnica: event.tecnica,
+              },
+              targetGrupoId,
+            ),
+          );
+
           this.ejercicioFeedbackMessage = `Ejercicio "${response.nombre}" actualizado correctamente`;
           this.ejercicioFeedbackType = 'success';
           this.closeEjercicioModal();
           this.loadGruposMusculares();
+          this.refrescarVistaActiva();
         },
         error: (err) => {
           this.clearEjercicioActionFlags();
@@ -998,10 +1174,12 @@ export class CrearEjercicios implements OnInit {
 
           this.selectedEjercicios = syncedList;
           this.ejerciciosPorGrupoCache.set(grupoId, syncedList);
+          this.actualizarEnCatalogos(response.id, (ej) => ({ ...ej, nombre: response.nombre }));
           this.ejercicioFeedbackMessage = `Ejercicio "${response.nombre}" actualizado correctamente`;
           this.ejercicioFeedbackType = 'success';
           this.closeEjercicioModal();
           this.loadGruposMusculares();
+          this.refrescarVistaActiva();
         },
         error: (err) => {
           this.clearEjercicioActionFlags();
@@ -1017,12 +1195,7 @@ export class CrearEjercicios implements OnInit {
   }
 
   removeEjercicio(ejercicio: CatalogoEjercicio): void {
-    const grupoId = Number(this.selectedGrupoId);
-    if (!Number.isInteger(grupoId) || grupoId <= 0) {
-      this.ejercicioFeedbackMessage = 'Debes seleccionar un grupo muscular valido';
-      this.ejercicioFeedbackType = 'error';
-      return;
-    }
+    const grupoId = Number(ejercicio.grupoMuscularId ?? this.selectedGrupoId ?? 0);
 
     this.isDeletingEjercicio = true;
     this.pendingDeleteEjercicioId = ejercicio.id;
@@ -1040,10 +1213,16 @@ export class CrearEjercicios implements OnInit {
     }, this.requestTimeoutMs);
 
     const previousList = [...this.selectedEjercicios];
+    const previousCatalogo = [...this.catalogoCompletoEjercicios];
+    const previousBusqueda =
+      this.catalogoBusquedaResultados !== null ? [...this.catalogoBusquedaResultados] : null;
     const filteredList = previousList.filter((item) => item.id !== ejercicio.id);
 
     this.selectedEjercicios = filteredList;
-    this.ejerciciosPorGrupoCache.set(grupoId, filteredList);
+    if (grupoId > 0 && this.selectedGrupoId === grupoId) {
+      this.ejerciciosPorGrupoCache.set(grupoId, filteredList);
+    }
+    this.eliminarDeCatalogos(ejercicio.id);
 
     this.planEntrenamientoApiService
       .deleteEjercicio(ejercicio.id)
@@ -1062,16 +1241,21 @@ export class CrearEjercicios implements OnInit {
           this.ejercicioFeedbackMessage = response.message;
           this.ejercicioFeedbackType = 'success';
           this.loadGruposMusculares();
+          this.refrescarVistaActiva();
         },
         error: (err) => {
           this.clearEjercicioActionFlags();
           this.selectedEjercicios = previousList;
-          this.ejerciciosPorGrupoCache.set(grupoId, previousList);
-          this.ejercicioFeedbackMessage = this.getErrorMessage(
-            err,
-            'Error al eliminar el ejercicio',
-          );
+          this.catalogoCompletoEjercicios = previousCatalogo;
+          this.catalogoBusquedaResultados = previousBusqueda;
+          if (grupoId > 0 && this.selectedGrupoId === grupoId) {
+            this.ejerciciosPorGrupoCache.set(grupoId, previousList);
+          }
+          const message = this.getErrorMessage(err, 'Error al eliminar el ejercicio');
+          this.ejercicioFeedbackMessage = message;
           this.ejercicioFeedbackType = 'error';
+          this.setStatus(message, 'error');
+          this.cdr.detectChanges();
         },
       });
   }
@@ -1158,6 +1342,7 @@ export class CrearEjercicios implements OnInit {
     this.selectedEjercicios = this.selectedEjercicios.map((ej) =>
       ej.id === ejercicioId ? { ...ej, imagenUrl } : ej,
     );
+    this.actualizarEnCatalogos(ejercicioId, (ej) => ({ ...ej, imagenUrl }));
 
     if (this.selectedGrupoId) {
       const currentList = this.ejerciciosPorGrupoCache.get(this.selectedGrupoId);

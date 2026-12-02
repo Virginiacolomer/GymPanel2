@@ -54,6 +54,9 @@ export class PlanEntrenamientoApiService {
   private readonly planService = inject(PlanService);
 
   // Delegaciones hacia EjercicioService
+  listarCatalogo(nombre?: string): Observable<CatalogoEjercicio[]> {
+    return this.ejercicioService.listarCatalogo(nombre);
+  }
   getCatalogoGruposMusculares(): Observable<CatalogoGrupoMuscular[]> {
     return this.ejercicioService.getCatalogoGruposMusculares();
   }

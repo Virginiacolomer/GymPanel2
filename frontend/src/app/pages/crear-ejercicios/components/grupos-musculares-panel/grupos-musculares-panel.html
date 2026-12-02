@@ -15,21 +15,10 @@
   <!-- Buscador de grupos musculares -->
   <div class="search-box">
     <i class="fi fi-rr-search search-icon" aria-hidden="true"></i>
-    <input
-      type="text"
-      [ngModel]="searchQuery()"
-      (ngModelChange)="onSearchChange($event)"
-      placeholder="Buscar grupo..."
-      autocomplete="off"
-      aria-label="Buscar grupo muscular"
-    />
-    <button
-      *ngIf="searchQuery()"
-      type="button"
-      class="btn-clear-search"
-      (click)="clearSearch()"
-      aria-label="Limpiar búsqueda"
-    >
+    <input type="text" [ngModel]="searchQuery()" (ngModelChange)="onSearchChange($event)" placeholder="Buscar grupo..."
+      autocomplete="off" aria-label="Buscar grupo muscular" />
+    <button *ngIf="searchQuery()" type="button" class="btn-clear-search" (click)="clearSearch()"
+      aria-label="Limpiar búsqueda">
       <i class="fi fi-rr-cross-small" aria-hidden="true"></i>
     </button>
   </div>
@@ -46,45 +35,41 @@
     <div *ngIf="loadingError() && gruposMusculares().length === 0" class="state-message error">
       <i class="fi fi-rr-triangle-warning" aria-hidden="true"></i>
       <span>Error al cargar los grupos</span>
-      <button
-        type="button"
-        class="btn-retry"
-        (click)="retryLoadGrupos.emit()"
-        [disabled]="isLoadingGrupos()"
-      >
+      <button type="button" class="btn-retry" (click)="retryLoadGrupos.emit()" [disabled]="isLoadingGrupos()">
         Reintentar
       </button>
     </div>
 
     <!-- Búsqueda sin resultados -->
-    <div
-      *ngIf="!isLoadingGrupos() && filteredGrupos().length === 0 && searchQuery()"
-      class="state-message"
-    >
+    <div *ngIf="!isLoadingGrupos() && filteredGrupos().length === 0 && searchQuery()" class="state-message">
       <i class="fi fi-rr-info" aria-hidden="true"></i>
       <span>No hay grupos que coincidan con "{{ searchQuery() }}"</span>
     </div>
 
     <!-- Lista vacía sin datos -->
-    <div
-      *ngIf="!isLoadingGrupos() && gruposMusculares().length === 0 && !loadingError()"
-      class="state-message"
-    >
+    <div *ngIf="!isLoadingGrupos() && gruposMusculares().length === 0 && !loadingError()" class="state-message">
       <span>No hay grupos musculares disponibles</span>
     </div>
-
+    <!-- Opción fija: Catálogo completo (CU1 - CA-001.1) -->
+    <div *ngIf="!searchQuery()" class="grupo-card" [class.selected]="selectedGrupoId() === null"
+      (click)="selectGrupo(null)" role="option" [attr.aria-selected]="selectedGrupoId() === null" tabindex="0"
+      (keydown.enter)="selectGrupo(null)" (keydown.space)="selectGrupo(null); $event.preventDefault()">
+      <div class="grupo-icon-box">
+        <i class="fi fi-rr-apps" aria-hidden="true"></i>
+      </div>
+      <div class="grupo-info">
+        <span class="grupo-name">Todos los ejercicios</span>
+        <span class="grupo-desc">Catálogo completo</span>
+      </div>
+      <div class="grupo-meta-actions">
+        <i class="fi fi-rr-angle-small-right chevron-icon" aria-hidden="true"></i>
+      </div>
+    </div>
     <!-- Tarjetas de cada grupo muscular -->
-    <div
-      *ngFor="let grupo of filteredGrupos(); trackBy: trackByGrupoId"
-      class="grupo-card"
-      [class.selected]="grupo.id === selectedGrupoId()"
-      (click)="selectGrupo(grupo.id)"
-      role="option"
-      [attr.aria-selected]="grupo.id === selectedGrupoId()"
-      tabindex="0"
-      (keydown.enter)="selectGrupo(grupo.id)"
-      (keydown.space)="selectGrupo(grupo.id); $event.preventDefault()"
-    >
+    <div *ngFor="let grupo of filteredGrupos(); trackBy: trackByGrupoId" class="grupo-card"
+      [class.selected]="grupo.id === selectedGrupoId()" (click)="selectGrupo(grupo.id)" role="option"
+      [attr.aria-selected]="grupo.id === selectedGrupoId()" tabindex="0" (keydown.enter)="selectGrupo(grupo.id)"
+      (keydown.space)="selectGrupo(grupo.id); $event.preventDefault()">
       <!-- Ícono o ilustración del músculo -->
       <div class="grupo-icon-box">
         <i [class]="getMeta(grupo.nombre).icono" aria-hidden="true"></i>
@@ -98,13 +83,8 @@
 
       <!-- Acciones y chevron -->
       <div class="grupo-meta-actions">
-        <button
-          type="button"
-          class="btn-edit-grupo"
-          (click)="onEditClick($event, grupo)"
-          title="Editar nombre del grupo"
-          aria-label="Editar grupo"
-        >
+        <button type="button" class="btn-edit-grupo" (click)="onEditClick($event, grupo)"
+          title="Editar nombre del grupo" aria-label="Editar grupo">
           <i class="fi fi-rr-pencil" aria-hidden="true"></i>
         </button>
         <i class="fi fi-rr-angle-small-right chevron-icon" aria-hidden="true"></i>
@@ -114,12 +94,7 @@
 
   <!-- Botón inferior para crear nuevo grupo muscular -->
   <div class="panel-footer">
-    <button
-      type="button"
-      class="btn-create-grupo"
-      (click)="openCreateGrupo.emit()"
-      [disabled]="isCreatingGrupo()"
-    >
+    <button type="button" class="btn-create-grupo" (click)="openCreateGrupo.emit()" [disabled]="isCreatingGrupo()">
       <i class="fi fi-rr-plus" aria-hidden="true"></i>
       <span>Crear Grupo</span>
     </button>

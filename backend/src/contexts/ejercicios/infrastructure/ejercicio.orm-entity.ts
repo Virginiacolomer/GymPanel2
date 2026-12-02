@@ -15,6 +15,9 @@ export class EjercicioOrmEntity {
   @Column()
   nombre!: string;
 
+  @Column({ name: 'descripcion', type: 'text', nullable: true })
+  descripcion!: string | null;
+
   @Column({ name: 'imagen_url', type: 'varchar', length: 500, nullable: true })
   imagenUrl!: string | null;
 

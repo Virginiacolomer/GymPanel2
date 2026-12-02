@@ -74,3 +74,10 @@ export interface UploadEjercicioImagenResponse {
   message: string;
 }
 
+export interface EjercicioCatalogoApiItem {
+  id: number;
+  nombre: string;
+  descripcion: string | null;
+  imagen: string | null;
+  grupo_muscular_id: number | null;
+}

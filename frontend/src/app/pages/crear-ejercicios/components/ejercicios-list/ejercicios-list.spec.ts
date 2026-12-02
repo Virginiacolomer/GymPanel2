@@ -106,4 +106,48 @@ describe('EjerciciosListComponent', () => {
     expect(deleteTarget).toBe(mockEjercicios[2]);
     expect(detalleTarget).toBe(mockEjercicios[0]);
   });
+  it('CA-001.2: filtra ejercicios sin distinguir mayusculas ni tildes y emite searchChange', () => {
+    componentRef.setInput('ejercicios', [
+      ...mockEjercicios,
+      { id: 4, nombre: 'EXTENSIÓN DE TRÍCEPS', imagenUrl: null },
+    ]);
+    fixture.detectChanges();
+
+    let emitido = '';
+    component.searchChange.subscribe((v) => (emitido = v));
+
+    component.onSearchChange('extension de triceps');
+    expect(emitido).toBe('extension de triceps');
+    expect(component.displayedEjercicios().length).toBe(1);
+    expect(component.displayedEjercicios()[0].id).toBe(4);
+  });
+
+  it('CA-001.3: muestra mensaje claro cuando la busqueda no tiene coincidencias', () => {
+    component.onSearchChange('inexistente');
+    fixture.detectChanges();
+
+    expect(component.displayedEjercicios().length).toBe(0);
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('No se encontraron ejercicios');
+  });
+
+  it('CA-001.1 y CA-001.2: muestra titulo y contador coherentes en catalogo completo, busqueda y letra ñ', () => {
+    componentRef.setInput('selectedGrupoId', null);
+    componentRef.setInput('selectedGrupoNombre', '');
+    componentRef.setInput('ejercicios', [
+      ...mockEjercicios,
+      { id: 5, nombre: 'PUÑO CERRADO CON BALÓN', imagenUrl: null },
+    ]);
+    fixture.detectChanges();
+
+    expect(component.headerTitle()).toBe('Catálogo completo');
+    expect(component.headerCount()).toBe(4);
+
+    component.onSearchChange('puño cerrado con balon');
+    fixture.detectChanges();
+
+    expect(component.headerTitle()).toBe('Resultados de búsqueda');
+    expect(component.headerCount()).toBe(1);
+    expect(component.displayedEjercicios()[0].id).toBe(5);
+  });
 });
