@@ -57,7 +57,7 @@ describe('Registrar y gestionar ejercicios, CU2 (e2e)', () => {
     await app.init();
 
     fx = new Fixtures(app);
-    adminToken = await fx.adminToken();
+    adminToken = await fx.entrenadorToken();
     const cliente = await fx.createCliente('activo');
     clienteToken = await fx.login(cliente.email);
     const grupo = await fx.createGrupo(adminToken);

@@ -72,12 +72,12 @@ const SCENARIOS = {
   },
   // CU6: crear y asignar plan (escribe en la base: usar solo en una base de
   // prueba). Cada peticion reemplaza el plan vigente del cliente.
-  // Requiere LOAD_TOKEN_ADMIN, LOAD_CLIENTE_ID y LOAD_EJERCICIO_IDS (ej. "1,2,3").
+  // Requiere LOAD_TOKEN_ENTRENADOR, LOAD_CLIENTE_ID y LOAD_EJERCICIO_IDS (ej. "1,2,3").
   'planes-crear': {
     method: 'POST',
     path: '/planes',
     soloExplicito: true,
-    headers: () => ({ authorization: `Bearer ${requerir('LOAD_TOKEN_ADMIN')}` }),
+    headers: () => ({ authorization: `Bearer ${requerir('LOAD_TOKEN_ENTRENADOR')}` }),
     body: () => ({
       cliente_id: Number(requerir('LOAD_CLIENTE_ID')),
       nombre: `Carga ${Date.now()}`,
