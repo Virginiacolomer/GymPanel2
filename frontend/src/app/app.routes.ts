@@ -99,6 +99,15 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: { role: 'CLIENTE' },
   },
+  {
+    path: 'evolucion-fisica',
+    loadComponent: () =>
+      import('./features/progreso/pages/evolucion-fisica/evolucion-fisica').then(
+        (m) => m.EvolucionFisicaPage,
+      ),
+    canActivate: [authGuard],
+    data: { role: 'CLIENTE' },
+  },
 
   // Comodin: cualquier URL no existente redirige al home
   { path: '**', redirectTo: '' },

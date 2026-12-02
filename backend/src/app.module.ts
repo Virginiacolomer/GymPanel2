@@ -5,6 +5,7 @@ import { UsuariosModule } from './contexts/usuarios';
 import { AuthModule } from './contexts/auth/auth.module';
 import { EjerciciosModule } from './contexts/ejercicios';
 import { PlanesModule } from './contexts/planes';
+import { ProgresoModule } from './contexts/progreso';
 import { AppController } from './app.controller';
 import { databaseOptions } from './database/database-options';
 
@@ -41,6 +42,7 @@ import { databaseOptions } from './database/database-options';
     // por GET /plan-entrenamiento/:id.
     EjerciciosModule,
     PlanesModule,
+    ProgresoModule,
   ],
 })
 export class AppModule {}
