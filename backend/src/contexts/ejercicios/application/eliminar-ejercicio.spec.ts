@@ -1,4 +1,4 @@
-import { PlanesQuery } from '../../planes';
+import { UsoEjercicioEnPlanesQuery } from '../../planes/contrato';
 import { Ejercicio } from '../domain/ejercicio';
 import { EjercicioRepository } from '../domain/ejercicio.repository';
 import {
@@ -29,13 +29,12 @@ describe('EliminarEjercicio (CU2 - CA-002.5)', () => {
     const estaEjercicioEnUso = jest
       .fn<Promise<boolean>, [number]>()
       .mockResolvedValue(enUso);
-    const planesQuery: PlanesQuery = {
-      buscarPlanVigente: jest.fn(),
+    const usoEjercicioEnPlanes: UsoEjercicioEnPlanesQuery = {
       estaEjercicioEnUso,
     };
 
     return {
-      casoDeUso: new EliminarEjercicio(ejercicioRepo, planesQuery),
+      casoDeUso: new EliminarEjercicio(ejercicioRepo, usoEjercicioEnPlanes),
       eliminar,
       estaEjercicioEnUso,
     };

@@ -1,5 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { PLANES_QUERY, type PlanesQuery } from '../../planes/contrato';
+import {
+  USO_EJERCICIO_EN_PLANES_QUERY,
+  type UsoEjercicioEnPlanesQuery,
+} from '../../planes/contrato';
 import {
   EJERCICIO_REPOSITORY,
   EjercicioRepository,
@@ -19,8 +22,8 @@ export class EliminarEjercicio {
   constructor(
     @Inject(EJERCICIO_REPOSITORY)
     private readonly ejercicioRepository: EjercicioRepository,
-    @Inject(PLANES_QUERY)
-    private readonly planesQuery: PlanesQuery,
+    @Inject(USO_EJERCICIO_EN_PLANES_QUERY)
+    private readonly usoEjercicioEnPlanes: UsoEjercicioEnPlanesQuery,
   ) {}
 
   async ejecutar(id: number): Promise<EjercicioEliminadoResultado> {
@@ -29,7 +32,7 @@ export class EliminarEjercicio {
       throw new EjercicioNoEncontradoError(id);
     }
 
-    const enUso = await this.planesQuery.estaEjercicioEnUso(id);
+    const enUso = await this.usoEjercicioEnPlanes.estaEjercicioEnUso(id);
     if (enUso) {
       throw new EjercicioEnUsoError();
     }

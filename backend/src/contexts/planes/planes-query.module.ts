@@ -7,10 +7,13 @@ import { AsignacionPlanOrmEntity } from './infrastructure/asignacion-plan.orm-en
 import { TypeOrmPlanEntrenamientoRepository } from './infrastructure/typeorm-plan-entrenamiento.repository';
 import { TypeOrmAsignacionDePlanRepository } from './infrastructure/typeorm-asignacion-de-plan.repository';
 import { ConsultarPlanVigente } from './application/consultar-plan-vigente';
-import { PLANES_QUERY } from './application/puertos/planes.query';
+import {
+  PLANES_QUERY,
+  USO_EJERCICIO_EN_PLANES_QUERY,
+} from './application/puertos/planes.query';
 
-// Submodulo liviano que expone PLANES_QUERY sin importar EjerciciosModule ni
-// UsuariosModule (evita ciclo entre PlanesModule y EjerciciosModule, AGENTS.md 4.8).
+// Submodulo liviano que expone los puertos de lectura de Planes sin importar
+// EjerciciosModule ni UsuariosModule (evita ciclo entre PlanesModule y EjerciciosModule, AGENTS.md 4.8).
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -27,8 +30,13 @@ import { PLANES_QUERY } from './application/puertos/planes.query';
       provide: ASIGNACION_DE_PLAN_REPOSITORY,
       useClass: TypeOrmAsignacionDePlanRepository,
     },
-    { provide: PLANES_QUERY, useClass: ConsultarPlanVigente },
+    ConsultarPlanVigente,
+    { provide: PLANES_QUERY, useExisting: ConsultarPlanVigente },
+    {
+      provide: USO_EJERCICIO_EN_PLANES_QUERY,
+      useExisting: ConsultarPlanVigente,
+    },
   ],
-  exports: [PLANES_QUERY],
+  exports: [PLANES_QUERY, USO_EJERCICIO_EN_PLANES_QUERY],
 })
 export class PlanesQueryModule {}

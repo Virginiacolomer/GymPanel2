@@ -71,10 +71,15 @@ Como **entrenador** quiero **registrar ejercicios en el catálogo con nombre, de
 
 | Criterio | Rama / Commit | Evidencia de testing |
 |---|---|---|
-| CA-002.1 | `feature/CU-02-registrar-ejercicio` | `imagen-ejercicio.vo.spec.ts`, `registrar-ejercicio-con-imagen.spec.ts`, `ejercicio-cu2.e2e-spec.ts`, `ejercicio.service.spec.ts` |
-| CA-002.2 (E14) | `feature/CU-02-registrar-ejercicio` | `imagen-ejercicio.vo.spec.ts`, `registrar-ejercicio-con-imagen.spec.ts`, `ejercicio-cu2.e2e-spec.ts`, `ejercicio-modal.spec.ts`, `crear-ejercicios.spec.ts` |
-| CA-002.3 | `feature/CU-02-registrar-ejercicio` | `imagen-ejercicio.vo.spec.ts`, `registrar-ejercicio-con-imagen.spec.ts`, `ejercicio-cu2.e2e-spec.ts`, `ejercicio-modal.spec.ts` |
-| CA-002.4 | `feature/CU-02-registrar-ejercicio` | `registrar-ejercicio-con-imagen.spec.ts`, `ejercicio-cu2.e2e-spec.ts` |
-| CA-002.5 | `feature/CU-02-registrar-ejercicio` | `eliminar-ejercicio.spec.ts`, `ejercicio-cu2.e2e-spec.ts`, `ejercicio.service.spec.ts`, `crear-ejercicios.spec.ts` |
-| CA-002.6 (E15) | `feature/CU-02-registrar-ejercicio` | `ejercicio-cu2.e2e-spec.ts` (401 sin token) + `authGuard` en `/crear-ejercicios` |
-| CA-002.7 | `feature/CU-02-registrar-ejercicio` | `ejercicio-cu2.e2e-spec.ts` (403 rol cliente) + `data: { role: 'ADMIN' }` en `/crear-ejercicios` |
+| CA-002.1 | `feature/CU-02-registrar-ejercicio` (`2764c85`, `192925f`, `dee774b`) | `imagen-ejercicio.vo.spec.ts`, `registrar-ejercicio-con-imagen.spec.ts`, `ejercicio-cu2.e2e-spec.ts`, `ejercicio.service.spec.ts` |
+| CA-002.2 (E14) | `feature/CU-02-registrar-ejercicio` (`2764c85`, `192925f`, `dee774b`) | `imagen-ejercicio.vo.spec.ts`, `registrar-ejercicio-con-imagen.spec.ts`, `ejercicio-cu2.e2e-spec.ts`, `ejercicio-modal.spec.ts`, `crear-ejercicios.spec.ts` |
+| CA-002.3 | `feature/CU-02-registrar-ejercicio` (`2764c85`, `192925f`, `dee774b`) | `imagen-ejercicio.vo.spec.ts`, `registrar-ejercicio-con-imagen.spec.ts`, `ejercicio-cu2.e2e-spec.ts`, `ejercicio-modal.spec.ts` |
+| CA-002.4 | `feature/CU-02-registrar-ejercicio` (`2764c85`, `192925f`) | `registrar-ejercicio-con-imagen.spec.ts`, `ejercicio-cu2.e2e-spec.ts` |
+| CA-002.5 | `feature/CU-02-registrar-ejercicio` (`ac1e6ce`, `2764c85`, `192925f`, `dee774b`, `5001cdc`) | `eliminar-ejercicio.spec.ts`, `ejercicio-cu2.e2e-spec.ts`, `ejercicio.service.spec.ts`, `crear-ejercicios.spec.ts` |
+| CA-002.6 (E15) | `feature/CU-02-registrar-ejercicio` (`2764c85`, `192925f`) | `ejercicio-cu2.e2e-spec.ts` (401 sin token) + `authGuard` en `/crear-ejercicios` |
+| CA-002.7 | `feature/CU-02-registrar-ejercicio` (`2764c85`, `192925f`) | `ejercicio-cu2.e2e-spec.ts` (403 rol cliente) + `data: { role: 'ADMIN' }` en `/crear-ejercicios` |
+
+## Notas de alcance y diseño
+
+- Se segregó el puerto `UsoEjercicioEnPlanesQuery` (`USO_EJERCICIO_EN_PLANES_QUERY`) respecto de `PlanesQuery` (principio **I** de SOLID) para que `Ejercicios` consulte si un ejercicio está en uso sin acoplar a otros consumidores como `Sesiones`.
+- Se cerró la deuda técnica **DT-03** inyectando un doble en memoria de `AlmacenamientoImagenes` en los tests unitarios y E2E de `HU-002`.
