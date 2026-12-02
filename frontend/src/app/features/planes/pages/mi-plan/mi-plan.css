@@ -206,11 +206,35 @@ thead th:last-child {
 	white-space: nowrap;
 }
 
+.plan-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.9rem;
+	margin-top: 2rem;
+}
+
+.calc-link-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+	padding: 0.6rem 1rem;
+	border: 0.5px solid var(--accent-border);
+	border-radius: 3px 14px 3px 14px;
+	background: var(--accent-dim);
+	color: var(--accent);
+	font-family: 'Manrope', sans-serif;
+	font-size: 0.95rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	text-decoration: none;
+	cursor: pointer;
+}
+
 .download-btn {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.55rem;
-	margin-top: 2rem;
 	padding: 0.6rem 1rem;
 	border: 0.5px solid var(--border-strong);
 	border-radius: 3px 14px 3px 14px;

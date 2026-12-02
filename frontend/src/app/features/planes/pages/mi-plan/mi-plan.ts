@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { forkJoin, finalize } from 'rxjs';
 import { PageHeaderCompactComponent } from '../../../../shared/page-header-compact/page-header-compact';
 import { PageBgComponent } from '../../../../shared/page-bg/page-bg';
@@ -32,7 +33,7 @@ type CurrentPlanUser = {
 
 @Component({
   standalone: true,
-  imports: [PageHeaderCompactComponent, PageBgComponent, EditorSemanaComponent],
+  imports: [RouterLink, PageHeaderCompactComponent, PageBgComponent, EditorSemanaComponent],
   templateUrl: './mi-plan.html',
   styleUrl: './mi-plan.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -117,6 +117,15 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: { role: 'CLIENTE' },
   },
+  {
+    path: 'calculadora-1rm',
+    loadComponent: () =>
+      import('./features/sesiones/pages/calculadora-1rm/calculadora-1rm').then(
+        (m) => m.Calculadora1RmPage,
+      ),
+    canActivate: [authGuard],
+    data: { role: 'CLIENTE' },
+  },
 
   // Rutas autenticadas para CLIENTE y ADMIN (CU9: historial de sesiones)
   {
