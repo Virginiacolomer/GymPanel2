@@ -1,0 +1,92 @@
+<app-page-bg>
+  <main class="page-with-compact-header">
+    <app-page-header-compact backHref="/menu-cliente"></app-page-header-compact>
+
+    <section class="page-body calc-container">
+      <header class="calc-header">
+        <span class="calc-eyebrow">Herramienta de entrenamiento</span>
+        <h1 class="calc-title">Calculadora de 1RM</h1>
+        <p class="calc-subtitle">
+          Estima tu fuerza máxima teórica y las cargas equivalentes para distintos rangos de repeticiones.
+        </p>
+      </header>
+
+      <article class="tool-card">
+        <div class="card-head">
+          <div>
+            <h2>{{ nombreEjercicioSeleccionado() }}</h2>
+            <p class="card-desc">
+              Basado en la fórmula de Epley: <code>1RM = Carga × (1 + Reps / 30)</code>.
+              Redondeado hacia abajo a múltiplos de 2,5 kg para discos reales.
+            </p>
+          </div>
+          <div class="stat-highlight" aria-live="polite">
+            <span class="stat-label">1RM ESTIMADO</span>
+            <span class="stat-value" data-testid="rm-estimado">
+              {{ resultado().rmEstimadoKg }} <small>kg</small>
+            </span>
+          </div>
+        </div>
+
+        <form class="form-grid" [formGroup]="form" novalidate>
+          <div class="form-group">
+            <label for="ejercicio-1rm">Ejercicio básico evaluado</label>
+            <select id="ejercicio-1rm" formControlName="ejercicio">
+              @for (item of ejercicios; track item.id) {
+                <option [value]="item.id">{{ item.nombre }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="carga-1rm">Carga levantada (kg)</label>
+            <input
+              id="carga-1rm"
+              type="number"
+              min="2.5"
+              step="2.5"
+              placeholder="Ej. 80"
+              formControlName="cargaKg"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="reps-1rm">Repeticiones realizadas</label>
+            <input
+              id="reps-1rm"
+              type="number"
+              min="1"
+              step="1"
+              placeholder="Ej. 6"
+              formControlName="repeticiones"
+            />
+          </div>
+        </form>
+
+        @if (resultado().errorValidacion; as error) {
+          <div class="alert-box alert-error" role="alert" data-testid="error-validacion">
+            <i class="fi fi-sr-exclamation" aria-hidden="true"></i>
+            <span>{{ error }}</span>
+          </div>
+        }
+
+        @if (resultado().advertenciaPrecision; as advertencia) {
+          <div class="alert-box alert-warning" role="status" data-testid="advertencia-precision">
+            <i class="fi fi-sr-triangle-warning" aria-hidden="true"></i>
+            <span>{{ advertencia }}</span>
+          </div>
+        }
+
+        <app-tabla-cargas-rm
+          [equivalencias]="resultado().equivalencias"
+          [repeticionesIngresadas]="repeticionesIngresadas()"
+        ></app-tabla-cargas-rm>
+      </article>
+
+      <footer class="disclaimer-banner" data-testid="aviso-orientativo">
+        <i class="fi fi-sr-info" aria-hidden="true"></i>
+        <p><strong>Aviso de uso:</strong> {{ avisoOrientativo }}</p>
+      </footer>
+    </section>
+  </main>
+</app-page-bg>

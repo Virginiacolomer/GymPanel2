@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { MiPlan } from './mi-plan';
 
@@ -9,6 +10,7 @@ describe('MiPlan', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MiPlan],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MiPlan);
