@@ -108,6 +108,15 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: { role: 'CLIENTE' },
   },
+  {
+    path: 'evolucion-fisica',
+    loadComponent: () =>
+      import('./features/progreso/pages/evolucion-fisica/evolucion-fisica').then(
+        (m) => m.EvolucionFisicaPage,
+      ),
+    canActivate: [authGuard],
+    data: { role: 'CLIENTE' },
+  },
 
   // Rutas autenticadas para CLIENTE y ADMIN (CU9: historial de sesiones)
   {

@@ -1,0 +1,115 @@
+<app-page-bg>
+  <main class="page-with-compact-header">
+    <app-page-header-compact backHref="/menu-cliente"></app-page-header-compact>
+
+    <section class="page-body evo-container">
+      <header class="evo-header">
+        <span class="evo-eyebrow">Seguimiento personal opcional</span>
+        <h1 class="evo-title">Evolución física</h1>
+        <p class="evo-subtitle">
+          Llevá un registro privado de tus mediciones corporales a tu propio ritmo.
+        </p>
+      </header>
+
+      <form
+        class="form-card"
+        [formGroup]="form"
+        (ngSubmit)="registrar()"
+        novalidate
+        aria-label="Registrar medición física"
+      >
+        <h2>Nueva medición</h2>
+
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="peso-corporal">Peso corporal (kg) *</label>
+            <input
+              id="peso-corporal"
+              type="number"
+              min="0.1"
+              step="0.1"
+              placeholder="Ej. 76.8"
+              formControlName="pesoCorporalKg"
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="cintura-cm">Cintura (cm) — opcional</label>
+            <input
+              id="cintura-cm"
+              type="number"
+              min="0.1"
+              step="0.1"
+              placeholder="Ej. 82"
+              formControlName="cinturaCm"
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="masa-magra">Masa magra (kg) — opcional</label>
+            <input
+              id="masa-magra"
+              type="number"
+              min="0.1"
+              step="0.1"
+              placeholder="Ej. 63.4"
+              formControlName="masaMagraKg"
+            />
+          </div>
+
+          <div class="field-group field-notes">
+            <label for="notas-evolucion">Notas personales — opcional</label>
+            <input
+              id="notas-evolucion"
+              type="text"
+              maxlength="500"
+              placeholder="Ej. Más energía en entrenamientos"
+              formControlName="notas"
+            />
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <button
+            type="submit"
+            class="btn-submit"
+            [disabled]="guardando()"
+            data-testid="btn-guardar-medicion"
+          >
+            @if (guardando()) {
+              Guardando...
+            } @else {
+              Guardar medición
+            }
+          </button>
+        </div>
+      </form>
+
+      @if (errorMensaje(); as error) {
+        <div class="alert-box alert-error" role="alert" data-testid="error-evolucion">
+          {{ error }}
+        </div>
+      }
+
+      @if (exitoMensaje(); as exito) {
+        <div class="alert-box alert-success" role="status" data-testid="exito-evolucion">
+          {{ exito }}
+        </div>
+      }
+
+      @if (cargando()) {
+        <div class="empty-box" role="status">Cargando tu evolución física...</div>
+      } @else if (evaluaciones().length === 0) {
+        <div class="empty-box" role="status" data-testid="evolucion-vacia">
+          <i class="fi fi-sr-chart-line-up" aria-hidden="true"></i>
+          <p>{{ mensajeOpcional }}</p>
+        </div>
+      } @else {
+        <app-grafico-evolucion-fisica
+          [evaluaciones]="evaluaciones()"
+          [resumen]="resumen()"
+        ></app-grafico-evolucion-fisica>
+      }
+    </section>
+  </main>
+</app-page-bg>

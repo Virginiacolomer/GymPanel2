@@ -6,6 +6,7 @@ import { AuthModule } from './contexts/auth/auth.module';
 import { EjerciciosModule } from './contexts/ejercicios';
 import { PlanesModule } from './contexts/planes';
 import { SesionesModule } from './contexts/sesiones';
+import { ProgresoModule } from './contexts/progreso';
 import { AppController } from './app.controller';
 import { databaseOptions } from './database/database-options';
 
@@ -43,6 +44,7 @@ import { databaseOptions } from './database/database-options';
     EjerciciosModule,
     PlanesModule,
     SesionesModule,
+    ProgresoModule,
   ],
 })
 export class AppModule {}
