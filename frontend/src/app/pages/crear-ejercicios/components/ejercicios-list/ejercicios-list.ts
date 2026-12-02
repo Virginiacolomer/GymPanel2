@@ -8,6 +8,32 @@ export type EjercicioCategoria = 'TODOS' | 'CON_PESO' | 'SIN_PESO' | 'EN_MAQUINA
 export type ViewMode = 'grid' | 'list';
 export type SortOrder = 'asc' | 'desc';
 
+const ACENTOS_MAP: Record<string, string> = {
+  á: 'a',
+  é: 'e',
+  í: 'i',
+  ó: 'o',
+  ú: 'u',
+  ü: 'u',
+  à: 'a',
+  è: 'e',
+  ì: 'i',
+  ò: 'o',
+  ù: 'u',
+  â: 'a',
+  ê: 'e',
+  î: 'i',
+  ô: 'o',
+  û: 'u',
+};
+
+function normalizarTexto(texto: string): string {
+  return texto
+    .trim()
+    .toLowerCase()
+    .replace(/[áéíóúüàèìòùâêîôû]/g, (c) => ACENTOS_MAP[c] ?? c);
+}
+
 @Component({
   selector: 'app-ejercicios-list',
   standalone: true,
@@ -29,6 +55,7 @@ export class EjerciciosListComponent {
   readonly pendingDeleteEjercicioId = input<number | null>(null);
   readonly isUploadingImagenEjercicioId = input<number | null>(null);
   readonly recentlyUploadedImagenEjercicioId = input<number | null>(null);
+  readonly gruposNombres = input<Record<number, string>>({});
 
   // Outputs
   readonly openDetalle = output<CatalogoEjercicio>();
@@ -37,6 +64,7 @@ export class EjerciciosListComponent {
   readonly uploadImage = output<CatalogoEjercicio>();
   readonly deleteEjercicio = output<CatalogoEjercicio>();
   readonly saveEdit = output<{ id: number; nombre: string }>();
+  readonly searchChange = output<string>();
 
   // Filter & Search & View State
   readonly searchQuery = signal<string>('');
@@ -61,17 +89,43 @@ export class EjerciciosListComponent {
   readonly currentGrupoMeta = computed<GrupoMuscularMeta>(() => {
     return getGrupoMuscularMeta(this.selectedGrupoNombre());
   });
+  readonly isSearchActive = computed(() => this.searchQuery().trim().length > 0);
+  readonly isCatalogoCompleto = computed(() => this.selectedGrupoId() === null);
+
+  readonly headerTitle = computed(() => {
+    if (this.isSearchActive()) {
+      return 'Resultados de búsqueda';
+    }
+    if (this.isCatalogoCompleto()) {
+      return 'Catálogo completo';
+    }
+    return this.formatNombre(this.selectedGrupoNombre());
+  });
+
+  readonly headerDescription = computed(() => {
+    if (this.isSearchActive()) {
+      return `Mostrando coincidencias en todo el catálogo para "${this.searchQuery().trim()}"`;
+    }
+    if (this.isCatalogoCompleto()) {
+      return 'Explorá todos los ejercicios disponibles en el catálogo';
+    }
+    return `Trabajá tu ${this.currentGrupoMeta().descripcion.toLowerCase()} con los mejores ejercicios`;
+  });
+
+  readonly headerCount = computed(() =>
+    this.isSearchActive() ? this.displayedEjercicios().length : this.ejercicios().length,
+  );
 
   // Lista filtrada y ordenada
   readonly displayedEjercicios = computed(() => {
     let list = [...this.ejercicios()];
-    const query = this.searchQuery().trim().toLowerCase();
+    const query = normalizarTexto(this.searchQuery());
     const cat = this.selectedCategory();
     const sort = this.sortOrder();
 
-    // 1. Filtro de búsqueda
+    // 1. Filtro de búsqueda (sin distinguir mayúsculas ni tildes)
     if (query) {
-      list = list.filter((ej) => ej.nombre.toLowerCase().includes(query));
+      list = list.filter((ej) => normalizarTexto(ej.nombre).includes(query));
     }
 
     // 2. Filtro de categoría
@@ -129,6 +183,13 @@ export class EjerciciosListComponent {
     const lower = nombre.toLowerCase();
     return lower.charAt(0).toUpperCase() + lower.slice(1);
   }
+  getGrupoNombre(ejercicio: CatalogoEjercicio): string {
+    const mapa = this.gruposNombres();
+    if (ejercicio.grupoMuscularId && mapa[ejercicio.grupoMuscularId]) {
+      return this.formatNombre(mapa[ejercicio.grupoMuscularId]);
+    }
+    return this.selectedGrupoNombre() ? this.formatNombre(this.selectedGrupoNombre()) : 'Catálogo';
+  }
 
   setCategory(cat: EjercicioCategoria): void {
     this.selectedCategory.set(cat);
@@ -144,10 +205,12 @@ export class EjerciciosListComponent {
 
   onSearchChange(val: string): void {
     this.searchQuery.set(val);
+    this.searchChange.emit(val);
   }
 
   clearSearch(): void {
     this.searchQuery.set('');
+    this.searchChange.emit('');
   }
 
   toggleMenu(ejercicioId: number, event: MouseEvent): void {

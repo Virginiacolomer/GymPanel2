@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { timeout } from 'rxjs/operators';
+import { map, timeout } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
 import {
   CatalogoEjercicio,
@@ -17,6 +17,9 @@ import {
   UpdateGrupoMuscularRequest,
   UpdateGrupoMuscularResponse,
   UploadEjercicioImagenResponse,
+  EjercicioCatalogoApiItem,
+  RegistrarEjercicioRequest,
+  RegistrarEjercicioResponse,
 } from '../models/ejercicio.model';
 
 export type {
@@ -33,6 +36,9 @@ export type {
   UpdateGrupoMuscularRequest,
   UpdateGrupoMuscularResponse,
   UploadEjercicioImagenResponse,
+  EjercicioCatalogoApiItem,
+  RegistrarEjercicioRequest,
+  RegistrarEjercicioResponse,
 };
 
 @Injectable({ providedIn: 'root' })
@@ -40,6 +46,44 @@ export class EjercicioService {
   private readonly http = inject(HttpClient);
   private readonly apiBaseUrl = environment.apiBaseUrl.replace(/\/+$/, '');
 
+  listarCatalogo(nombre?: string): Observable<CatalogoEjercicio[]> {
+    const filtro = nombre?.trim();
+    const params = filtro ? new HttpParams().set('nombre', filtro) : undefined;
+
+    return this.http
+      .get<EjercicioCatalogoApiItem[]>(`${this.apiBaseUrl}/ejercicios`, { params })
+      .pipe(
+        timeout(10000),
+        map((items) =>
+          items.map((item) => ({
+            id: item.id,
+            nombre: item.nombre,
+            descripcion: item.descripcion ?? undefined,
+            imagenUrl: item.imagen,
+            grupoMuscularId: item.grupo_muscular_id ?? undefined,
+          })),
+        ),
+      );
+  }
+  registrarEjercicio(payload: RegistrarEjercicioRequest): Observable<RegistrarEjercicioResponse> {
+    const formData = new FormData();
+    formData.append('nombre', payload.nombre);
+    formData.append('grupo_muscular_id', String(payload.grupoMuscularId));
+    if (payload.descripcion && payload.descripcion.trim()) {
+      formData.append('descripcion', payload.descripcion.trim());
+    }
+    formData.append('imagen', payload.imagen);
+
+    return this.http
+      .post<RegistrarEjercicioResponse>(`${this.apiBaseUrl}/ejercicios`, formData)
+      .pipe(timeout(20000));
+  }
+
+  eliminarEjercicioCatalogo(ejercicioId: number): Observable<DeleteEjercicioResponse> {
+    return this.http
+      .delete<DeleteEjercicioResponse>(`${this.apiBaseUrl}/ejercicios/${ejercicioId}`)
+      .pipe(timeout(10000));
+  }
   getCatalogoGruposMusculares(): Observable<CatalogoGrupoMuscular[]> {
     return this.http.get<CatalogoGrupoMuscular[]>(
       `${this.apiBaseUrl}/plan-entrenamiento/grupos-musculares?_t=${Date.now()}`,

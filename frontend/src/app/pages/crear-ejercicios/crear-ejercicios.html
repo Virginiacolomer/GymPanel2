@@ -31,9 +31,10 @@
           <!-- Columna 2: Ejercicios del grupo seleccionado -->
           <div class="column-ejercicios-wrapper">
             <app-ejercicios-list
-              [ejercicios]="selectedEjercicios"
+              [ejercicios]="ejerciciosVisibles"
               [selectedGrupoId]="selectedGrupoId"
               [selectedGrupoNombre]="selectedGrupoNombre"
+              [gruposNombres]="gruposNombresMapa"
               [isLoadingGrupoDetalle]="isLoadingGrupoDetalle"
               [hasLoadedGrupoDetalle]="hasLoadedGrupoDetalle"
               [isUpdatingEjercicio]="isUpdatingEjercicio"
@@ -47,6 +48,7 @@
               (openDetalle)="openDetalleModal($event)"
               (uploadImage)="triggerImageUpload($event)"
               (deleteEjercicio)="removeEjercicio($event)"
+              (searchChange)="onCatalogoSearchChange($event)"
             ></app-ejercicios-list>
           </div>
         </div>

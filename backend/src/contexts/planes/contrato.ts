@@ -4,7 +4,9 @@
 // entidad TypeORM, y cargarlo arrastra NestJS y TypeORM.
 export {
   PLANES_QUERY,
+  USO_EJERCICIO_EN_PLANES_QUERY,
   type PlanesQuery,
+  type UsoEjercicioEnPlanesQuery,
   type PlanVigente,
   type DiaDelPlanVigente,
   type EjercicioPlanificadoVigente,

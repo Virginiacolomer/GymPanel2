@@ -109,6 +109,15 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: { role: 'CLIENTE' },
   },
+  {
+    path: 'registrar-sesion',
+    loadComponent: () =>
+      import('./features/sesiones/pages/registrar-sesion/registrar-sesion').then(
+        (m) => m.RegistrarSesionPage,
+      ),
+    canActivate: [authGuard],
+    data: { role: 'CLIENTE' },
+  },
 
   // Comodin: cualquier URL no existente redirige al home
   { path: '**', redirectTo: '' },

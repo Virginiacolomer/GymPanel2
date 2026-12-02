@@ -30,3 +30,14 @@ export interface PlanesQuery {
   // cliente: eso es de Usuarios (UsuariosQuery.buscarEstadoPorId, R8).
   buscarPlanVigente(clienteId: number): Promise<PlanVigente | null>;
 }
+
+// Puerto segregado (SOLID-I): Ejercicios (CU2, CA-002.5) solo consulta si un
+// ejercicio esta referenciado en planes, sin acoplar a otros consumidores de PlanesQuery.
+export const USO_EJERCICIO_EN_PLANES_QUERY = Symbol(
+  'USO_EJERCICIO_EN_PLANES_QUERY',
+);
+
+export interface UsoEjercicioEnPlanesQuery {
+  // true si el ejercicio aparece en al menos un plan (CA-002.5, HU-002).
+  estaEjercicioEnUso(ejercicioId: number): Promise<boolean>;
+}

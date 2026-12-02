@@ -7,18 +7,28 @@ import {
   ASIGNACION_DE_PLAN_REPOSITORY,
   AsignacionDePlanRepository,
 } from '../domain/asignacion-de-plan.repository';
-import { PlanVigente, PlanesQuery } from './puertos/planes.query';
+import {
+  PlanVigente,
+  PlanesQuery,
+  UsoEjercicioEnPlanesQuery,
+} from './puertos/planes.query';
 
-// Implementacion de PlanesQuery: el plan VIGENTE del cliente (asignacion_plan)
-// con sus dias y ejercicios planificados.
+// Implementacion de los puertos de lectura de Planes: plan VIGENTE del cliente
+// (Sesiones, CU8) y consulta de uso de ejercicio en planes (Ejercicios, CU2).
 @Injectable()
-export class ConsultarPlanVigente implements PlanesQuery {
+export class ConsultarPlanVigente
+  implements PlanesQuery, UsoEjercicioEnPlanesQuery
+{
   constructor(
     @Inject(PLAN_ENTRENAMIENTO_REPOSITORY)
     private readonly planes: PlanEntrenamientoRepository,
     @Inject(ASIGNACION_DE_PLAN_REPOSITORY)
     private readonly asignaciones: AsignacionDePlanRepository,
   ) {}
+
+  estaEjercicioEnUso(ejercicioId: number): Promise<boolean> {
+    return this.planes.estaEjercicioEnUso(ejercicioId);
+  }
 
   async buscarPlanVigente(clienteId: number): Promise<PlanVigente | null> {
     const vigente = await this.asignaciones.buscarVigente(clienteId);

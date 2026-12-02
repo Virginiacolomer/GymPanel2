@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthGuardsModule } from '../auth';
+import { PlanesQueryModule } from '../planes/planes-query.module';
 import { EJERCICIO_REPOSITORY } from './domain/ejercicio.repository';
 import { GRUPO_MUSCULAR_REPOSITORY } from './domain/grupo-muscular.repository';
 import { ALMACENAMIENTO_IMAGENES } from './domain/almacenamiento-imagenes';
@@ -20,8 +21,10 @@ import { ListarGruposMusculares } from './application/listar-grupos-musculares';
 import { ListarGruposMuscularesResumen } from './application/listar-grupos-musculares-resumen';
 import { BuscarGrupoMuscularPorId } from './application/buscar-grupo-muscular-por-id';
 import { ListarEjerciciosPorGrupo } from './application/listar-ejercicios-por-grupo';
+import { ListarCatalogoEjercicios } from './application/listar-catalogo-ejercicios';
+import { RegistrarEjercicioConImagen } from './application/registrar-ejercicio-con-imagen';
 import { EjerciciosController } from './presentation/ejercicios.controller';
-
+import { CatalogoEjerciciosController } from './presentation/catalogo-ejercicios.controller';
 import { EJERCICIOS_QUERY } from './application/puertos/ejercicios.query';
 import { ConsultarEjercicios } from './application/consultar-ejercicios';
 
@@ -29,8 +32,9 @@ import { ConsultarEjercicios } from './application/consultar-ejercicios';
   imports: [
     TypeOrmModule.forFeature([EjercicioOrmEntity, GrupoMuscularOrmEntity]),
     AuthGuardsModule,
+    PlanesQueryModule,
   ],
-  controllers: [EjerciciosController],
+  controllers: [EjerciciosController, CatalogoEjerciciosController],
   providers: [
     {
       provide: EJERCICIO_REPOSITORY,
@@ -55,6 +59,8 @@ import { ConsultarEjercicios } from './application/consultar-ejercicios';
     ListarGruposMuscularesResumen,
     BuscarGrupoMuscularPorId,
     ListarEjerciciosPorGrupo,
+    ListarCatalogoEjercicios,
+    RegistrarEjercicioConImagen,
     { provide: EJERCICIOS_QUERY, useClass: ConsultarEjercicios },
   ],
   // EJERCICIOS_QUERY: puerto para otros contextos (Planes, CU6).
