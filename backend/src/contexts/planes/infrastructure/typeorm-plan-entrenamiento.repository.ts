@@ -53,6 +53,19 @@ export class TypeOrmPlanEntrenamientoRepository implements PlanEntrenamientoRepo
     await this.repo.delete(id);
   }
 
+  async estaEjercicioEnUso(ejercicioId: number): Promise<boolean> {
+    const rows: Array<{ '?column?': number }> = await this.repo.query(
+      `SELECT 1
+       FROM "public"."plan_entrenamiento" p,
+            jsonb_array_elements(COALESCE(p.ejercicios, '[]'::jsonb)) AS dia
+       WHERE jsonb_typeof(dia) = 'array'
+         AND dia @> jsonb_build_array($1::int)
+       LIMIT 1`,
+      [ejercicioId],
+    );
+    return rows.length > 0;
+  }
+
   private aFila(plan: PlanEntrenamiento): PlanEntrenamientoOrmEntity {
     return {
       id: plan.id,

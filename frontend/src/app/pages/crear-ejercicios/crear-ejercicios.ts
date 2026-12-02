@@ -31,6 +31,7 @@ import {
   UpdateEjercicioResponse,
   DeleteEjercicioResponse,
   UploadEjercicioImagenResponse,
+  RegistrarEjercicioResponse
 } from '../../core/services/plan-entrenamiento-api.service';
 import { GruposMuscularesPanelComponent } from './components/grupos-musculares-panel/grupos-musculares-panel';
 import { EjerciciosListComponent } from './components/ejercicios-list/ejercicios-list';
@@ -880,9 +881,20 @@ export class CrearEjercicios implements OnInit {
       return;
     }
 
+    if (!event.imagenFile) {
+      this.ejercicioFeedbackMessage = 'El ejercicio necesita una imagen';
+      this.ejercicioFeedbackType = 'error';
+      return;
+    }
+
     this.isCreatingEjercicio = true;
     this.planEntrenamientoApiService
-      .createEjercicio({ nombre: normalizedNombre, grupoMuscularId: targetGrupoId })
+      .registrarEjercicio({
+        nombre: normalizedNombre,
+        descripcion: event.descripcion,
+        grupoMuscularId: targetGrupoId,
+        imagen: event.imagenFile,
+      })
       .pipe(
         finalize(() => {
           this.isCreatingEjercicio = false;
@@ -890,34 +902,31 @@ export class CrearEjercicios implements OnInit {
         }),
       )
       .subscribe({
-        next: (response: CreateEjercicioResponse) => {
+        next: (response: RegistrarEjercicioResponse) => {
           const newId = response.id;
           this.ejercicioMetaStorageService.saveMeta(newId, {
-            descripcion: event.descripcion,
+            descripcion: response.descripcion ?? event.descripcion,
             equipamiento: event.equipamiento,
             tecnica: event.tecnica,
           });
 
-          const newEj: CatalogoEjercicio = this.ejercicioMetaStorageService.enrichEjercicio({
-            id: newId,
-            nombre: response.nombre,
-            grupoMuscularId: targetGrupoId,
-            descripcion: event.descripcion,
-            equipamiento: event.equipamiento,
-            tecnica: event.tecnica,
-          }, targetGrupoId);
-
-          if (event.imagenFile) {
-            this.planEntrenamientoApiService
-              .uploadEjercicioImagen(newId, event.imagenFile)
-              .subscribe({
-                next: (imgRes) => this.applyEjercicioImagenUrl(newId, imgRes.imagenUrl),
-                error: (err) => console.error('Error al subir imagen tras creacion:', err),
-              });
-          }
+          const newEj: CatalogoEjercicio = this.ejercicioMetaStorageService.enrichEjercicio(
+            {
+              id: newId,
+              nombre: response.nombre,
+              grupoMuscularId: response.grupo_muscular_id,
+              imagenUrl: response.imagen,
+              descripcion: response.descripcion ?? event.descripcion,
+              equipamiento: event.equipamiento,
+              tecnica: event.tecnica,
+            },
+            targetGrupoId,
+          );
 
           if (targetGrupoId === this.selectedGrupoId) {
-            const updated = [...this.selectedEjercicios, newEj].sort((a, b) => a.nombre.localeCompare(b.nombre));
+            const updated = [...this.selectedEjercicios, newEj].sort((a, b) =>
+              a.nombre.localeCompare(b.nombre),
+            );
             this.selectedEjercicios = updated;
             this.ejerciciosPorGrupoCache.set(targetGrupoId, updated);
             this.hasLoadedGrupoDetalle = true;
@@ -925,8 +934,7 @@ export class CrearEjercicios implements OnInit {
             this.ejerciciosPorGrupoCache.delete(targetGrupoId);
           }
 
-          this.ejercicioFeedbackMessage = `✓ "${response.nombre}" creado correctamente`;
-          this.ejercicioFeedbackType = 'success';
+          this.setStatus(`"${response.nombre}" registrado correctamente.`, 'success');
           this.closeEjercicioModal();
           this.loadGruposMusculares();
           this.refrescarVistaActiva();
@@ -934,6 +942,7 @@ export class CrearEjercicios implements OnInit {
         error: (err) => {
           this.ejercicioFeedbackMessage = this.getErrorMessage(err, 'Error al crear el ejercicio');
           this.ejercicioFeedbackType = 'error';
+          this.cdr.detectChanges();
         },
       });
   }
@@ -1225,7 +1234,7 @@ export class CrearEjercicios implements OnInit {
     this.eliminarDeCatalogos(ejercicio.id);
 
     this.planEntrenamientoApiService
-      .deleteEjercicio(ejercicio.id)
+      .eliminarEjercicioCatalogo(ejercicio.id)
       .pipe(
         finalize(() => {
           this.isDeletingEjercicio = false;
@@ -1373,10 +1382,6 @@ export class CrearEjercicios implements OnInit {
       return 'La solicitud tardó demasiado. El servidor podría estar lento. Intenta nuevamente.';
     }
 
-    if (err?.status === 409) {
-      return 'Ya existe un registro con ese nombre.';
-    }
-
     const message = err?.error?.message;
     if (Array.isArray(message)) {
       return message.join(' | ');
@@ -1384,6 +1389,10 @@ export class CrearEjercicios implements OnInit {
 
     if (typeof message === 'string' && message.trim().length > 0) {
       return message;
+    }
+
+    if (err?.status === 409) {
+      return 'Ya existe un registro con ese nombre.';
     }
 
     if (typeof err?.message === 'string' && err.message.length > 0) {

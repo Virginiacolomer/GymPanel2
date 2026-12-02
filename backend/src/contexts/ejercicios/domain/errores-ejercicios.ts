@@ -75,3 +75,31 @@ export class ArchivoImagenObligatorioError extends ReglaDeNegocioError {
     super('Debes adjuntar un archivo de imagen.');
   }
 }
+
+export class ImagenEjercicioObligatoriaError extends ReglaDeNegocioError {
+  constructor() {
+    super('El ejercicio necesita una imagen');
+  }
+}
+
+export class FormatoImagenEjercicioInvalidoError extends ReglaDeNegocioError {
+  constructor() {
+    super(
+      'Formato de imagen no permitido. Solo se admiten imagenes JPG, PNG o WEBP de hasta 5 MB.',
+    );
+  }
+}
+
+export class TamanoImagenEjercicioExcedidoError extends ReglaDeNegocioError {
+  constructor() {
+    super(
+      'La imagen supera el tamano maximo permitido. Solo se admiten imagenes JPG, PNG o WEBP de hasta 5 MB.',
+    );
+  }
+}
+
+export class EjercicioEnUsoError extends ConflictoError {
+  constructor() {
+    super('El ejercicio esta en uso y no se puede eliminar.');
+  }
+}

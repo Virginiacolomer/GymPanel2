@@ -33,6 +33,16 @@ describe('CrearEjercicios', () => {
       uploadEjercicioImagen: (id) =>
         of({ id, imagenUrl: 'https://example.com/img.jpg', message: 'Ok' }),
       listarCatalogo: () => of([]),
+      registrarEjercicio: (req) =>
+        of({
+          id: 88,
+          nombre: req.nombre,
+          descripcion: req.descripcion ?? null,
+          imagen: 'https://example.com/img.jpg',
+          grupo_muscular_id: req.grupoMuscularId,
+          message: 'Ejercicio registrado correctamente.',
+        }),
+      eliminarEjercicioCatalogo: (id) => of({ id, message: 'Ejercicio eliminado correctamente.' }),
     };
 
     await TestBed.configureTestingModule({
@@ -142,7 +152,6 @@ describe('CrearEjercicios', () => {
     expect(component.catalogoBusquedaResultados).toBeNull();
     vi.useRealTimers();
   });
-
   it('sincroniza catalogoBusquedaResultados al eliminar o editar un ejercicio con busqueda activa', () => {
     vi.useFakeTimers();
     const pressMilitar = {
@@ -210,5 +219,35 @@ describe('CrearEjercicios', () => {
     expect(apiServiceMock.listarCatalogo).toHaveBeenCalledWith('press');
     expect(component.ejerciciosVisibles).toEqual(resultados);
     vi.useRealTimers();
+  });
+
+  it('CA-002.2 (E14): rechaza crear ejercicio completo si falta la imagen', () => {
+    component.createEjercicioComplete({
+      nombre: 'Remo con barra',
+      grupoMuscularId: 1,
+      imagenFile: null,
+      descripcion: 'Espalda',
+      equipamiento: '',
+      tecnica: '',
+    });
+
+    expect(component.ejercicioFeedbackType).toBe('error');
+    expect(component.ejercicioFeedbackMessage).toBe('El ejercicio necesita una imagen');
+  });
+
+  it('CA-002.5: revierte la lista y muestra el error si el backend rechaza eliminar por estar en uso (409)', () => {
+    const sentadilla = { id: 7, nombre: 'SENTADILLA', imagenUrl: null };
+    component.selectedEjercicios = [sentadilla];
+    apiServiceMock.eliminarEjercicioCatalogo = () =>
+      throwError(() => ({
+        status: 409,
+        error: { message: 'El ejercicio esta en uso y no se puede eliminar.' },
+      }));
+
+    component.removeEjercicio(sentadilla);
+
+    expect(component.selectedEjercicios).toEqual([sentadilla]);
+    expect(component.statusType).toBe('error');
+    expect(component.statusMessage).toContain('en uso');
   });
 });

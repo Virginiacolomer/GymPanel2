@@ -30,6 +30,8 @@ describe('EjercicioModalComponent', () => {
       descripcion: 'Ejercicio para hombros',
       tecnica: '1. Sentarse erguido. 2. Empujar hacia arriba.',
     });
+    const imagenValida = new File(['img'], 'press.jpg', { type: 'image/jpeg' });
+    component.selectedImageFile.set(imagenValida);
     component.submit();
 
     expect(savedEvent).toBeTruthy();
@@ -54,5 +56,35 @@ describe('EjercicioModalComponent', () => {
     component.submit();
 
     expect(emitted).toBe(false);
+  });
+  it('CA-002.2 (E14): rechaza crear ejercicio sin imagen mostrando el mensaje exacto', () => {
+    let emitted = false;
+    component.save.subscribe(() => (emitted = true));
+
+    component.form.setValue({
+      nombre: 'Remo con barra',
+      grupoMuscularId: 2,
+      equipamiento: '',
+      descripcion: 'Espalda',
+      tecnica: '',
+    });
+    component.submit();
+
+    expect(emitted).toBe(false);
+    expect(component.fileError()).toBe('El ejercicio necesita una imagen');
+  });
+
+  it('CA-002.3: rechaza archivo PDF o imagen mayor a 5 MB en onFileChange', () => {
+    const pdf = new File(['%PDF'], 'ficha.pdf', { type: 'application/pdf' });
+    component.onFileChange({ target: { files: [pdf] } } as unknown as Event);
+    expect(component.selectedImageFile()).toBeNull();
+    expect(component.fileError()).toContain('JPG, PNG o WEBP');
+
+    const grande = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'big.png', {
+      type: 'image/png',
+    });
+    component.onFileChange({ target: { files: [grande] } } as unknown as Event);
+    expect(component.selectedImageFile()).toBeNull();
+    expect(component.fileError()).toContain('5 MB');
   });
 });

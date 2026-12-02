@@ -22,10 +22,9 @@ import { AsignarPlan } from './application/asignar-plan';
 import { EditarPlanDeUsuario } from './application/editar-plan-de-usuario';
 import { ConsultarPlanDeUsuario } from './application/consultar-plan-de-usuario';
 import { CrearYAsignarPlan } from './application/crear-y-asignar-plan';
-import { ConsultarPlanVigente } from './application/consultar-plan-vigente';
-import { PLANES_QUERY } from './application/puertos/planes.query';
 import { PlanEntrenamientoController } from './presentation/plan-entrenamiento.controller';
 import { PlanesController } from './presentation/planes.controller';
+import { PlanesQueryModule } from './planes-query.module';
 
 @Module({
   imports: [
@@ -36,6 +35,7 @@ import { PlanesController } from './presentation/planes.controller';
     AuthGuardsModule,
     UsuariosModule,
     EjerciciosModule,
+    PlanesQueryModule,
   ],
   controllers: [PlanEntrenamientoController, PlanesController],
   providers: [
@@ -64,9 +64,8 @@ import { PlanesController } from './presentation/planes.controller';
     EditarPlanDeUsuario,
     ConsultarPlanDeUsuario,
     CrearYAsignarPlan,
-    { provide: PLANES_QUERY, useClass: ConsultarPlanVigente },
   ],
   // Puerto para otros contextos (Sesiones, CU8).
-  exports: [PLANES_QUERY],
+  exports: [PlanesQueryModule],
 })
 export class PlanesModule {}

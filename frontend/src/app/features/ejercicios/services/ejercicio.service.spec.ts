@@ -57,4 +57,46 @@ describe('EjercicioService - CU1 listarCatalogo', () => {
         expect(req.request.method).toBe('GET');
         req.flush([]);
     });
+    it('CA-002.1: envia multipart/form-data a POST /ejercicios en registrarEjercicio', () => {
+        const file = new File(['contenido'], 'remo.png', { type: 'image/png' });
+        let respuesta: unknown;
+
+        service
+            .registrarEjercicio({
+                nombre: 'Remo con barra',
+                descripcion: 'Espalda',
+                grupoMuscularId: 3,
+                imagen: file,
+            })
+            .subscribe((res) => (respuesta = res));
+
+        const req = httpMock.expectOne(`${apiBase}/ejercicios`);
+        expect(req.request.method).toBe('POST');
+        expect(req.request.body instanceof FormData).toBe(true);
+        const body = req.request.body as FormData;
+        expect(body.get('nombre')).toBe('Remo con barra');
+        expect(body.get('descripcion')).toBe('Espalda');
+        expect(body.get('grupo_muscular_id')).toBe('3');
+        expect(body.get('imagen')).toBe(file);
+
+        req.flush({
+            id: 10,
+            nombre: 'REMO CON BARRA',
+            descripcion: 'Espalda',
+            imagen: 'https://storage.test/10.png',
+            grupo_muscular_id: 3,
+            message: 'Ejercicio registrado correctamente.',
+        });
+
+        expect(respuesta).toEqual(expect.objectContaining({ id: 10, nombre: 'REMO CON BARRA' }));
+    });
+
+    it('CA-002.5: llama a DELETE /ejercicios/:id en eliminarEjercicioCatalogo', () => {
+        service.eliminarEjercicioCatalogo(7).subscribe();
+
+        const req = httpMock.expectOne(`${apiBase}/ejercicios/7`);
+        expect(req.request.method).toBe('DELETE');
+        req.flush({ id: 7, message: 'Ejercicio eliminado correctamente.' });
+    });
 });
+

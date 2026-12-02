@@ -41,6 +41,7 @@ export const EQUIPAMIENTO_OPCIONES = [
 ] as const;
 
 const MAX_IMAGEN_SIZE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 @Component({
   selector: 'app-ejercicio-modal',
@@ -142,16 +143,15 @@ export class EjercicioModalComponent {
 
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      this.fileError.set('El archivo seleccionado debe ser una imagen válida (JPG, PNG, WebP).');
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      this.fileError.set('Solo se admiten imágenes JPG, PNG o WEBP de hasta 5 MB.');
       return;
     }
 
     if (file.size > MAX_IMAGEN_SIZE_BYTES) {
-      this.fileError.set('La imagen supera el límite permitido de 5 MB.');
+      this.fileError.set('Solo se admiten imágenes JPG, PNG o WEBP de hasta 5 MB.');
       return;
     }
-
     this.selectedImageFile.set(file);
     this.isImageRemoved.set(false);
 
@@ -187,6 +187,10 @@ export class EjercicioModalComponent {
     const grupoId = Number(raw.grupoMuscularId);
 
     if (!nombre || !grupoId) {
+      return;
+    }
+    if (!this.isEditing() && !this.selectedImageFile()) {
+      this.fileError.set('El ejercicio necesita una imagen');
       return;
     }
 
