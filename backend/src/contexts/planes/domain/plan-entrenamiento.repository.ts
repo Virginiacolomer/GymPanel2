@@ -11,4 +11,5 @@ export interface PlanEntrenamientoRepository {
   buscarPorId(id: number): Promise<PlanEntrenamiento | null>;
   listarPredeterminados(): Promise<PlanEntrenamiento[]>;
   eliminar(id: number): Promise<void>;
+  estaEjercicioEnUso(ejercicioId: number): Promise<boolean>;
 }

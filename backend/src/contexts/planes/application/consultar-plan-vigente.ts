@@ -13,6 +13,9 @@ import { PlanVigente, PlanesQuery } from './puertos/planes.query';
 // con sus dias y ejercicios planificados.
 @Injectable()
 export class ConsultarPlanVigente implements PlanesQuery {
+  estaEjercicioEnUso(ejercicioId: number): Promise<boolean> {
+    return this.planes.estaEjercicioEnUso(ejercicioId);
+  }
   constructor(
     @Inject(PLAN_ENTRENAMIENTO_REPOSITORY)
     private readonly planes: PlanEntrenamientoRepository,

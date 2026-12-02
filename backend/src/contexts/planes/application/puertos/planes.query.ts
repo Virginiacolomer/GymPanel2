@@ -29,4 +29,6 @@ export interface PlanesQuery {
   // null si el cliente no tiene plan VIGENTE (E13). No valida el estado del
   // cliente: eso es de Usuarios (UsuariosQuery.buscarEstadoPorId, R8).
   buscarPlanVigente(clienteId: number): Promise<PlanVigente | null>;
+  // true si el ejercicio aparece en al menos un plan (CA-002.5, HU-002).
+  estaEjercicioEnUso(ejercicioId: number): Promise<boolean>;
 }
