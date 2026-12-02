@@ -1,0 +1,150 @@
+<form class="sesion-form" (submit)="$event.preventDefault(); enviar()" novalidate>
+  <section class="selector-dias" aria-label="Elegí el día de entrenamiento">
+    <span class="seccion-label">Día del plan</span>
+    <div class="dias-pills" role="tablist" aria-label="Días del plan vigente">
+      @for (dia of diasDisponibles(); track dia.numero_dia) {
+        <button
+          type="button"
+          role="tab"
+          class="dia-pill"
+          [class.dia-pill-activo]="diaSeleccionado() === dia.numero_dia"
+          [attr.aria-selected]="diaSeleccionado() === dia.numero_dia"
+          [disabled]="guardando()"
+          (click)="seleccionarDia(dia.numero_dia)"
+        >
+          Día {{ dia.numero_dia }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="ejercicios-seccion" aria-label="Ejercicios realizados">
+    <div class="ejercicios-header">
+      <span class="seccion-label">Ejercicios realizados</span>
+      <span class="ejercicios-contador">
+        {{ cantidadIncluidos() }} de {{ ejercicios().length }} seleccionados
+      </span>
+    </div>
+
+    @if (ejercicios().length === 0) {
+      <div class="vacio-banner" role="status">
+        Este día no tiene ejercicios cargados en tu plan.
+      </div>
+    } @else {
+      <div class="ejercicios-lista">
+        @for (item of ejercicios(); track item.ejercicioId) {
+          @let err = erroresPorEjercicio().get(item.ejercicioId);
+          <article
+            class="ejercicio-card"
+            [class.ejercicio-card-omitido]="!item.incluido"
+          >
+            <header class="ejercicio-card-header">
+              <label class="ejercicio-check">
+                <input
+                  type="checkbox"
+                  [checked]="item.incluido"
+                  [disabled]="guardando()"
+                  (change)="toggleIncluido(item.ejercicioId)"
+                />
+                <span class="ejercicio-nombre">{{ item.nombre }}</span>
+              </label>
+              <span class="prescripcion-badge">
+                {{ formatearPrescripcion(item) }}
+              </span>
+            </header>
+
+            @if (item.incluido) {
+              <div class="campos-grid">
+                <div class="campo">
+                  <label [attr.for]="'series-' + item.ejercicioId">Series</label>
+                  <input
+                    [id]="'series-' + item.ejercicioId"
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    step="1"
+                    [value]="item.series ?? ''"
+                    [disabled]="guardando()"
+                    [class.input-invalido]="!!err?.series"
+                    (input)="actualizarCampo(item.ejercicioId, 'series', $any($event.target).value)"
+                  />
+                  @if (err?.series) {
+                    <span class="campo-error" role="alert">{{ err?.series }}</span>
+                  }
+                </div>
+
+                <div class="campo">
+                  <label [attr.for]="'reps-' + item.ejercicioId">Repeticiones</label>
+                  <input
+                    [id]="'reps-' + item.ejercicioId"
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    step="1"
+                    [value]="item.repeticiones ?? ''"
+                    [disabled]="guardando()"
+                    [class.input-invalido]="!!err?.repeticiones"
+                    (input)="actualizarCampo(item.ejercicioId, 'repeticiones', $any($event.target).value)"
+                  />
+                  @if (err?.repeticiones) {
+                    <span class="campo-error" role="alert">{{ err?.repeticiones }}</span>
+                  }
+                </div>
+
+                <div class="campo">
+                  <label [attr.for]="'carga-' + item.ejercicioId">Carga (kg)</label>
+                  <input
+                    [id]="'carga-' + item.ejercicioId"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    step="0.5"
+                    placeholder="Opcional"
+                    [value]="item.cargaKg ?? ''"
+                    [disabled]="guardando()"
+                    [class.input-invalido]="!!err?.cargaKg"
+                    (input)="actualizarCampo(item.ejercicioId, 'cargaKg', $any($event.target).value)"
+                  />
+                  @if (err?.cargaKg) {
+                    <span class="campo-error" role="alert">{{ err?.cargaKg }}</span>
+                  }
+                </div>
+              </div>
+            } @else {
+              <p class="omitido-hint">Ejercicio omitido en esta sesión (sesión parcial).</p>
+            }
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  @if (cantidadIncluidos() === 0 && ejercicios().length > 0) {
+    <div class="alerta-inline" role="alert">
+      Seleccioná al menos un ejercicio para registrar la sesión.
+    </div>
+  }
+
+  @if (intentoEnvio() && erroresPorEjercicio().size > 0) {
+    <div class="alerta-inline" role="alert">
+      Revisá los valores marcados antes de guardar la sesión.
+    </div>
+  }
+
+  <div class="acciones-form">
+    <button
+      type="submit"
+      class="btn-guardar"
+      [disabled]="!puedeGuardar()"
+    >
+      @if (guardando()) {
+        <span>Guardando sesión...</span>
+      } @else {
+        <span>Guardar sesión</span>
+      }
+    </button>
+    <p class="inmutabilidad-nota">
+      La fecha se asigna automáticamente al guardar. Una vez registrada, la sesión no se puede editar ni eliminar.
+    </p>
+  </div>
+</form>

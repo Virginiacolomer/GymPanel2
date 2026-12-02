@@ -187,7 +187,8 @@ export class Fixtures {
       await this.dataSource.query(
         `DELETE FROM "public"."plan_entrenamiento" WHERE id = ANY($1)
          AND NOT EXISTS (SELECT 1 FROM "public"."user" u WHERE u.plan_entrenamiento_id = plan_entrenamiento.id)
-         AND NOT EXISTS (SELECT 1 FROM "public"."asignacion_plan" a WHERE a.plan_id = plan_entrenamiento.id)`,
+         AND NOT EXISTS (SELECT 1 FROM "public"."asignacion_plan" a WHERE a.plan_id = plan_entrenamiento.id)
+         AND NOT EXISTS (SELECT 1 FROM "public"."sesion_entrenamiento" s WHERE s.plan_id = plan_entrenamiento.id)`,
         [this.planIds],
       );
     }
