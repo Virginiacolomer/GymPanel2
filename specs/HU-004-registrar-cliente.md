@@ -40,4 +40,4 @@ Ver el informe (Parte 2, HU-004): registro exitoso, email duplicado, datos falta
 
 | Criterio | Rama / Commit | Evidencia de testing |
 |---|---|---|
-| CA-004.1 a CA-004.6 | [Completar] | [Completar] |
+| CA-004.1 a CA-004.6 | `feature/HU4-HU5` (pendiente de commit) | Back unitarios: `usuario.spec.ts`, `nombre-persona.vo.spec.ts`, `dni.vo.spec.ts`, `verificador-email-disponible.spec.ts`, `registrar-usuario.spec.ts`, `create-user.dto.spec.ts`, `politica-de-acceso.spec.ts`. Back e2e: `hu004-registrar-cliente.e2e-spec.ts` (sesiones en `CREADO` pendiente de HU-008), `auth.e2e-spec.ts`. Front unitarios: `register.spec.ts`. |

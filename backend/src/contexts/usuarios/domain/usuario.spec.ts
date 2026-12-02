@@ -199,6 +199,7 @@ describe('Dominio de Usuario', () => {
 
     it('permite asignar y desasignar plan de entrenamiento', () => {
       const usuario = crearUsuarioPrueba();
+      usuario.activar();
       usuario.asignarPlan(10);
       expect(usuario.planEntrenamientoId).toBe(10);
 

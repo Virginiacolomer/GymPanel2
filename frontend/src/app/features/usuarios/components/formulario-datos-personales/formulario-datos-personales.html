@@ -38,6 +38,15 @@
       formControlName="dni"
     />
 
+    @if (mostrarDiasSemana()) {
+      <label class="sr-only" [attr.for]="idPrefix() + '-dias-semana'">Dias por semana</label>
+      <select [id]="idPrefix() + '-dias-semana'" formControlName="diasSemana">
+        <option [ngValue]="null" disabled>dias por semana</option>
+        <option [ngValue]="3">3 dias por semana</option>
+        <option [ngValue]="5">5 dias por semana</option>
+      </select>
+    }
+
     <label class="sr-only" [attr.for]="idPrefix() + '-password'">Contraseña</label>
     <input
       [id]="idPrefix() + '-password'"

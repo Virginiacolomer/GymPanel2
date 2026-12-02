@@ -84,7 +84,8 @@ describe('Auth (e2e)', () => {
         .send({ email: cliente.email, password: PASSWORD })
         .expect(403)
         .expect({
-          message: 'Espera que tu entrenador habilite tu cuenta!',
+          message:
+            'Usuario pendiente de activación por un entrenador, consultar personalmente en el gimnasio',
           error: 'Forbidden',
           statusCode: 403,
         });

@@ -23,7 +23,7 @@ export class Register {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
-  readonly form = crearFormularioDatosPersonales();
+  readonly form = crearFormularioDatosPersonales(true);
 
   loading = false;
   errorMessage = '';
@@ -39,7 +39,8 @@ export class Register {
       return;
     }
 
-    const { email, nombre, apellido, dni, password, passwordConfirm } = this.form.getRawValue();
+    const { email, nombre, apellido, dni, password, passwordConfirm, diasSemana } =
+      this.form.getRawValue();
 
     if (password !== passwordConfirm) {
       this.errorMessage = 'Las contraseñas no coinciden.';
@@ -55,11 +56,13 @@ export class Register {
         apellido: apellido.trim(),
         dni: dni.trim(),
         password,
+        ...(diasSemana ? { dias_semana: diasSemana } : {}),
       })
       .subscribe({
         next: () => {
           this.loading = false;
-          this.successMessage = 'Registro exitoso. Ahora podes iniciar sesion.';
+          this.successMessage =
+            'Registro exitoso. Tu cuenta quedo pendiente de activacion por un entrenador.';
           this.form.reset();
 
           setTimeout(() => {

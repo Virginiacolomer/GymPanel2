@@ -1,3 +1,4 @@
+import { ReglaDeNegocioError } from '../../../shared/domain/domain-error';
 import { Entity } from '../../../shared/domain/entity';
 import { Email } from './value-objects/email.vo';
 import { EstadoUsuario, UserStatus } from './value-objects/estado-usuario.vo';
@@ -192,6 +193,11 @@ export class Usuario extends Entity<number> {
   }
 
   asignarPlan(planId: number): void {
+    if (!this._estado.esActivo()) {
+      throw new ReglaDeNegocioError(
+        'Solo se puede asignar un plan a un cliente activo.',
+      );
+    }
     this._planEntrenamientoId = planId;
   }
 

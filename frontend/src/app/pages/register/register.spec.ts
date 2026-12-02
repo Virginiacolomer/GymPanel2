@@ -15,7 +15,17 @@ describe('HU-004: Register (frontend)', () => {
   let httpMock: HttpTestingController;
   const usersEndpoint = `${environment.apiBaseUrl.replace(/\/+$/, '')}/users`;
 
-  const completarFormularioValido = (overrides: Partial<Record<string, string>> = {}) => {
+  const completarFormularioValido = (
+    overrides: Partial<{
+      email: string;
+      nombre: string;
+      apellido: string;
+      dni: string;
+      password: string;
+      passwordConfirm: string;
+      diasSemana: 3 | 5 | null;
+    }> = {},
+  ) => {
     component.form.setValue({
       email: 'Tomas@Mail.COM',
       nombre: ' Tomas ',
@@ -23,6 +33,7 @@ describe('HU-004: Register (frontend)', () => {
       dni: ' 38123456 ',
       password: 'Password123',
       passwordConfirm: 'Password123',
+      diasSemana: 3,
       ...overrides,
     });
   };
@@ -62,6 +73,7 @@ describe('HU-004: Register (frontend)', () => {
         apellido: 'Ferreyra',
         dni: '38123456',
         password: 'Password123',
+        dias_semana: 3,
       });
 
       req.flush(
@@ -87,6 +99,7 @@ describe('HU-004: Register (frontend)', () => {
         dni: '',
         password: '',
         passwordConfirm: '',
+        diasSemana: null,
       });
       // CA4 (TDD): el cliente queda en estado CREADO (pendiente de activación),
       // por lo que el mensaje no debe indicarle que ya puede iniciar sesión.
