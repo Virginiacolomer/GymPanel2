@@ -59,9 +59,14 @@ Como **entrenador** quiero **consultar el catálogo de ejercicios con su nombre,
 
 | Criterio | Rama / Commit | Evidencia de testing |
 |---|---|---|
-| CA-001.1 | `feature/CU-01-consultar-ejercicios` | `listar-catalogo-ejercicios.spec.ts`, `ejercicios-cu1.e2e-spec.ts`, `ejercicio.service.spec.ts` |
-| CA-001.2 | `feature/CU-01-consultar-ejercicios` | `listar-catalogo-ejercicios.spec.ts`, `ejercicios-cu1.e2e-spec.ts`, `ejercicio.service.spec.ts`, `ejercicios-list.spec.ts`, `crear-ejercicios.spec.ts` |
-| CA-001.3 | `feature/CU-01-consultar-ejercicios` | `listar-catalogo-ejercicios.spec.ts`, `ejercicios-cu1.e2e-spec.ts`, `ejercicios-list.spec.ts` |
-| CA-001.4 (E15) | `feature/CU-01-consultar-ejercicios` | `ejercicios-cu1.e2e-spec.ts` (401 sin token) + `authGuard` en `/crear-ejercicios` |
-| CA-001.5 | `feature/CU-01-consultar-ejercicios` | `ejercicios-cu1.e2e-spec.ts` (403 rol cliente) + `data: { role: 'ADMIN' }` en `/crear-ejercicios` |
-| CA-001.6 | `feature/CU-01-consultar-ejercicios` | `listar-catalogo-ejercicios.spec.ts` (solo lectura, no invoca `guardar`/`eliminar`), `ejercicio.spec.ts` |
+| CA-001.1 | `feature/CU-01-consultar-ejercicios` (`0cf16c8`, `2ac0322`, `9ca8070`, `422e49d`) | `listar-catalogo-ejercicios.spec.ts`, `ejercicios-cu1.e2e-spec.ts`, `ejercicio.service.spec.ts`, `ejercicios-list.spec.ts`, `crear-ejercicios.spec.ts` |
+| CA-001.2 | `feature/CU-01-consultar-ejercicios` (`0cf16c8`, `2ac0322`, `9ca8070`, `e766c5a`, `422e49d`) | `listar-catalogo-ejercicios.spec.ts`, `ejercicios-cu1.e2e-spec.ts` (tildes, `%`, `_`, mayúsculas acentuadas y `ñ`), `ejercicio.service.spec.ts`, `ejercicios-list.spec.ts`, `crear-ejercicios.spec.ts` |
+| CA-001.3 | `feature/CU-01-consultar-ejercicios` (`0cf16c8`, `2ac0322`, `9ca8070`, `422e49d`) | `listar-catalogo-ejercicios.spec.ts`, `ejercicios-cu1.e2e-spec.ts`, `ejercicios-list.spec.ts`, `crear-ejercicios.spec.ts` |
+| CA-001.4 (E15) | `feature/CU-01-consultar-ejercicios` (`0cf16c8`, `2ac0322`) | `ejercicios-cu1.e2e-spec.ts` (401 sin token) + `authGuard` en `/crear-ejercicios` |
+| CA-001.5 | `feature/CU-01-consultar-ejercicios` (`0cf16c8`, `2ac0322`, `e766c5a`) | `ejercicios-cu1.e2e-spec.ts` (403 rol cliente con mensaje explícito) + `data: { role: 'ADMIN' }` en `/crear-ejercicios` |
+| CA-001.6 | `feature/CU-01-consultar-ejercicios` (`0cf16c8`, `2ac0322`, `e766c5a`) | `listar-catalogo-ejercicios.spec.ts` (solo lectura, no invoca `guardar`/`eliminar`), `ejercicio.spec.ts` |
+
+## Notas de alcance
+
+- La columna `descripcion` se agrega y expone en `GET /ejercicios` en esta historia; su carga por API queda cubierta en **HU-002 (CU2 Registrar ejercicio)**.
+- El endpoint legado `/plan-entrenamiento/grupos-musculares/:id/ejercicios` se mantiene temporalmente sin cambios de permisos para no afectar pantallas existentes del cliente (como `mi-plan`); el catálogo completo `GET /ejercicios` queda restringido exclusivamente a entrenadores (`CA-001.5`).
