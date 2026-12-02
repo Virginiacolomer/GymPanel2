@@ -18,6 +18,8 @@ import {
   UpdateGrupoMuscularResponse,
   UploadEjercicioImagenResponse,
   EjercicioCatalogoApiItem,
+  RegistrarEjercicioRequest,
+  RegistrarEjercicioResponse,
 } from '../models/ejercicio.model';
 
 export type {
@@ -35,6 +37,8 @@ export type {
   UpdateGrupoMuscularResponse,
   UploadEjercicioImagenResponse,
   EjercicioCatalogoApiItem,
+  RegistrarEjercicioRequest,
+  RegistrarEjercicioResponse,
 };
 
 @Injectable({ providedIn: 'root' })
@@ -60,6 +64,25 @@ export class EjercicioService {
           })),
         ),
       );
+  }
+  registrarEjercicio(payload: RegistrarEjercicioRequest): Observable<RegistrarEjercicioResponse> {
+    const formData = new FormData();
+    formData.append('nombre', payload.nombre);
+    formData.append('grupo_muscular_id', String(payload.grupoMuscularId));
+    if (payload.descripcion && payload.descripcion.trim()) {
+      formData.append('descripcion', payload.descripcion.trim());
+    }
+    formData.append('imagen', payload.imagen);
+
+    return this.http
+      .post<RegistrarEjercicioResponse>(`${this.apiBaseUrl}/ejercicios`, formData)
+      .pipe(timeout(20000));
+  }
+
+  eliminarEjercicioCatalogo(ejercicioId: number): Observable<DeleteEjercicioResponse> {
+    return this.http
+      .delete<DeleteEjercicioResponse>(`${this.apiBaseUrl}/ejercicios/${ejercicioId}`)
+      .pipe(timeout(10000));
   }
   getCatalogoGruposMusculares(): Observable<CatalogoGrupoMuscular[]> {
     return this.http.get<CatalogoGrupoMuscular[]>(

@@ -15,6 +15,8 @@ import {
   UpdateEjercicioResponse,
   DeleteEjercicioResponse,
   UploadEjercicioImagenResponse,
+  RegistrarEjercicioRequest,
+  RegistrarEjercicioResponse,
 } from '../../features/ejercicios/services/ejercicio.service';
 import {
   PlanService,
@@ -42,6 +44,8 @@ export type {
   PlanEntrenamientoResponse,
   UserPlanResponse,
   UserEditedPlanResponse,
+  RegistrarEjercicioRequest,
+  RegistrarEjercicioResponse,
 };
 
 /**
@@ -56,6 +60,13 @@ export class PlanEntrenamientoApiService {
   // Delegaciones hacia EjercicioService
   listarCatalogo(nombre?: string): Observable<CatalogoEjercicio[]> {
     return this.ejercicioService.listarCatalogo(nombre);
+  }
+  registrarEjercicio(payload: RegistrarEjercicioRequest): Observable<RegistrarEjercicioResponse> {
+    return this.ejercicioService.registrarEjercicio(payload);
+  }
+
+  eliminarEjercicioCatalogo(ejercicioId: number): Observable<DeleteEjercicioResponse> {
+    return this.ejercicioService.eliminarEjercicioCatalogo(ejercicioId);
   }
   getCatalogoGruposMusculares(): Observable<CatalogoGrupoMuscular[]> {
     return this.ejercicioService.getCatalogoGruposMusculares();
