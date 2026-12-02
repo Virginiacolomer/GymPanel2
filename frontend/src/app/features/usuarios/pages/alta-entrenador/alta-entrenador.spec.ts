@@ -76,9 +76,9 @@ describe('HU-005: AltaEntrenador (frontend)', () => {
       { status: 201, statusText: 'Created' },
     );
 
-    expect(component.loading).toBe(false);
-    expect(component.errorMessage).toBe('');
-    expect(component.successMessage).toBe('Entrenador registrado. Ya puede iniciar sesión.');
+    expect(component.loading()).toBe(false);
+    expect(component.errorMessage()).toBe('');
+    expect(component.successMessage()).toBe('Entrenador registrado. Ya puede iniciar sesión.');
     expect(component.form.getRawValue()).toEqual({
       email: '',
       nombre: '',
@@ -92,12 +92,12 @@ describe('HU-005: AltaEntrenador (frontend)', () => {
   it('Escenario 5: bloquea el envio si faltan campos o las contraseñas no coinciden', () => {
     component.onSubmit();
     httpMock.expectNone(endpoint);
-    expect(component.errorMessage).toBe('Completa todos los campos obligatorios correctamente.');
+    expect(component.errorMessage()).toBe('Completa todos los campos obligatorios correctamente.');
 
     completarFormularioValido({ passwordConfirm: 'Distinta123' });
     component.onSubmit();
     httpMock.expectNone(endpoint);
-    expect(component.errorMessage).toBe('Las contraseñas no coinciden.');
+    expect(component.errorMessage()).toBe('Las contraseñas no coinciden.');
   });
 
   it('Escenario 4: muestra el mensaje del backend ante error 409 por email duplicado', () => {
@@ -115,9 +115,9 @@ describe('HU-005: AltaEntrenador (frontend)', () => {
       { status: 409, statusText: 'Conflict' },
     );
 
-    expect(component.loading).toBe(false);
-    expect(component.successMessage).toBe('');
-    expect(component.errorMessage).toBe('El correo electronico ya esta registrado.');
+    expect(component.loading()).toBe(false);
+    expect(component.successMessage()).toBe('');
+    expect(component.errorMessage()).toBe('El correo electronico ya esta registrado.');
   });
 
   it('Escenarios 5 y 6: muestra los mensajes de validacion 400 del backend', () => {
@@ -138,8 +138,8 @@ describe('HU-005: AltaEntrenador (frontend)', () => {
       { status: 400, statusText: 'Bad Request' },
     );
 
-    expect(component.loading).toBe(false);
-    expect(component.errorMessage).toBe(
+    expect(component.loading()).toBe(false);
+    expect(component.errorMessage()).toBe(
       'El nombre solo puede contener letras, espacios, apostrofes y guiones. El DNI debe tener 7 u 8 digitos, sin puntos.',
     );
   });

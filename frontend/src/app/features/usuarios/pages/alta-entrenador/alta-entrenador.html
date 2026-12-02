@@ -8,9 +8,9 @@
         idPrefix="entrenador"
         submitLabel="Registrar entrenador"
         loadingLabel="Registrando entrenador..."
-        [loading]="loading"
-        [errorMessage]="errorMessage"
-        [successMessage]="successMessage"
+        [loading]="loading()"
+        [errorMessage]="errorMessage()"
+        [successMessage]="successMessage()"
         (enviar)="onSubmit()"
       ></app-formulario-datos-personales>
     </section>

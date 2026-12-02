@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { PageHeaderCompactComponent } from '../../shared/page-header-compact/page-header-compact';
 import { PageBgComponent } from '../../shared/page-bg/page-bg';
@@ -25,17 +25,17 @@ export class Register {
 
   readonly form = crearFormularioDatosPersonales(true);
 
-  loading = false;
-  errorMessage = '';
-  successMessage = '';
+  readonly loading = signal(false);
+  readonly errorMessage = signal('');
+  readonly successMessage = signal('');
 
   onSubmit(): void {
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.errorMessage = 'Completa todos los campos obligatorios correctamente.';
+      this.errorMessage.set('Completa todos los campos obligatorios correctamente.');
       return;
     }
 
@@ -43,11 +43,11 @@ export class Register {
       this.form.getRawValue();
 
     if (password !== passwordConfirm) {
-      this.errorMessage = 'Las contraseñas no coinciden.';
+      this.errorMessage.set('Las contraseñas no coinciden.');
       return;
     }
 
-    this.loading = true;
+    this.loading.set(true);
 
     this.authService
       .register({
@@ -60,9 +60,10 @@ export class Register {
       })
       .subscribe({
         next: () => {
-          this.loading = false;
-          this.successMessage =
-            'Registro exitoso. Tu cuenta quedo pendiente de activacion por un entrenador.';
+          this.loading.set(false);
+          this.successMessage.set(
+            'Registro exitoso. Tu cuenta quedo pendiente de activacion por un entrenador.',
+          );
           this.form.reset();
 
           setTimeout(() => {
@@ -70,16 +71,16 @@ export class Register {
           }, 900);
         },
         error: (error) => {
-          this.loading = false;
+          this.loading.set(false);
           const msg = error?.error?.message ?? error?.message;
           if (Array.isArray(msg)) {
-            this.errorMessage = msg.join(' ');
+            this.errorMessage.set(msg.join(' '));
           } else if (typeof msg === 'string') {
-            this.errorMessage = msg;
+            this.errorMessage.set(msg);
           } else if (error?.status === 409) {
-            this.errorMessage = 'El correo electronico ya esta registrado.';
+            this.errorMessage.set('El correo electronico ya esta registrado.');
           } else {
-            this.errorMessage = 'No se pudo registrar el usuario. Intenta nuevamente.';
+            this.errorMessage.set('No se pudo registrar el usuario. Intenta nuevamente.');
           }
         },
       });

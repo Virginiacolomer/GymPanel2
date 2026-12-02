@@ -90,8 +90,8 @@ describe('HU-004: Register (frontend)', () => {
         { status: 201, statusText: 'Created' },
       );
 
-      expect(component.loading).toBe(false);
-      expect(component.errorMessage).toBe('');
+      expect(component.loading()).toBe(false);
+      expect(component.errorMessage()).toBe('');
       expect(component.form.getRawValue()).toEqual({
         email: '',
         nombre: '',
@@ -103,7 +103,7 @@ describe('HU-004: Register (frontend)', () => {
       });
       // CA4 (TDD): el cliente queda en estado CREADO (pendiente de activación),
       // por lo que el mensaje no debe indicarle que ya puede iniciar sesión.
-      expect(component.successMessage.toLowerCase()).toContain('pendiente');
+      expect(component.successMessage().toLowerCase()).toContain('pendiente');
     });
   });
 
@@ -123,9 +123,9 @@ describe('HU-004: Register (frontend)', () => {
         { status: 409, statusText: 'Conflict' },
       );
 
-      expect(component.loading).toBe(false);
-      expect(component.successMessage).toBe('');
-      expect(component.errorMessage).toBe('El correo electronico ya esta registrado.');
+      expect(component.loading()).toBe(false);
+      expect(component.successMessage()).toBe('');
+      expect(component.errorMessage()).toBe('El correo electronico ya esta registrado.');
     });
   });
 
@@ -134,7 +134,7 @@ describe('HU-004: Register (frontend)', () => {
       component.onSubmit();
 
       httpMock.expectNone(usersEndpoint);
-      expect(component.errorMessage).toBe(
+      expect(component.errorMessage()).toBe(
         'Completa todos los campos obligatorios correctamente.',
       );
     });
@@ -145,7 +145,7 @@ describe('HU-004: Register (frontend)', () => {
       component.onSubmit();
 
       httpMock.expectNone(usersEndpoint);
-      expect(component.errorMessage).toBe(
+      expect(component.errorMessage()).toBe(
         'Completa todos los campos obligatorios correctamente.',
       );
     });
@@ -156,7 +156,7 @@ describe('HU-004: Register (frontend)', () => {
       component.onSubmit();
 
       httpMock.expectNone(usersEndpoint);
-      expect(component.errorMessage).toBe('Las contraseñas no coinciden.');
+      expect(component.errorMessage()).toBe('Las contraseñas no coinciden.');
     });
 
     it('muestra el mensaje de validación devuelto por el backend ante un 400', () => {
@@ -174,8 +174,8 @@ describe('HU-004: Register (frontend)', () => {
         { status: 400, statusText: 'Bad Request' },
       );
 
-      expect(component.loading).toBe(false);
-      expect(component.errorMessage).toBe(
+      expect(component.loading()).toBe(false);
+      expect(component.errorMessage()).toBe(
         'La contrasena debe tener al menos 6 caracteres.',
       );
     });
@@ -200,8 +200,8 @@ describe('HU-004: Register (frontend)', () => {
         { status: 400, statusText: 'Bad Request' },
       );
 
-      expect(component.loading).toBe(false);
-      expect(component.errorMessage).toBe(
+      expect(component.loading()).toBe(false);
+      expect(component.errorMessage()).toBe(
         'El nombre solo puede contener letras, espacios, apostrofes y guiones.',
       );
     });

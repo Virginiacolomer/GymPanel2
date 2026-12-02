@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { PageHeaderCompactComponent } from '../../../../shared/page-header-compact/page-header-compact';
 import { PageBgComponent } from '../../../../shared/page-bg/page-bg';
 import {
@@ -20,28 +20,28 @@ export class AltaEntrenador {
 
   readonly form = crearFormularioDatosPersonales();
 
-  loading = false;
-  errorMessage = '';
-  successMessage = '';
+  readonly loading = signal(false);
+  readonly errorMessage = signal('');
+  readonly successMessage = signal('');
 
   onSubmit(): void {
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.errorMessage = 'Completa todos los campos obligatorios correctamente.';
+      this.errorMessage.set('Completa todos los campos obligatorios correctamente.');
       return;
     }
 
     const { email, nombre, apellido, dni, password, passwordConfirm } = this.form.getRawValue();
 
     if (password !== passwordConfirm) {
-      this.errorMessage = 'Las contraseñas no coinciden.';
+      this.errorMessage.set('Las contraseñas no coinciden.');
       return;
     }
 
-    this.loading = true;
+    this.loading.set(true);
 
     this.usuarioService
       .registrarEntrenador({
@@ -53,21 +53,21 @@ export class AltaEntrenador {
       })
       .subscribe({
         next: () => {
-          this.loading = false;
-          this.successMessage = 'Entrenador registrado. Ya puede iniciar sesión.';
+          this.loading.set(false);
+          this.successMessage.set('Entrenador registrado. Ya puede iniciar sesión.');
           this.form.reset();
         },
         error: (error) => {
-          this.loading = false;
+          this.loading.set(false);
           const msg = error?.error?.message ?? error?.message;
           if (Array.isArray(msg)) {
-            this.errorMessage = msg.join(' ');
+            this.errorMessage.set(msg.join(' '));
           } else if (typeof msg === 'string') {
-            this.errorMessage = msg;
+            this.errorMessage.set(msg);
           } else if (error?.status === 409) {
-            this.errorMessage = 'El correo electronico ya esta registrado.';
+            this.errorMessage.set('El correo electronico ya esta registrado.');
           } else {
-            this.errorMessage = 'No se pudo registrar el entrenador. Intenta nuevamente.';
+            this.errorMessage.set('No se pudo registrar el entrenador. Intenta nuevamente.');
           }
         },
       });

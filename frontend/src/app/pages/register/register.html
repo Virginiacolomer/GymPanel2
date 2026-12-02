@@ -8,9 +8,9 @@
         idPrefix="register"
         submitLabel="Crear cuenta"
         loadingLabel="Creando cuenta..."
-        [loading]="loading"
-        [errorMessage]="errorMessage"
-        [successMessage]="successMessage"
+        [loading]="loading()"
+        [errorMessage]="errorMessage()"
+        [successMessage]="successMessage()"
         [mostrarDiasSemana]="true"
         (enviar)="onSubmit()"
       >

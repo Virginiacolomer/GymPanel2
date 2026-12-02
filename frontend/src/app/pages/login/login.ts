@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { PageHeaderCompactComponent } from '../../shared/page-header-compact/page-header-compact';
@@ -22,29 +22,29 @@ export class Login {
     password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
 
-  loading = false;
-  errorMessage = '';
-  successMessage = '';
+  readonly loading = signal(false);
+  readonly errorMessage = signal('');
+  readonly successMessage = signal('');
 
   onSubmit(): void {
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
 
-    this.loading = true;
+    this.loading.set(true);
     const { email, password } = this.form.getRawValue();
 
     this.authService
       .login({ email: email.trim().toLowerCase(), password })
       .subscribe({
         next: (response: LoginResponse) => {
-          this.loading = false;
+          this.loading.set(false);
           this.authStateService.setSession(response.user, response.accessToken);
-          this.successMessage = '¡Login exitoso! Redirigiendo...';
+          this.successMessage.set('¡Login exitoso! Redirigiendo...');
 
           setTimeout(() => {
             if (response.user.role === 'ENTRENADOR') {
@@ -55,11 +55,12 @@ export class Login {
           }, 500);
         },
         error: (err) => {
-          this.loading = false;
+          this.loading.set(false);
           // El interceptor (auth.interceptor.ts) ya maneja 401/403 globalmente.
           // Aqui mostramos el mensaje que devuelve el backend directamente.
-          this.errorMessage =
-            err?.error?.message ?? err?.message ?? 'No se pudo iniciar sesion. Intenta nuevamente.';
+          this.errorMessage.set(
+            err?.error?.message ?? err?.message ?? 'No se pudo iniciar sesion. Intenta nuevamente.',
+          );
         },
       });
   }
