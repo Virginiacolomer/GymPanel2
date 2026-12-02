@@ -1,27 +1,16 @@
-<!-- Estado cuando no hay grupo seleccionado -->
-<div *ngIf="!selectedGrupoId() && !isLoadingGrupoDetalle()" class="ejercicios-empty-prompt">
-  <div class="empty-prompt-icon">
-    <i class="fi fi-rr-arrow-small-left" aria-hidden="true"></i>
-  </div>
-  <h3>Selecciona un grupo muscular</h3>
-  <p>
-    Elegí un grupo muscular del panel izquierdo para explorar, gestionar y crear sus ejercicios.
-  </p>
-</div>
-
-<!-- Estado de carga del grupo -->
+<!-- Estado de carga -->
 <div *ngIf="isLoadingGrupoDetalle()" class="ejercicios-loading-state">
   <div class="spinner-large"></div>
-  <p>Cargando ejercicios de {{ selectedGrupoNombre() }}...</p>
+  <p>Cargando {{ selectedGrupoNombre() ? 'ejercicios de ' + selectedGrupoNombre() : 'catálogo de ejercicios' }}...</p>
 </div>
 
-<!-- Contenido principal cuando hay grupo seleccionado y cargado -->
+<!-- Contenido principal -->
 <div
-  *ngIf="selectedGrupoId() && !isLoadingGrupoDetalle()"
+  *ngIf="!isLoadingGrupoDetalle()"
   class="ejercicios-container"
   (click)="closeMenu()"
 >
-  <!-- 1. HERO HEADER DEL GRUPO MUSCULAR -->
+  <!-- 1. HERO HEADER -->
   <div class="hero-header">
     <div class="hero-left">
       <div class="hero-avatar">
@@ -29,13 +18,13 @@
       </div>
       <div class="hero-text">
         <div class="hero-title-row">
-          <h2>{{ formatNombre(selectedGrupoNombre()) }}</h2>
-          <span class="badge-count" title="Total de ejercicios en este grupo">
-            {{ ejercicios().length }}
+          <h2>{{ headerTitle() }}</h2>
+          <span class="badge-count" title="Cantidad de ejercicios mostrados">
+            {{ headerCount() }}
           </span>
         </div>
         <p class="hero-description">
-          Trabajá tu {{ currentGrupoMeta().descripcion.toLowerCase() }} con los mejores ejercicios
+          {{ headerDescription() }}
         </p>
       </div>
     </div>
@@ -165,7 +154,8 @@
         <div class="card-body">
           <div class="card-title-wrap">
             <h4 class="card-title" [title]="ejercicio.nombre">{{ ejercicio.nombre }}</h4>
-            <p class="card-subtitle">{{ formatNombre(selectedGrupoNombre()) }}</p>
+            <p class="card-subtitle">{{ getGrupoNombre(ejercicio) }}</p>
+            <p *ngIf="ejercicio.descripcion" class="card-subtitle">{{ ejercicio.descripcion }}</p>
           </div>
 
           <!-- Acciones de la tarjeta -->
@@ -247,7 +237,7 @@
           </div>
           <div class="list-info">
             <span class="list-name">{{ ejercicio.nombre }}</span>
-            <span class="list-grupo">{{ formatNombre(selectedGrupoNombre()) }}</span>
+            <span class="list-grupo">{{ getGrupoNombre(ejercicio) }}</span>
           </div>
         </div>
 

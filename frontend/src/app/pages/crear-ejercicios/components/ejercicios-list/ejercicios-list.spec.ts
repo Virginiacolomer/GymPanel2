@@ -130,4 +130,24 @@ describe('EjerciciosListComponent', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('No se encontraron ejercicios');
   });
+
+  it('CA-001.1 y CA-001.2: muestra titulo y contador coherentes en catalogo completo, busqueda y letra ñ', () => {
+    componentRef.setInput('selectedGrupoId', null);
+    componentRef.setInput('selectedGrupoNombre', '');
+    componentRef.setInput('ejercicios', [
+      ...mockEjercicios,
+      { id: 5, nombre: 'PUÑO CERRADO CON BALÓN', imagenUrl: null },
+    ]);
+    fixture.detectChanges();
+
+    expect(component.headerTitle()).toBe('Catálogo completo');
+    expect(component.headerCount()).toBe(4);
+
+    component.onSearchChange('puño cerrado con balon');
+    fixture.detectChanges();
+
+    expect(component.headerTitle()).toBe('Resultados de búsqueda');
+    expect(component.headerCount()).toBe(1);
+    expect(component.displayedEjercicios()[0].id).toBe(5);
+  });
 });

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { CrearEjercicios } from './crear-ejercicios';
 import {
   PlanEntrenamientoApiService,
@@ -48,11 +48,11 @@ describe('CrearEjercicios', () => {
     fixture.detectChanges();
   });
 
-  it('should create and load initial grupos musculares', () => {
+  it('should create and load initial grupos musculares y catalogo completo (CA-001.1)', () => {
     expect(component).toBeTruthy();
     expect(component.gruposMusculares.length).toBe(2);
-    expect(component.selectedGrupoId).toBe(1);
-    expect(component.selectedGrupoNombre).toBe('PECHO');
+    expect(component.selectedGrupoId).toBeNull();
+    expect(component.selectedGrupoNombre).toBe('');
   });
 
   it('should update selectedGrupoId on grupo change', () => {
@@ -140,6 +140,75 @@ describe('CrearEjercicios', () => {
 
     component.onCatalogoSearchChange('');
     expect(component.catalogoBusquedaResultados).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it('sincroniza catalogoBusquedaResultados al eliminar o editar un ejercicio con busqueda activa', () => {
+    vi.useFakeTimers();
+    const pressMilitar = {
+      id: 50,
+      nombre: 'PRESS MILITAR',
+      descripcion: 'Hombros',
+      imagenUrl: null,
+      grupoMuscularId: 1,
+    };
+    const pressBanca = {
+      id: 51,
+      nombre: 'PRESS DE BANCA',
+      descripcion: 'Pecho',
+      imagenUrl: null,
+      grupoMuscularId: 1,
+    };
+    apiServiceMock.listarCatalogo = vi.fn(() => of([pressMilitar, pressBanca]));
+
+    component.onCatalogoSearchChange('press');
+    vi.advanceTimersByTime(300);
+    expect(component.ejerciciosVisibles.map((e) => e.id)).toEqual([50, 51]);
+
+    // Editar con busqueda activa actualiza resultados
+    apiServiceMock.updateEjercicio = () =>
+      of({ id: 50, nombre: 'PRESS MILITAR CON BARRA', grupoMuscularId: 1, message: 'Actualizado' });
+    component.saveEditEjercicioComplete({
+      id: 50,
+      nombre: 'Press militar con barra',
+      grupoMuscularId: 1,
+      imagenFile: null,
+      descripcion: 'Hombros con barra',
+      equipamiento: '',
+      tecnica: '',
+    });
+    expect(component.catalogoBusquedaResultados?.find((e) => e.id === 50)?.nombre).toBe(
+      'PRESS MILITAR CON BARRA',
+    );
+
+    // Eliminar con busqueda activa quita el ejercicio inmediatamente
+    component.removeEjercicio(pressBanca);
+    expect(component.catalogoBusquedaResultados?.some((e) => e.id === 51)).toBe(false);
+    vi.useRealTimers();
+  });
+
+  it('muestra mensaje de error si falla la busqueda y permite rebuscar el mismo termino tras cambiar de grupo', () => {
+    vi.useFakeTimers();
+    apiServiceMock.listarCatalogo = vi.fn(() =>
+      throwError(() => ({ error: { message: 'Error de red' } })),
+    );
+
+    component.onCatalogoSearchChange('press');
+    vi.advanceTimersByTime(300);
+
+    expect(component.statusType).toBe('error');
+    expect(component.statusMessage).toContain('Error de red');
+
+    // Cambiar de grupo y volver a buscar "press" vuelve a consultar (sin bloqueo por distinctUntilChanged)
+    component.onGrupoChange(2);
+    const resultados = [{ id: 60, nombre: 'PRESS INCLINADO', imagenUrl: null, grupoMuscularId: 1 }];
+    apiServiceMock.listarCatalogo = vi.fn(() => of(resultados));
+
+    component.onCatalogoSearchChange('press');
+    vi.advanceTimersByTime(300);
+
+    expect(apiServiceMock.listarCatalogo).toHaveBeenCalledWith('press');
+    expect(component.ejerciciosVisibles).toEqual(resultados);
     vi.useRealTimers();
   });
 });

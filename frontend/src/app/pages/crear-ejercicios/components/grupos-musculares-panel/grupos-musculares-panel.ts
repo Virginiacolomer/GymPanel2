@@ -55,7 +55,7 @@ export class GruposMuscularesPanelComponent {
     this.searchQuery.set('');
   }
 
-  selectGrupo(id: number): void {
+  selectGrupo(id: number | null): void {
     this.grupoSelected.emit(id);
   }
 
