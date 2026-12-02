@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { PLANES_QUERY, type PlanesQuery } from '../../planes';
+import { PLANES_QUERY, type PlanesQuery } from '../../planes/contrato';
 import {
   EJERCICIO_REPOSITORY,
   EjercicioRepository,

@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthGuardsModule } from '../auth';
-import { PlanesQueryModule } from '../planes';
+import { PlanesQueryModule } from '../planes/planes-query.module';
 import { EJERCICIO_REPOSITORY } from './domain/ejercicio.repository';
 import { GRUPO_MUSCULAR_REPOSITORY } from './domain/grupo-muscular.repository';
 import { ALMACENAMIENTO_IMAGENES } from './domain/almacenamiento-imagenes';
