@@ -239,7 +239,10 @@ describe('CrearEjercicios', () => {
     const sentadilla = { id: 7, nombre: 'SENTADILLA', imagenUrl: null };
     component.selectedEjercicios = [sentadilla];
     apiServiceMock.eliminarEjercicioCatalogo = () =>
-      throwError(() => ({ error: { message: 'El ejercicio esta en uso y no se puede eliminar.' } }));
+      throwError(() => ({
+        status: 409,
+        error: { message: 'El ejercicio esta en uso y no se puede eliminar.' },
+      }));
 
     component.removeEjercicio(sentadilla);
 

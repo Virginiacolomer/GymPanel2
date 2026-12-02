@@ -1382,10 +1382,6 @@ export class CrearEjercicios implements OnInit {
       return 'La solicitud tardó demasiado. El servidor podría estar lento. Intenta nuevamente.';
     }
 
-    if (err?.status === 409) {
-      return 'Ya existe un registro con ese nombre.';
-    }
-
     const message = err?.error?.message;
     if (Array.isArray(message)) {
       return message.join(' | ');
@@ -1393,6 +1389,10 @@ export class CrearEjercicios implements OnInit {
 
     if (typeof message === 'string' && message.trim().length > 0) {
       return message;
+    }
+
+    if (err?.status === 409) {
+      return 'Ya existe un registro con ese nombre.';
     }
 
     if (typeof err?.message === 'string' && err.message.length > 0) {
