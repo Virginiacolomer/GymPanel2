@@ -6,6 +6,7 @@ import { environment } from '../../../../environments/environment';
 import {
   PlanVigenteParaSesion,
   RegistrarSesionRequest,
+  SesionHistorialResponse,
   SesionRegistradaResponse,
 } from '../models/sesion.model';
 import { SesionService } from './sesion.service';
@@ -88,5 +89,41 @@ describe('SesionService', () => {
     req.flush(mockRespuesta);
 
     expect(respuesta).toEqual(mockRespuesta);
+  });
+
+  it('consulta GET /clientes/:id/sesiones con filtro opcional de fechas (CU9)', () => {
+    const historialMock: SesionHistorialResponse[] = [
+      {
+        id: 15,
+        cliente_id: 7,
+        plan_id: 12,
+        dia_plan: 1,
+        fecha: '2026-11-20T18:30:00.000Z',
+        ejercicios: [
+          {
+            ejercicio_id: 10,
+            nombre: 'SENTADILLA',
+            series: 4,
+            repeticiones: 8,
+            carga_kg: 62.5,
+          },
+        ],
+      },
+    ];
+
+    let respuesta: SesionHistorialResponse[] | undefined;
+    service
+      .obtenerHistorial(7, { desde: '2026-11-01', hasta: '2026-11-30' })
+      .subscribe((res) => {
+        respuesta = res;
+      });
+
+    const req = httpMock.expectOne(
+      `${baseUrl}/clientes/7/sesiones?desde=2026-11-01&hasta=2026-11-30`,
+    );
+    expect(req.request.method).toBe('GET');
+    req.flush(historialMock);
+
+    expect(respuesta).toEqual(historialMock);
   });
 });
