@@ -109,6 +109,16 @@ export const routes: Routes = [
     data: { role: 'CLIENTE' },
   },
 
+  // Rutas autenticadas para CLIENTE y ADMIN (CU9: historial de sesiones)
+  {
+    path: 'historial-sesiones',
+    loadComponent: () =>
+      import('./features/sesiones/pages/historial-sesiones/historial-sesiones').then(
+        (m) => m.HistorialSesionesPage,
+      ),
+    canActivate: [authGuard],
+  },
+
   // Comodin: cualquier URL no existente redirige al home
   { path: '**', redirectTo: '' },
 ];
