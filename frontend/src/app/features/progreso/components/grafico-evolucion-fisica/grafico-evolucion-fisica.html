@@ -1,0 +1,84 @@
+@if (evaluaciones().length > 0) {
+  <div class="evolution-block">
+    <div class="metrics-grid" aria-label="Resumen de evolución física">
+      <div class="metric-card" data-testid="card-peso-actual">
+        <span class="metric-label">Peso corporal actual</span>
+        <span class="metric-value">{{ resumen().peso_actual_kg }} <small>kg</small></span>
+        <span class="metric-trend" data-testid="delta-peso-inicio">
+          Desde inicio: {{ formatearDelta(resumen().delta_peso_desde_inicio_kg, 'kg') }}
+        </span>
+        @if (resumen().delta_peso_ultimo_cambio_kg !== null) {
+          <span class="metric-sub" data-testid="delta-peso-ultimo">
+            Último cambio: {{ formatearDelta(resumen().delta_peso_ultimo_cambio_kg, 'kg') }}
+          </span>
+        }
+      </div>
+
+      @if (resumen().cintura_actual_cm !== null) {
+        <div class="metric-card">
+          <span class="metric-label">Perímetro cintura</span>
+          <span class="metric-value">{{ resumen().cintura_actual_cm }} <small>cm</small></span>
+          <span class="metric-trend">
+            Desde inicio: {{ formatearDelta(resumen().delta_cintura_desde_inicio_cm, 'cm') }}
+          </span>
+        </div>
+      }
+
+      @if (resumen().masa_magra_actual_kg !== null) {
+        <div class="metric-card">
+          <span class="metric-label">Masa magra estimada</span>
+          <span class="metric-value">{{ resumen().masa_magra_actual_kg }} <small>kg</small></span>
+          <span class="metric-trend">
+            Desde inicio: {{ formatearDelta(resumen().delta_masa_magra_desde_inicio_kg, 'kg') }}
+          </span>
+        </div>
+      }
+    </div>
+
+    <section class="chart-card" aria-label="Gráfico de evolución de peso corporal">
+      <h3>Evolución de peso corporal</h3>
+      <div class="chart-bars">
+        @for (barra of barras(); track barra.id) {
+          <div class="bar-col">
+            <div
+              class="bar-fill"
+              [style.height.%]="barra.alturaPct"
+              [class.active]="barra.esUltima"
+            >
+              <span class="bar-val">{{ barra.pesoKg }} kg</span>
+            </div>
+            <span class="bar-label">{{ barra.fecha | date: 'dd/MM' }}</span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="table-card" aria-label="Listado cronológico de mediciones">
+      <h3>Historial de mediciones</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Peso corporal</th>
+              <th>Cintura</th>
+              <th>Masa magra</th>
+              <th>Notas</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ev of evaluacionesDescendentes(); track ev.id) {
+              <tr>
+                <td>{{ ev.fecha | date: 'dd/MM/yyyy' }}</td>
+                <td class="col-strong">{{ ev.peso_corporal_kg }} kg</td>
+                <td>{{ ev.cintura_cm !== null ? ev.cintura_cm + ' cm' : '—' }}</td>
+                <td>{{ ev.masa_magra_kg !== null ? ev.masa_magra_kg + ' kg' : '—' }}</td>
+                <td>{{ ev.notas ?? '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+}

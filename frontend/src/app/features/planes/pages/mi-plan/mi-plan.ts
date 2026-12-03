@@ -6,6 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { catchError, finalize, map, of, switchMap } from 'rxjs';
 import { AuthStateService } from '../../../../core/services/auth-state.service';
 import { PageBgComponent } from '../../../../shared/page-bg/page-bg';
@@ -30,7 +31,7 @@ const MENSAJE_SIN_PLAN = 'Todavía no tenés un plan asignado por tu entrenador.
 
 @Component({
   standalone: true,
-  imports: [PageHeaderCompactComponent, PageBgComponent, EditorSemanaComponent],
+  imports: [RouterLink, PageHeaderCompactComponent, PageBgComponent, EditorSemanaComponent],
   templateUrl: './mi-plan.html',
   styleUrl: './mi-plan.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

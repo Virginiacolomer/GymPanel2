@@ -1,3 +1,4 @@
+import { SesionHistorialConNombres } from '../application/consultar-historial-sesiones';
 import { PlanParaSesion } from '../application/consultar-plan-para-sesion';
 import { SesionEntrenamiento } from '../domain/sesion-entrenamiento';
 
@@ -37,4 +38,25 @@ export function aRespuestaDePlanParaSesion(plan: PlanParaSesion) {
       })),
     })),
   };
+}
+
+// Respuesta de GET /clientes/:clienteId/sesiones (CU9, HU-009):
+// proyeccion plana de solo lectura en snake_case con fecha ISO 8601.
+export function aRespuestaDeHistorialSesiones(
+  sesiones: readonly SesionHistorialConNombres[],
+) {
+  return sesiones.map((sesion) => ({
+    id: sesion.id,
+    cliente_id: sesion.clienteId,
+    plan_id: sesion.planId,
+    dia_plan: sesion.numeroDia,
+    fecha: sesion.fecha.toISOString(),
+    ejercicios: sesion.ejercicios.map((ejercicio) => ({
+      ejercicio_id: ejercicio.ejercicioId,
+      nombre: ejercicio.nombre,
+      series: ejercicio.series,
+      repeticiones: ejercicio.repeticiones,
+      carga_kg: ejercicio.cargaKg,
+    })),
+  }));
 }

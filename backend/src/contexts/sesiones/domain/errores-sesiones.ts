@@ -64,3 +64,15 @@ export class SesionInmutableError extends ProhibidoError {
     super('No podés modificar sesiones de clientes.');
   }
 }
+
+export class RangoFechasInvalidoError extends ReglaDeNegocioError {
+  constructor(motivo: string) {
+    super(motivo);
+  }
+}
+
+export class HistorialAjenoError extends ProhibidoError {
+  constructor() {
+    super('No tenés permiso para consultar el historial de otro cliente.');
+  }
+}

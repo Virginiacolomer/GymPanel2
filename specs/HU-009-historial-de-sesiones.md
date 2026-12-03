@@ -7,8 +7,8 @@
 | Responsable | Lourdes (Persona 7) |
 | Prioridad | Alta |
 | Puntos de historia | A definir en Planning Poker |
-| Estado | Lista para estimar (base documental de Lourdes) |
-| Rama | `feature/CU-09-historial-sesiones` |
+| Estado | Implementada, en revisión |
+| Rama | `feature/CU-09-10-11-historial-1rm-evolucion` |
 
 ## Historia
 
@@ -62,4 +62,4 @@ Como **cliente o entrenador** quiero **consultar el historial de sesiones de un 
 
 | Criterio | Rama / Commit | Evidencia de testing |
 |---|---|---|
-| CA-009.1 a CA-009.9 | [Completar] | [Completar] |
+| CA-009.1 a CA-009.9 | `feature/CU-09-10-11-historial-1rm-evolucion` (`7b81faa`) | `rango-fechas.vo.spec.ts`; `consultar-historial-sesiones.spec.ts`; `historial-sesiones.e2e-spec.ts`; `lista-historial-sesiones.spec.ts`; `historial-sesiones.spec.ts`; `sesion.service.spec.ts` |

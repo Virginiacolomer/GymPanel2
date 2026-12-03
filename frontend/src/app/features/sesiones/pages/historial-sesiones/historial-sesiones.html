@@ -1,0 +1,92 @@
+<app-page-bg>
+  <main class="page-with-compact-header">
+    <app-page-header-compact [backHref]="backHref()"></app-page-header-compact>
+
+    <section class="page-body history-container">
+      <header class="history-header">
+        <span class="history-eyebrow">
+          @if (esEntrenador()) {
+            Seguimiento de alumnos
+          } @else {
+            Mi evolución
+          }
+        </span>
+        <h1 class="history-title">Historial de sesiones</h1>
+        <p class="history-subtitle">
+          Consultá las sesiones realizadas en orden cronológico. Los registros son de solo lectura.
+        </p>
+      </header>
+
+      <form
+        class="filter-card"
+        [formGroup]="filtroForm"
+        (ngSubmit)="aplicarFiltro()"
+        aria-label="Filtros de historial de sesiones"
+      >
+        @if (esEntrenador()) {
+          <div class="field-group field-client">
+            <label for="historial-cliente">Cliente</label>
+            <select
+              id="historial-cliente"
+              formControlName="clienteId"
+              (change)="onCambioCliente()"
+            >
+              @if (cargandoClientes()) {
+                <option [ngValue]="null">Cargando clientes...</option>
+              } @else if (clientes().length === 0) {
+                <option [ngValue]="null">Sin clientes registrados</option>
+              } @else {
+                @for (cliente of clientes(); track cliente.id) {
+                  <option [ngValue]="cliente.id">
+                    {{ cliente.nombre }} {{ cliente.apellido }} ({{ cliente.estado }})
+                  </option>
+                }
+              }
+            </select>
+          </div>
+        }
+
+        <div class="field-group">
+          <label for="historial-desde">Desde</label>
+          <input id="historial-desde" type="date" formControlName="desde" />
+        </div>
+
+        <div class="field-group">
+          <label for="historial-hasta">Hasta</label>
+          <input id="historial-hasta" type="date" formControlName="hasta" />
+        </div>
+
+        <div class="filter-actions">
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="cargandoHistorial()"
+            data-testid="btn-filtrar"
+          >
+            Filtrar
+          </button>
+          <button
+            type="button"
+            class="btn-secondary"
+            (click)="limpiarFiltro()"
+            [disabled]="cargandoHistorial()"
+            data-testid="btn-limpiar"
+          >
+            Limpiar
+          </button>
+        </div>
+      </form>
+
+      @if (errorMensaje(); as error) {
+        <div class="alert-error" role="alert" data-testid="error-historial">
+          {{ error }}
+        </div>
+      }
+
+      <app-lista-historial-sesiones
+        [sesiones]="sesiones()"
+        [cargando]="cargandoHistorial()"
+      ></app-lista-historial-sesiones>
+    </section>
+  </main>
+</app-page-bg>

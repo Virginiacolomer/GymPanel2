@@ -7,8 +7,8 @@
 | Responsable | Lourdes (Persona 7) |
 | Prioridad | Media |
 | Puntos de historia | A definir en Planning Poker |
-| Estado | Escrita en el informe (copiada de ahí) |
-| Rama | `feature/CU-10-calculadora-1rm` |
+| Estado | Implementada, en revisión |
+| Rama | `feature/CU-09-10-11-historial-1rm-evolucion` |
 
 ## Historia
 
@@ -35,4 +35,4 @@ Ver el informe (Parte 2, HU-010): 80 kg × 6 → 1RM 95 kg y 75 kg para 8 repeti
 
 | Criterio | Rama / Commit | Evidencia de testing |
 |---|---|---|
-| CA-010.1 a CA-010.10 | [Completar] | [Completar] |
+| CA-010.1 a CA-010.10 | `feature/CU-09-10-11-historial-1rm-evolucion` (`6e2393b`) | `calculadora-1rm.model.spec.ts`; `tabla-cargas-rm.spec.ts`; `calculadora-1rm.spec.ts` |

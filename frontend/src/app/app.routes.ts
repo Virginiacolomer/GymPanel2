@@ -108,6 +108,34 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: { role: 'CLIENTE' },
   },
+  {
+    path: 'evolucion-fisica',
+    loadComponent: () =>
+      import('./features/progreso/pages/evolucion-fisica/evolucion-fisica').then(
+        (m) => m.EvolucionFisicaPage,
+      ),
+    canActivate: [authGuard],
+    data: { role: 'CLIENTE' },
+  },
+  {
+    path: 'calculadora-1rm',
+    loadComponent: () =>
+      import('./features/sesiones/pages/calculadora-1rm/calculadora-1rm').then(
+        (m) => m.Calculadora1RmPage,
+      ),
+    canActivate: [authGuard],
+    data: { role: 'CLIENTE' },
+  },
+
+  // Rutas autenticadas para CLIENTE y ADMIN (CU9: historial de sesiones)
+  {
+    path: 'historial-sesiones',
+    loadComponent: () =>
+      import('./features/sesiones/pages/historial-sesiones/historial-sesiones').then(
+        (m) => m.HistorialSesionesPage,
+      ),
+    canActivate: [authGuard],
+  },
 
   // Comodin: cualquier URL no existente redirige al home
   { path: '**', redirectTo: '' },

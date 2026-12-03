@@ -3,12 +3,12 @@
 | Campo | Valor |
 |---|---|
 | Caso de uso | CU11 Registrar y consultar evaluaciones mensuales (propuesto para el Paso 9) |
-| Contexto | A decidir en el plan de implementación (Sesiones o contexto nuevo "Progreso") |
+| Contexto | Progreso (nuevo bounded context `contexts/progreso` y `features/progreso`) |
 | Responsable | Lourdes (Persona 7) |
 | Prioridad | Media |
 | Puntos de historia | A definir en Planning Poker |
-| Estado | Borrador: el informe solo tiene la historia; los criterios son una propuesta |
-| Rama | `feature/CU-11-evaluaciones-mensuales` |
+| Estado | Implementada, en revisión |
+| Rama | `feature/CU-09-10-11-historial-1rm-evolucion` |
 
 ## Historia
 
@@ -51,13 +51,14 @@ Como **cliente** quiero **registrar de forma opcional mis propias mediciones cor
 - **Cuando** entra a su evolución
 - **Entonces** ve las dos en orden y cuánto cambió su peso corporal y su cintura
 
-## Dudas abiertas
+## Decisiones cerradas
 
-- ¿El entrenador puede ver las mediciones de sus clientes?
-- Confirmar el número E20 al unificar la numeración.
+- **Contexto:** bounded context independiente `progreso` (separa composición corporal de rendimiento de entrenamiento).
+- **Frecuencia:** carga libre sin restricción de 1 por mes calendario; peso corporal obligatorio (`> 0`, máx. 1 decimal) y cintura, masa magra y notas opcionales.
+- **Privacidad:** 100 % privada del propio cliente (`403` para otros clientes y también para entrenadores/admin).
 
 ## Trazabilidad
 
 | Criterio | Rama / Commit | Evidencia de testing |
 |---|---|---|
-| CA-011.1 a CA-011.8 | [Completar] | [Completar] |
+| CA-011.1 a CA-011.8 | `feature/CU-09-10-11-historial-1rm-evolucion` (`9cabd36`) | `evaluacion-fisica.spec.ts`; `progreso-use-cases.spec.ts`; `evaluaciones-fisicas.e2e-spec.ts`; `progreso.service.spec.ts`; `grafico-evolucion-fisica.spec.ts`; `evolucion-fisica.spec.ts` |

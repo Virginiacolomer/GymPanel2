@@ -1,0 +1,18 @@
+@if (equivalencias().length > 0) {
+  <section class="targets-section" aria-label="Tabla de cargas equivalentes">
+    <h3>Sugerencia de cargas por repeticiones objetivo</h3>
+    <div class="targets-grid">
+      @for (item of equivalencias(); track item.repeticiones) {
+        <div
+          class="target-item"
+          [class.highlighted]="item.repeticiones === repeticionesIngresadas()"
+          [attr.data-reps]="item.repeticiones"
+        >
+          <div class="target-reps">{{ item.repeticiones }} RM</div>
+          <div class="target-pct">{{ item.porcentaje }}%</div>
+          <div class="target-weight">{{ item.cargaKg }} kg</div>
+        </div>
+      }
+    </div>
+  </section>
+}

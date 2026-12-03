@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AuthStateService } from '../../../../core/services/auth-state.service';
 import { CatalogoGrupoMuscular } from '../../../ejercicios/models/ejercicio.model';
@@ -83,6 +84,7 @@ describe('MiPlan (HU-007 / CU7)', () => {
     await TestBed.configureTestingModule({
       imports: [MiPlan],
       providers: [
+        provideRouter([]),
         { provide: PlanService, useValue: planServiceMock },
         { provide: EjercicioService, useValue: ejercicioServiceMock },
         { provide: AuthStateService, useValue: authStateMock },

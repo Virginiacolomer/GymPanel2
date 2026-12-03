@@ -38,10 +38,17 @@
             ></app-editor-semana>
           }
 
-          <button type="button" class="download-btn" (click)="downloadPdf()">
-            <span class="download-icon" aria-hidden="true"></span>
-            <span>Descargar PDF</span>
-          </button>
+          <div class="plan-actions">
+            <a class="calc-link-btn" routerLink="/calculadora-1rm">
+              <i class="fi fi-sr-calculator" aria-hidden="true"></i>
+              <span>Calcular 1RM</span>
+            </a>
+
+            <button type="button" class="download-btn" (click)="downloadPdf()">
+              <span class="download-icon" aria-hidden="true"></span>
+              <span>Descargar PDF</span>
+            </button>
+          </div>
         }
       </div>
     </section>
