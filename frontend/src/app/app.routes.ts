@@ -28,61 +28,71 @@ export const routes: Routes = [
     canActivate: [publicGuard],
   },
 
-  // Rutas exclusivas para ADMIN
+  // Rutas exclusivas para ENTRENADOR
   {
-    path: 'menu-admin',
-    loadComponent: () => import('./pages/menu-admin/menu-admin').then((m) => m.MenuAdmin),
+    path: 'menu-entrenador',
+    loadComponent: () =>
+      import('./pages/menu-entrenador/menu-entrenador').then((m) => m.MenuEntrenador),
     canActivate: [authGuard],
-    data: { role: 'ADMIN' },
+    data: { role: 'ENTRENADOR' },
+  },
+  {
+    path: 'alta-entrenador',
+    loadComponent: () =>
+      import('./features/usuarios/pages/alta-entrenador/alta-entrenador').then(
+        (m) => m.AltaEntrenador,
+      ),
+    canActivate: [authGuard],
+    data: { role: 'ENTRENADOR' },
   },
   {
     path: 'gestion-usuarios',
     loadComponent: () =>
       import('./pages/gestion-usuarios/gestion-usuarios').then((m) => m.GestionUsuarios),
     canActivate: [authGuard],
-    data: { role: 'ADMIN' },
+    data: { role: 'ENTRENADOR' },
   },
   {
     path: 'alta-usuarios',
     loadComponent: () =>
       import('./pages/alta-usuarios/alta-usuarios').then((m) => m.AltaUsuarios),
     canActivate: [authGuard],
-    data: { role: 'ADMIN' },
+    data: { role: 'ENTRENADOR' },
   },
   {
     path: 'asignar-plan',
     loadComponent: () =>
       import('./features/planes/pages/asignar-plan/asignar-plan').then((m) => m.AsignarPlan),
     canActivate: [authGuard],
-    data: { role: 'ADMIN' },
+    data: { role: 'ENTRENADOR' },
   },
   {
     path: 'crear-plan',
     loadComponent: () =>
       import('./features/planes/pages/crear-plan/crear-plan').then((m) => m.CrearPlan),
     canActivate: [authGuard],
-    data: { role: 'ADMIN' },
+    data: { role: 'ENTRENADOR' },
   },
   {
     path: 'crear-ejercicios',
     loadComponent: () =>
       import('./pages/crear-ejercicios/crear-ejercicios').then((m) => m.CrearEjercicios),
     canActivate: [authGuard],
-    data: { role: 'ADMIN' },
+    data: { role: 'ENTRENADOR' },
   },
   {
     path: 'editar-plan',
     loadComponent: () =>
       import('./features/planes/pages/editar-plan/editar-plan').then((m) => m.EditarPlan),
     canActivate: [authGuard],
-    data: { role: 'ADMIN' },
+    data: { role: 'ENTRENADOR' },
   },
   {
     path: 'ver-plan',
     loadComponent: () =>
       import('./features/planes/pages/ver-plan/ver-plan').then((m) => m.VerPlan),
     canActivate: [authGuard],
-    data: { role: 'ADMIN' },
+    data: { role: 'ENTRENADOR' },
   },
 
   // Rutas exclusivas para CLIENTE

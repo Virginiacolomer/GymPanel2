@@ -44,6 +44,15 @@ const CLIENTES_MOCK: ClienteItem[] = [
     estado: 'baja',
     dias_semana: 3,
   },
+  {
+    id: 13,
+    nombre: 'Sofía',
+    apellido: 'SinDias',
+    dni: '33444555',
+    email: 'sofia@gym.test',
+    estado: 'activo',
+    dias_semana: null,
+  },
 ];
 
 const EJERCICIOS_MOCK: CatalogoEjercicio[] = [
@@ -143,7 +152,7 @@ describe('CrearPlan (HU-006 / CU6)', () => {
     expect(ejercicioServiceMock.listarCatalogo).toHaveBeenCalled();
 
     const idsActivos = component.clientesActivos().map((c) => c.id);
-    expect(idsActivos).toEqual([10, 11]);
+    expect(idsActivos).toEqual([10, 11, 13]);
     expect(idsActivos).not.toContain(12);
 
     const textoDom = fixture.nativeElement.textContent as string;
@@ -255,6 +264,26 @@ describe('CrearPlan (HU-006 / CU6)', () => {
     expect(formComp.maxDiasPermitidos()).toBe(3);
     expect(formComp.diasArray.length).toBe(3);
     expect(formComp.avisoRecorteDias()).toContain('3 días por semana');
+  });
+
+  it('CA-006.3 (DT-16): informa cuando el cliente activo no tiene dias_semana cargados sin imponer un tope fijo de 5 días', () => {
+    const formComp = getFormulario();
+
+    formComp.onClienteChange('13');
+    fixture.detectChanges();
+
+    expect(formComp.clienteSinDiasCargados()).toBe(true);
+    expect(formComp.limiteDiasCliente()).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain(
+      'Este cliente no tiene días por semana cargados',
+    );
+    expect(fixture.nativeElement.textContent).not.toContain('1 / 5 días');
+
+    // No bloquea en 5 días si el cliente no tiene tope cargado (hasta 7 días de la semana)
+    for (let i = 0; i < 5; i += 1) {
+      formComp.agregarDia();
+    }
+    expect(formComp.diasArray.length).toBe(6);
   });
 
   it('CA-006.4 (R6, E5): evita duplicar ejercicios entre días filtrando opciones disponibles', () => {

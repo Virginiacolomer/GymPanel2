@@ -10,6 +10,7 @@ export interface RegisterUserRequest {
   apellido: string;
   dni: string;
   password: string;
+  dias_semana?: 3 | 5;
 }
 
 export interface LoginRequest {

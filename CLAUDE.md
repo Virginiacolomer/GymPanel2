@@ -28,7 +28,7 @@ npm run test:e2e             # e2e tests (test/*.e2e-spec.ts) against DATABASE_U
 npm run migration:run        # apply pending migrations (the app also runs them on startup)
 npm run migration:show
 npm run migration:generate -- src/database/migrations/<Name>   # diff entities vs DB
-npm run seed                 # creates the initial ADMIN from SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD
+npm run seed                 # creates the initial ENTRENADOR from SEED_ENTRENADOR_EMAIL / SEED_ENTRENADOR_PASSWORD
 npm run load:test:all        # health + root + login load test (scripts/load-test.mjs)
 ```
 

@@ -17,7 +17,7 @@ describe('Sesiones de entrenamiento - CU8 (e2e)', () => {
     app = await createTestApp();
     fx = new Fixtures(app);
     dataSource = app.get(DataSource);
-    adminToken = await fx.adminToken();
+    adminToken = await fx.entrenadorToken();
 
     const grupo = await fx.createGrupo(adminToken);
     ejercicioDia1A = await fx.createEjercicio(adminToken, grupo.id);

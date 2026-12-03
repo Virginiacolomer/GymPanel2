@@ -96,7 +96,7 @@
                   [attr.aria-selected]="clienteIdActual() === cliente.id"
                   (click)="seleccionarCliente(cliente.id)"
                 >
-                  <span class="dropdown-item-nombre">{{ cliente.nombre }} {{ cliente.apellido }}<span class="sr-only"> ({{ cliente.dias_semana ? cliente.dias_semana + ' días/semana' : 'sin tope de días' }})</span></span>
+                  <span class="dropdown-item-nombre">{{ cliente.nombre }} {{ cliente.apellido }}<span class="sr-only"> ({{ cliente.dias_semana ? cliente.dias_semana + ' días/semana' : 'sin días cargados' }})</span></span>
                   <span class="cliente-badge" aria-hidden="true">{{ badgeDiasCliente(cliente) }}</span>
                 </button>
               } @empty {
@@ -110,13 +110,22 @@
           <span class="campo-error" role="alert">Seleccioná un cliente en estado ACTIVO.</span>
         }
         @if (clienteActual(); as cliente) {
-          <p class="campo-hint">
-            @if (cliente.dias_semana) {
+          @if (cliente.dias_semana) {
+            <p class="campo-hint">
               Tope del cliente: <strong>{{ cliente.dias_semana }} días por semana</strong>.
-            } @else {
-              Sin tope configurado (máximo sugerido: {{ maxDiasPermitidos() }} días).
-            }
-          </p>
+            </p>
+          } @else {
+            <div class="alerta alerta-info alerta-compacta" role="status">
+              <svg class="alerta-icono" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="10" cy="10" r="8.25" stroke="currentColor" stroke-width="1.5" />
+                <path d="M10 9v4.5M10 6.25h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+              <span>
+                <strong>Este cliente no tiene días por semana cargados.</strong> Podés configurar
+                los días del plan libremente (hasta 7 días de la semana).
+              </span>
+            </div>
+          }
         }
       </div>
 
@@ -182,7 +191,11 @@
         <div class="dias-titulo-grupo">
           <h2>Días del plan</h2>
           <span class="dias-pill" aria-label="Cantidad de días configurados">
-            {{ diasArray.length }} / {{ maxDiasPermitidos() }} días
+            @if (limiteDiasCliente(); as tope) {
+              {{ diasArray.length }} / {{ tope }} días
+            } @else {
+              {{ diasArray.length }} {{ diasArray.length === 1 ? 'día' : 'días' }}
+            }
           </span>
         </div>
       </div>

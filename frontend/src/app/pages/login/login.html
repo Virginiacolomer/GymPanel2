@@ -33,15 +33,15 @@
             class="primary-action" 
 
           >
-            {{ loading ? 'Iniciando sesión...' : 'Iniciar sesión' }}
+            {{ loading() ? 'Iniciando sesión...' : 'Iniciar sesión' }}
           </button>
 
-          @if (errorMessage) {
-            <p class="feedback-error">{{ errorMessage }}</p>
+          @if (errorMessage()) {
+            <p class="feedback-error">{{ errorMessage() }}</p>
           }
 
-          @if (successMessage) {
-            <p class="feedback-success">{{ successMessage }}</p>
+          @if (successMessage()) {
+            <p class="feedback-success">{{ successMessage() }}</p>
           }
 
           <a class="secondary-link" routerLink="/register">Todavía no tengo cuenta</a>

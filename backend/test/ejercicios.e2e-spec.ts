@@ -17,7 +17,7 @@ describe('Ejercicios y grupos musculares (e2e)', () => {
   beforeAll(async () => {
     app = await createTestApp();
     fx = new Fixtures(app);
-    adminToken = await fx.adminToken();
+    adminToken = await fx.entrenadorToken();
     const cliente = await fx.createCliente('activo');
     clienteToken = await fx.login(cliente.email);
   });

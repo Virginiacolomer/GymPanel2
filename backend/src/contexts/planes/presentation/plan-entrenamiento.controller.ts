@@ -45,14 +45,14 @@ export class PlanEntrenamientoController {
   ) {}
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ENTRENADOR)
   @Post()
   create(@Body() createPlanEntrenamientoDto: CreatePlanEntrenamientoDto) {
     return this.crearPlan.ejecutar(createPlanEntrenamientoDto);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ENTRENADOR)
   @Get()
   async findAll() {
     const planes = await this.listarPlanesPredeterminados.ejecutar();
@@ -75,7 +75,7 @@ export class PlanEntrenamientoController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ENTRENADOR)
   @Get('usuario/:userId')
   async findByUserId(@Param('userId') userId: string) {
     const { plan } = await this.consultarPlanDeUsuario.deUsuario(+userId);
@@ -83,14 +83,14 @@ export class PlanEntrenamientoController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ENTRENADOR)
   @Get(':id')
   async findOne(@Param('id') id: string) {
     return aRespuestaDePlan(await this.consultarPlan.ejecutar(+id));
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ENTRENADOR)
   @Patch('usuario/:userId/asignar/:planId')
   assignPlanToUser(
     @Param('userId') userId: string,
@@ -102,7 +102,7 @@ export class PlanEntrenamientoController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ENTRENADOR)
   @Patch('usuario/:userId/editar')
   updatePlanForUser(
     @Param('userId') userId: string,
@@ -115,7 +115,7 @@ export class PlanEntrenamientoController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ENTRENADOR)
   @Patch(':id')
   async update(
     @Param('id') id: string,
@@ -129,7 +129,7 @@ export class PlanEntrenamientoController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ENTRENADOR)
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.eliminarPlan.ejecutar(+id);

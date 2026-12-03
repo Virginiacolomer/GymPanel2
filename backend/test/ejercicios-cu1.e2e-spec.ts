@@ -24,7 +24,7 @@ describe('Consultar catalogo de ejercicios, CU1 (e2e)', () => {
   beforeAll(async () => {
     app = await createTestApp();
     fx = new Fixtures(app);
-    adminToken = await fx.adminToken();
+    adminToken = await fx.entrenadorToken();
     const cliente = await fx.createCliente('activo');
     clienteToken = await fx.login(cliente.email);
 

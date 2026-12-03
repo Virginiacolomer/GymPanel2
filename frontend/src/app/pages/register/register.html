@@ -2,79 +2,20 @@
   <main class="page-with-compact-header">
     <app-page-header-compact backHref="/"></app-page-header-compact>
     <section class="page-body">
-      <div class="register-shell">
-        <h1>Registrate</h1>
-
-        <form class="register-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-          <label class="sr-only" for="register-email">Correo electronico</label>
-          <input
-            id="register-email"
-            type="email"
-            placeholder="correo electronico"
-            autocomplete="email"
-            formControlName="email"
-          />
-
-          <label class="sr-only" for="register-name">Nombre</label>
-          <input
-            id="register-name"
-            type="text"
-            placeholder="nombre"
-            autocomplete="given-name"
-            formControlName="nombre"
-          />
-
-          <label class="sr-only" for="register-lastname">Apellido</label>
-          <input
-            id="register-lastname"
-            type="text"
-            placeholder="apellido"
-            autocomplete="family-name"
-            formControlName="apellido"
-          />
-
-          <label class="sr-only" for="register-dni">DNI</label>
-          <input
-            id="register-dni"
-            type="text"
-            placeholder="dni"
-            autocomplete="off"
-            formControlName="dni"
-          />
-
-          <label class="sr-only" for="register-password">Contraseña</label>
-          <input
-            id="register-password"
-            type="password"
-            placeholder="contraseña"
-            autocomplete="new-password"
-            formControlName="password"
-          />
-
-          <label class="sr-only" for="register-password-confirm">Repeti tu contraseña</label>
-          <input
-            id="register-password-confirm"
-            type="password"
-            placeholder="repeti tu contraseña"
-            autocomplete="new-password"
-            formControlName="passwordConfirm"
-          />
-
-          <button type="submit" class="primary-action" [disabled]="loading">
-            {{ loading ? 'Creando cuenta...' : 'Crear cuenta' }}
-          </button>
-
-          @if (errorMessage) {
-            <p class="feedback feedback-error">{{ errorMessage }}</p>
-          }
-
-          @if (successMessage) {
-            <p class="feedback feedback-success">{{ successMessage }}</p>
-          }
-
-          <a class="secondary-link" routerLink="/login">Ya tengo cuenta</a>
-        </form>
-      </div>
+      <app-formulario-datos-personales
+        [form]="form"
+        titulo="Registrate"
+        idPrefix="register"
+        submitLabel="Crear cuenta"
+        loadingLabel="Creando cuenta..."
+        [loading]="loading()"
+        [errorMessage]="errorMessage()"
+        [successMessage]="successMessage()"
+        [mostrarDiasSemana]="true"
+        (enviar)="onSubmit()"
+      >
+        <a class="secondary-link" routerLink="/login">Ya tengo cuenta</a>
+      </app-formulario-datos-personales>
     </section>
   </main>
 </app-page-bg>

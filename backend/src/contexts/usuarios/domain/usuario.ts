@@ -1,3 +1,4 @@
+import { ReglaDeNegocioError } from '../../../shared/domain/domain-error';
 import { Entity } from '../../../shared/domain/entity';
 import { Email } from './value-objects/email.vo';
 import { EstadoUsuario, UserStatus } from './value-objects/estado-usuario.vo';
@@ -7,6 +8,8 @@ import {
 } from './errores-usuario';
 import { Rol } from './value-objects/rol.vo';
 import { DiasPorSemana } from './value-objects/dias-por-semana.vo';
+import { NombrePersona } from './value-objects/nombre-persona.vo';
+import { Dni } from './value-objects/dni.vo';
 
 export interface UsuarioCrearProps {
   nombre: string;
@@ -18,6 +21,14 @@ export interface UsuarioCrearProps {
   estado?: EstadoUsuario;
   planEntrenamientoId?: number | null;
   diasPorSemana?: DiasPorSemana | null;
+}
+
+export interface UsuarioEntrenadorCrearProps {
+  nombre: string;
+  apellido: string;
+  dni: string;
+  email: Email;
+  passwordHash: string;
 }
 
 export interface UsuarioReconstituirProps {
@@ -59,17 +70,42 @@ export class Usuario extends Entity<number> {
   }
 
   static nuevo(props: UsuarioCrearProps): Usuario {
+    const nombre = NombrePersona.crear(props.nombre, 'nombre');
+    const apellido = NombrePersona.crear(props.apellido, 'apellido');
+    const dni = Dni.crear(props.dni);
+
     return new Usuario({
       id: 0,
-      nombre: props.nombre,
-      apellido: props.apellido,
-      dni: props.dni,
+      nombre: nombre.valor,
+      apellido: apellido.valor,
+      dni: dni.valor,
       email: props.email,
       passwordHash: props.passwordHash,
       rol: props.rol ?? Rol.cliente(),
       estado: props.estado ?? EstadoUsuario.creado(),
       planEntrenamientoId: props.planEntrenamientoId ?? null,
       diasPorSemana: props.diasPorSemana ?? null,
+    });
+  }
+
+  // CU5 / R2: un entrenador registrado por otro entrenador nace con rol
+  // ENTRENADOR directamente en estado ACTIVO y sin plan ni dias por semana.
+  static nuevoEntrenador(props: UsuarioEntrenadorCrearProps): Usuario {
+    const nombre = NombrePersona.crear(props.nombre, 'nombre');
+    const apellido = NombrePersona.crear(props.apellido, 'apellido');
+    const dni = Dni.crear(props.dni);
+
+    return new Usuario({
+      id: 0,
+      nombre: nombre.valor,
+      apellido: apellido.valor,
+      dni: dni.valor,
+      email: props.email,
+      passwordHash: props.passwordHash,
+      rol: Rol.entrenador(),
+      estado: EstadoUsuario.activo(),
+      planEntrenamientoId: null,
+      diasPorSemana: null,
     });
   }
 
@@ -157,6 +193,11 @@ export class Usuario extends Entity<number> {
   }
 
   asignarPlan(planId: number): void {
+    if (!this._estado.esActivo()) {
+      throw new ReglaDeNegocioError(
+        'Solo se puede asignar un plan a un cliente activo.',
+      );
+    }
     this._planEntrenamientoId = planId;
   }
 

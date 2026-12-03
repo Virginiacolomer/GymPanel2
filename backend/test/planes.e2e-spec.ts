@@ -12,7 +12,7 @@ describe('Planes de entrenamiento (e2e)', () => {
   beforeAll(async () => {
     app = await createTestApp();
     fx = new Fixtures(app);
-    adminToken = await fx.adminToken();
+    adminToken = await fx.entrenadorToken();
     const grupo = await fx.createGrupo(adminToken);
     ejercicioId = (await fx.createEjercicio(adminToken, grupo.id)).id;
   });

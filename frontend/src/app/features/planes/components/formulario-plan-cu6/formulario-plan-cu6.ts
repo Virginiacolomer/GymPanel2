@@ -82,7 +82,7 @@ function normalizarTexto(texto: string): string {
     .trim();
 }
 
-const DEFAULT_MAX_DIAS = 5;
+const MAX_DIAS_SEMANA = 7;
 
 @Component({
   selector: 'app-formulario-plan-cu6',
@@ -158,9 +158,17 @@ export class FormularioPlanCu6Component {
     });
   });
 
-  readonly maxDiasPermitidos = computed<number>(() => {
+  readonly limiteDiasCliente = computed<number | null>(() => {
     const diasSemana = this.clienteActual()?.dias_semana;
-    return typeof diasSemana === 'number' && diasSemana > 0 ? diasSemana : DEFAULT_MAX_DIAS;
+    return typeof diasSemana === 'number' && diasSemana > 0 ? diasSemana : null;
+  });
+
+  readonly clienteSinDiasCargados = computed<boolean>(() => {
+    return this.clienteActual() !== null && this.limiteDiasCliente() === null;
+  });
+
+  readonly maxDiasPermitidos = computed<number>(() => {
+    return this.limiteDiasCliente() ?? MAX_DIAS_SEMANA;
   });
 
   readonly ejerciciosPorId = computed<Map<number, CatalogoEjercicio>>(() => {
@@ -298,9 +306,9 @@ export class FormularioPlanCu6Component {
     const tope =
       typeof cliente?.dias_semana === 'number' && cliente.dias_semana > 0
         ? cliente.dias_semana
-        : DEFAULT_MAX_DIAS;
+        : null;
 
-    if (this.diasArray.length > tope) {
+    if (tope !== null && this.diasArray.length > tope) {
       while (this.diasArray.length > tope) {
         this.diasArray.removeAt(this.diasArray.length - 1);
       }
@@ -478,7 +486,7 @@ export class FormularioPlanCu6Component {
   badgeDiasCliente(cliente: ClienteItem): string {
     return typeof cliente.dias_semana === 'number' && cliente.dias_semana > 0
       ? `${cliente.dias_semana} días`
-      : 'Sin tope';
+      : 'Sin días cargados';
   }
 
   etiquetaCliente(cliente: ClienteItem): string {
@@ -486,7 +494,7 @@ export class FormularioPlanCu6Component {
     const dias =
       typeof cliente.dias_semana === 'number' && cliente.dias_semana > 0
         ? `${cliente.dias_semana} días/semana`
-        : 'sin tope de días';
+        : 'sin días cargados';
     return `${nombreCompleto} (${dias})`;
   }
 

@@ -57,7 +57,7 @@ Criterio de `AGENTS.md` sección 10: el KR mide un **resultado** (outcome), no u
   # backend levantado contra una base de PRUEBA
   API_URL=http://localhost:3100 LOAD_CONCURRENCY=50 LOAD_DURATION_SEC=20 npm run load:test:login
   LOAD_TOKEN_CLIENTE=... npm run load:test:plan-mio
-  LOAD_TOKEN_ADMIN=... LOAD_CLIENTE_ID=... LOAD_EJERCICIO_IDS=1,2,3,4,5 LOAD_CONCURRENCY=20 npm run load:test:planes-crear
+  LOAD_TOKEN_ENTRENADOR=... LOAD_CLIENTE_ID=... LOAD_EJERCICIO_IDS=1,2,3,4,5 LOAD_CONCURRENCY=20 npm run load:test:planes-crear
   ```
 
 **Resultados**

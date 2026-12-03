@@ -21,7 +21,9 @@ export class ContrasenaIncorrectaError extends NoAutorizadoError {
 
 export class CuentaNoActivaError extends ProhibidoError {
   constructor() {
-    super('Espera que tu entrenador habilite tu cuenta!');
+    super(
+      'Usuario pendiente de activación por un entrenador, consultar personalmente en el gimnasio',
+    );
   }
 }
 
