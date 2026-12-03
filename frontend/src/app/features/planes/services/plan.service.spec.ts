@@ -162,4 +162,16 @@ describe('PlanService - CU6 y CU7', () => {
     );
     expect(extraerMensajeErrorBackend(errSinBody, 'Error genérico')).toBe('Error genérico');
   });
+
+  it('CA-007.1: resolverDescripcionEjercicio prioriza la descripcion real del backend y usa fallback normalizado si falta', () => {
+    expect(
+      service.resolverDescripcionEjercicio('DOMINADAS', 'Descripción personalizada del entrenador'),
+    ).toBe('Descripción personalizada del entrenador');
+
+    expect(service.resolverDescripcionEjercicio('ELEVACIÓN DE TALONES', null)).toBe(
+      'Extensión de tobillo con pausa arriba para fortalecer gemelos.',
+    );
+
+    expect(service.resolverDescripcionEjercicio('EJERCICIO DESCONOCIDO', undefined)).toBeNull();
+  });
 });

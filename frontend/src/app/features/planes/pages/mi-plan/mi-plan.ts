@@ -20,7 +20,7 @@ import {
   UserPlanResponse,
   extraerMensajeErrorBackend,
 } from '../../models/plan.model';
-import { PlanService } from '../../services/plan.service';
+import { PlanService, resolverDescripcionEjercicio } from '../../services/plan.service';
 
 interface CurrentPlanUser {
   nombre: string;
@@ -345,7 +345,12 @@ export class MiPlan implements OnInit {
       for (const ejercicio of grupo.ejercicios) {
         this.exerciseNameById.set(ejercicio.id, ejercicio.nombre);
         this.exerciseImageById.set(ejercicio.id, ejercicio.imagenUrl ?? null);
-        this.exerciseDescById.set(ejercicio.id, ejercicio.descripcion ?? null);
+        const descripcion =
+          this.planService.resolverDescripcionEjercicio?.(
+            ejercicio.nombre,
+            ejercicio.descripcion,
+          ) ?? resolverDescripcionEjercicio(ejercicio.nombre, ejercicio.descripcion);
+        this.exerciseDescById.set(ejercicio.id, descripcion);
       }
     }
   }
