@@ -17,7 +17,7 @@
                 <thead>
                     <tr>
                         <th>Ejercicio</th>
-                        <th>Series y repeticiones</th>
+                        <th>{{ editable() ? 'Series y repeticiones' : 'Prescripción (series, reps y Carga en kg)' }}</th>
                         @if (editable() && allowAddRemove()) {
                         <th class="remove-head"></th>
                         }
@@ -55,7 +55,12 @@
                                 <app-zoomable-image [src]="row.imagenUrl" [alt]="row.exercise"
                                     class="exercise-row-thumb"></app-zoomable-image>
                                 }
-                                {{ row.exercise }}
+                                <span>
+                                    {{ row.exercise }}
+                                    @if (row.descripcion) {
+                                    <small class="exercise-row-desc">{{ row.descripcion }}</small>
+                                    }
+                                </span>
                             </span>
                         </td>
                         <td>{{ row.workload }}</td>

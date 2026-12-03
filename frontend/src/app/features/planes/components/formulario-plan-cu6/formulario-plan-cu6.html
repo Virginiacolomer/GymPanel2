@@ -1,0 +1,539 @@
+<form
+  class="plan-form"
+  [formGroup]="form"
+  (ngSubmit)="solicitarEnvio()"
+  novalidate
+>
+  @if (errorBackend()) {
+    <div class="alerta alerta-error" role="alert">
+      <svg class="alerta-icono" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <circle cx="10" cy="10" r="8.25" stroke="currentColor" stroke-width="1.6" />
+        <path d="M10 6v4.5M10 13.75h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <span>{{ errorBackend() }}</span>
+    </div>
+  }
+
+  <div class="plan-columns">
+    <!-- Columna izquierda: Cliente (dropdown custom dark con buscador) y datos generales -->
+    <section class="panel-seccion panel-datos" aria-label="Datos generales del plan">
+      <div class="panel-header">
+        <h2>Datos del plan</h2>
+      </div>
+
+      <div class="campo">
+        <label id="plan-cliente-label" for="plan-cliente-trigger">Cliente activo</label>
+
+        <div class="cliente-dropdown" [class.dropdown-abierto]="clienteDropdownAbierto()">
+          <button
+            id="plan-cliente-trigger"
+            type="button"
+            class="dropdown-trigger"
+            role="combobox"
+            aria-haspopup="listbox"
+            aria-controls="plan-cliente-listbox"
+            [attr.aria-expanded]="clienteDropdownAbierto()"
+            [attr.aria-labelledby]="'plan-cliente-label'"
+            [disabled]="cargandoDatos() || guardando()"
+            (click)="toggleClienteDropdown()"
+          >
+            @if (clienteActual(); as seleccionado) {
+              <span class="trigger-valor">
+                <span class="trigger-nombre">{{ seleccionado.nombre }} {{ seleccionado.apellido }}</span>
+                <span class="cliente-badge">{{ badgeDiasCliente(seleccionado) }}</span>
+              </span>
+            } @else {
+              <span class="trigger-placeholder">Seleccioná un cliente activo...</span>
+            }
+            <svg
+              class="trigger-chevron"
+              [class.chevron-rotado]="clienteDropdownAbierto()"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 6l4 4 4-4"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+
+          <div
+            class="dropdown-menu"
+            [hidden]="!clienteDropdownAbierto()"
+          >
+            <div class="dropdown-search-wrap">
+              <svg class="search-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5" />
+                <path d="M12.2 12.2L16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+              <input
+                type="text"
+                class="dropdown-search-input"
+                placeholder="Buscar cliente por nombre o apellido..."
+                aria-label="Buscar cliente activo"
+                [value]="busquedaCliente()"
+                (input)="onBusquedaClienteInput($any($event.target).value)"
+              />
+            </div>
+
+            <div
+              id="plan-cliente-listbox"
+              class="dropdown-list"
+              role="listbox"
+              aria-label="Lista de clientes activos"
+            >
+              @for (cliente of clientesFiltrados(); track cliente.id) {
+                <button
+                  type="button"
+                  role="option"
+                  class="dropdown-item"
+                  [class.dropdown-item-selected]="clienteIdActual() === cliente.id"
+                  [attr.aria-selected]="clienteIdActual() === cliente.id"
+                  (click)="seleccionarCliente(cliente.id)"
+                >
+                  <span class="dropdown-item-nombre">{{ cliente.nombre }} {{ cliente.apellido }}<span class="sr-only"> ({{ cliente.dias_semana ? cliente.dias_semana + ' días/semana' : 'sin tope de días' }})</span></span>
+                  <span class="cliente-badge" aria-hidden="true">{{ badgeDiasCliente(cliente) }}</span>
+                </button>
+              } @empty {
+                <div class="dropdown-empty">No se encontraron clientes activos.</div>
+              }
+            </div>
+          </div>
+        </div>
+
+        @if (form.controls.cliente_id.invalid && (form.controls.cliente_id.touched || intentoEnvio())) {
+          <span class="campo-error" role="alert">Seleccioná un cliente en estado ACTIVO.</span>
+        }
+        @if (clienteActual(); as cliente) {
+          <p class="campo-hint">
+            @if (cliente.dias_semana) {
+              Tope del cliente: <strong>{{ cliente.dias_semana }} días por semana</strong>.
+            } @else {
+              Sin tope configurado (máximo sugerido: {{ maxDiasPermitidos() }} días).
+            }
+          </p>
+        }
+      </div>
+
+      @if (verificandoPlanVigente()) {
+        <div class="alerta alerta-info alerta-compacta" role="status">
+          <span>Verificando plan vigente del cliente...</span>
+        </div>
+      }
+
+      @if (planVigenteActual(); as vigente) {
+        <div class="alerta alerta-warning alerta-compacta" role="status">
+          <svg class="alerta-icono" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path
+              d="M10 2.75L18 16.5H2L10 2.75Z"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+            <path d="M10 8v3.75M10 14.25h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <span>
+            Este cliente ya tiene el plan vigente «{{ vigente.nombre }}». Al guardar, pasará a
+            estado <strong>REEMPLAZADO</strong> y el nuevo quedará <strong>VIGENTE</strong>.
+          </span>
+        </div>
+      }
+
+      @if (avisoRecorteDias()) {
+        <div class="alerta alerta-info alerta-compacta" role="status">
+          <span>{{ avisoRecorteDias() }}</span>
+        </div>
+      }
+
+      <div class="campo">
+        <label for="plan-nombre">Nombre del plan</label>
+        <input
+          id="plan-nombre"
+          type="text"
+          formControlName="nombre"
+          placeholder="Ej: Hipertrofia 5 días"
+          maxlength="120"
+        />
+        @if (form.controls.nombre.invalid && (form.controls.nombre.touched || intentoEnvio())) {
+          <span class="campo-error" role="alert">Ingresá un nombre para el plan.</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="plan-descripcion">Descripción <span class="label-opcional">(opcional)</span></label>
+        <textarea
+          id="plan-descripcion"
+          rows="3"
+          formControlName="descripcion"
+          placeholder="Objetivo general, foco semanal o aclaraciones para el alumno..."
+          maxlength="500"
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- Columna derecha: Días en pestañas + buscador directo de ejercicios -->
+    <section class="panel-seccion panel-dias" aria-label="Días y ejercicios planificados">
+      <div class="dias-header">
+        <div class="dias-titulo-grupo">
+          <h2>Días del plan</h2>
+          <span class="dias-pill" aria-label="Cantidad de días configurados">
+            {{ diasArray.length }} / {{ maxDiasPermitidos() }} días
+          </span>
+        </div>
+      </div>
+
+      <!-- Barra de pestañas de días + botón agregar día -->
+      <div class="dias-tabs-bar" role="tablist" aria-label="Seleccionar día del plan">
+        @for (diaGroup of diasArray.controls; track diaGroup; let diaIndex = $index) {
+          <button
+            type="button"
+            role="tab"
+            class="dia-tab"
+            [id]="'tab-dia-' + diaIndex"
+            [class.dia-tab-activo]="diaActivoIndex() === diaIndex"
+            [class.dia-tab-error]="diaTieneErrores(diaIndex)"
+            [attr.aria-selected]="diaActivoIndex() === diaIndex"
+            [attr.aria-controls]="'panel-dia-' + diaIndex"
+            (click)="seleccionarDia(diaIndex)"
+          >
+            <span>Día {{ diaIndex + 1 }}</span>
+            @if (diaTieneErrores(diaIndex)) {
+              <span class="tab-error-dot" aria-hidden="true"></span>
+            }
+          </button>
+        }
+
+        <button
+          type="button"
+          class="btn-agregar-dia"
+          [disabled]="diasArray.length >= maxDiasPermitidos() || guardando()"
+          (click)="agregarDia()"
+        >
+          + Agregar día
+        </button>
+      </div>
+
+      <!-- Buscador desplegable directo para agregar ejercicios al día activo -->
+      <div class="ejercicio-picker" [class.dropdown-abierto]="ejercicioDropdownAbierto()">
+        <label class="sr-only" for="buscar-ejercicio-dia">
+          Buscar y agregar ejercicio al Día {{ diaActivoIndex() + 1 }}
+        </label>
+        <div class="picker-input-wrap">
+          <svg class="search-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5" />
+            <path d="M12.2 12.2L16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <input
+            id="buscar-ejercicio-dia"
+            type="text"
+            class="picker-search-input"
+            role="combobox"
+            autocomplete="off"
+            aria-autocomplete="list"
+            aria-controls="ejercicios-picker-listbox"
+            [attr.aria-expanded]="ejercicioDropdownAbierto()"
+            [disabled]="guardando() || cargandoDatos()"
+            [value]="busquedaEjercicio()"
+            [placeholder]="'Buscar y agregar ejercicio al Día ' + (diaActivoIndex() + 1) + '...'"
+            (focus)="abrirEjercicioDropdown()"
+            (click)="abrirEjercicioDropdown()"
+            (input)="onBusquedaEjercicioInput($any($event.target).value)"
+          />
+          @if (busquedaEjercicio()) {
+            <button
+              type="button"
+              class="picker-clear-btn"
+              aria-label="Limpiar búsqueda de ejercicio"
+              (click)="onBusquedaEjercicioInput('')"
+            >
+              ✕
+            </button>
+          }
+        </div>
+
+        <div
+          id="ejercicios-picker-listbox"
+          class="dropdown-menu picker-menu"
+          role="listbox"
+          aria-label="Catálogo de ejercicios disponibles"
+          [hidden]="!ejercicioDropdownAbierto()"
+        >
+          <div class="dropdown-list picker-list">
+            @for (opcion of opcionesEjercicioPicker(); track opcion.ejercicio.id) {
+              <button
+                type="button"
+                role="option"
+                class="picker-item"
+                [class.picker-item-disabled]="opcion.yaIncluido"
+                [disabled]="opcion.yaIncluido || guardando()"
+                [attr.aria-disabled]="opcion.yaIncluido"
+                (click)="agregarEjercicioDesdePicker(diaActivoIndex(), opcion.ejercicio)"
+              >
+                @if (opcion.ejercicio.imagenUrl) {
+                  <img
+                    class="picker-item-thumb"
+                    [src]="opcion.ejercicio.imagenUrl"
+                    [alt]="formatearNombreEjercicio(opcion.ejercicio.nombre)"
+                    loading="lazy"
+                  />
+                } @else {
+                  <span class="picker-item-thumb-placeholder" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path
+                        d="M4.5 7.5v5M15.5 7.5v5M2.5 8.75v2.5M17.5 8.75v2.5M4.5 10h11"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </span>
+                }
+                <span class="picker-item-nombre">
+                  {{ formatearNombreEjercicio(opcion.ejercicio.nombre) }}
+                </span>
+                @if (opcion.yaIncluido) {
+                  <span class="picker-item-tag">Ya incluido en el plan</span>
+                } @else {
+                  <span class="picker-item-add">+ Agregar</span>
+                }
+              </button>
+            } @empty {
+              <div class="dropdown-empty">No hay ejercicios que coincidan con la búsqueda.</div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="dias-lista" formArrayName="dias">
+        @for (diaGroup of diasArray.controls; track diaGroup; let diaIndex = $index) {
+          <article
+            class="dia-panel"
+            role="tabpanel"
+            [id]="'panel-dia-' + diaIndex"
+            [attr.aria-labelledby]="'tab-dia-' + diaIndex"
+            [hidden]="diaActivoIndex() !== diaIndex"
+            [formGroupName]="diaIndex"
+          >
+            <header class="dia-panel-header">
+              <div class="dia-panel-titulo">
+                <h3>Día {{ diaIndex + 1 }}</h3>
+                <span class="dia-ejercicios-count">
+                  {{ cantidadEjerciciosAsignados(diaIndex) }}
+                  {{ cantidadEjerciciosAsignados(diaIndex) === 1 ? 'ejercicio' : 'ejercicios' }}
+                </span>
+              </div>
+
+              @if (diasArray.length > 1) {
+                <button
+                  type="button"
+                  class="btn-quitar-dia"
+                  [disabled]="guardando()"
+                  (click)="quitarDia(diaIndex)"
+                >
+                  Quitar día {{ diaIndex + 1 }}
+                </button>
+              }
+            </header>
+
+            <!-- Encabezado de columnas compacto (conserva término ubicuo Carga (kg) visible) -->
+            <div class="ejercicios-grid-head" aria-hidden="true">
+              <span></span>
+              <span>Ejercicio</span>
+              <span class="head-num">Series</span>
+              <span class="head-num">Repeticiones</span>
+              <span class="head-num">Carga (kg)</span>
+              <span></span>
+            </div>
+
+            <div class="ejercicios-lista" formArrayName="ejercicios">
+              @for (ejGroup of ejerciciosDeDia(diaIndex).controls; track ejGroup; let ejIndex = $index) {
+                @if (ejGroup.controls.ejercicio_id.value !== null) {
+                  <div class="ejercicio-fila" [formGroupName]="ejIndex">
+                    <!-- Col 1: Miniatura 36x36 o placeholder -->
+                    <div class="ejercicio-media">
+                      @if (imagenEjercicioSeleccionado(diaIndex, ejIndex); as imgUrl) {
+                        <app-zoomable-image
+                          [src]="imgUrl"
+                          [alt]="nombreEjercicioSeleccionado(diaIndex, ejIndex)"
+                          class="ejercicio-thumb"
+                        ></app-zoomable-image>
+                      } @else {
+                        <span class="ejercicio-thumb-placeholder" aria-hidden="true">
+                          <svg viewBox="0 0 20 20" fill="none">
+                            <path
+                              d="M4.5 7.5v5M15.5 7.5v5M2.5 8.75v2.5M17.5 8.75v2.5M4.5 10h11"
+                              stroke="currentColor"
+                              stroke-width="1.5"
+                              stroke-linecap="round"
+                            />
+                          </svg>
+                        </span>
+                      }
+                    </div>
+
+                    <!-- Col 2: Nombre del ejercicio seleccionado -->
+                    <div class="ejercicio-nombre-col">
+                      <span class="ejercicio-nombre-texto">
+                        {{ nombreEjercicioSeleccionado(diaIndex, ejIndex) }}
+                      </span>
+                    </div>
+
+                    <!-- Col 3: Series -->
+                    <div class="campo-inline campo-num">
+                      <label class="label-mobile" [attr.for]="'series-' + diaIndex + '-' + ejIndex">Series</label>
+                      <input
+                        [id]="'series-' + diaIndex + '-' + ejIndex"
+                        type="number"
+                        inputmode="numeric"
+                        min="1"
+                        step="1"
+                        formControlName="series"
+                        aria-label="Series"
+                      />
+                    </div>
+
+                    <!-- Col 4: Repeticiones -->
+                    <div class="campo-inline campo-num">
+                      <label class="label-mobile" [attr.for]="'reps-' + diaIndex + '-' + ejIndex">Repeticiones</label>
+                      <input
+                        [id]="'reps-' + diaIndex + '-' + ejIndex"
+                        type="number"
+                        inputmode="numeric"
+                        min="1"
+                        step="1"
+                        formControlName="repeticiones"
+                        aria-label="Repeticiones"
+                      />
+                    </div>
+
+                    <!-- Col 5: Carga (kg) -->
+                    <div class="campo-inline campo-num">
+                      <label class="label-mobile" [attr.for]="'carga-' + diaIndex + '-' + ejIndex">Carga (kg)</label>
+                      <input
+                        [id]="'carga-' + diaIndex + '-' + ejIndex"
+                        type="number"
+                        inputmode="decimal"
+                        min="0"
+                        step="0.5"
+                        placeholder="Opc."
+                        formControlName="carga_kg"
+                        aria-label="Carga (kg)"
+                      />
+                    </div>
+
+                    <!-- Col 6: Quitar ejercicio minimalista -->
+                    <button
+                      type="button"
+                      class="btn-quitar-fila"
+                      [disabled]="guardando()"
+                      (click)="quitarEjercicio(diaIndex, ejIndex)"
+                      aria-label="Quitar ejercicio"
+                      title="Quitar ejercicio"
+                    >
+                      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path
+                          d="M4 4l8 8M12 4l-8 8"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </button>
+
+                    <!-- Errores de validación de la fila -->
+                    @if (
+                      (ejGroup.controls.series.invalid && (ejGroup.controls.series.touched || intentoEnvio())) ||
+                      (ejGroup.controls.repeticiones.invalid && (ejGroup.controls.repeticiones.touched || intentoEnvio())) ||
+                      (ejGroup.controls.carga_kg.invalid && (ejGroup.controls.carga_kg.touched || intentoEnvio()))
+                    ) {
+                      <div class="fila-errores" role="alert">
+                        @if (ejGroup.controls.series.invalid && (ejGroup.controls.series.touched || intentoEnvio())) {
+                          <span class="campo-error">Series: entero &gt; 0.</span>
+                        }
+                        @if (ejGroup.controls.repeticiones.invalid && (ejGroup.controls.repeticiones.touched || intentoEnvio())) {
+                          <span class="campo-error">Repeticiones: entero &gt; 0.</span>
+                        }
+                        @if (ejGroup.controls.carga_kg.invalid && (ejGroup.controls.carga_kg.touched || intentoEnvio())) {
+                          <span class="campo-error">Carga (kg): debe ser ≥ 0.</span>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+              }
+
+              @if (cantidadEjerciciosAsignados(diaIndex) === 0) {
+                <div class="dia-vacio-card">
+                  <p>Todavía no agregaste ejercicios al Día {{ diaIndex + 1 }}.</p>
+                  <span>Usá el buscador de arriba para seleccionar ejercicios del catálogo.</span>
+                  @if (diaTieneErrores(diaIndex)) {
+                    <span class="campo-error" role="alert">
+                      Agregá al menos un ejercicio del catálogo para este día.
+                    </span>
+                  }
+                </div>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  </div>
+
+  @if (esperandoConfirmacionReemplazo() && planVigenteActual(); as vigente) {
+    <div class="confirmacion-reemplazo" role="alertdialog" aria-label="Confirmar reemplazo de plan">
+      <div class="confirmacion-texto">
+        <svg class="alerta-icono" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path
+            d="M10 2.75L18 16.5H2L10 2.75Z"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          />
+          <path d="M10 8v3.75M10 14.25h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+        <p>
+          ¿Confirmás asignar el nuevo plan? El plan actual
+          <strong>«{{ vigente.nombre }}»</strong> pasará a estado <strong>REEMPLAZADO</strong>.
+        </p>
+      </div>
+      <div class="confirmacion-acciones">
+        <button
+          type="button"
+          class="btn-secundario"
+          [disabled]="guardando()"
+          (click)="cancelarReemplazo()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn-primario"
+          [disabled]="guardando()"
+          (click)="confirmarReemplazo()"
+        >
+          Confirmar y reemplazar
+        </button>
+      </div>
+    </div>
+  }
+
+  <div class="acciones-finales">
+    <button
+      type="submit"
+      class="btn-primario btn-submit"
+      [disabled]="guardando() || cargandoDatos() || verificandoPlanVigente()"
+    >
+      @if (guardando()) {
+        <span>Guardando plan...</span>
+      } @else {
+        <span>Guardar y asignar plan</span>
+      }
+    </button>
+  </div>
+</form>

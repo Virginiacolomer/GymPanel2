@@ -7,8 +7,8 @@
 | Responsable | Virginia (backend, Persona 4) y Elbi (frontend, Persona 5) |
 | Prioridad | Alta |
 | Puntos de historia | A definir en Planning Poker |
-| Estado | Backend terminado, en revisión (PR #8). Frontend: Elbi |
-| Rama | Backend: `feature/CU-06-planes-backend` (PR #8 a `develop`) |
+| Estado | Backend en `develop` · Frontend implementado (`feature/CU-06-07-planes-frontend`) |
+| Rama | Backend: `feature/CU-06-planes-backend` (PR #8 a `develop`) · Frontend: `feature/CU-06-07-planes-frontend` |
 
 ## Historia
 
@@ -72,17 +72,19 @@ Como **entrenador** quiero **armar un plan de entrenamiento organizado por días
 
 ## Trazabilidad
 
-Backend en la rama `feature/CU-06-planes-backend` (PR #8). Unitarios en `backend/src/contexts/planes/domain/` y `backend/src/contexts/planes/application/`; e2e en `backend/test/planes-cu6.e2e-spec.ts` y `backend/test/planes.e2e-spec.ts`. Se corren con `npm test` y `npm run test:e2e` (CI en cada PR). Frontend: lo completa Elbi.
+Backend en la rama `feature/CU-06-planes-backend` (PR #8). Unitarios en `backend/src/contexts/planes/domain/` y `backend/src/contexts/planes/application/`; e2e en `backend/test/planes-cu6.e2e-spec.ts` y `backend/test/planes.e2e-spec.ts`. Se corren con `npm test` y `npm run test:e2e` (CI en cada PR).
 
-| Criterio | Rama / Commit (backend) | Evidencia de testing |
+Frontend en la rama `feature/CU-06-07-planes-frontend` (ruta `/crear-plan`, componente `FormularioPlanCu6Component` + `CrearPlan` + `PlanService.crearYAsignarPlan`). Unitarios en `frontend/src/app/features/planes/services/plan.service.spec.ts` y `frontend/src/app/features/planes/pages/crear-plan/crear-plan.spec.ts` (Vitest: `npm test -- --watch=false`).
+
+| Criterio | Rama / Commit | Evidencia de testing |
 |---|---|---|
-| CA-006.1 (R4, E1) | `6deba8a` POST /planes · `9df7524` R4 | e2e `planes-cu6`: "E1: crea el plan, lo deja VIGENTE y el cliente lo ve en su perfil", "E1: a un cliente de 5 dias si se le crea un plan de 4 dias" · unit `plan-entrenamiento.spec`: "E1: un plan de 5 dias entra en un cliente de 5 dias" |
-| CA-006.2 (R10, R11, E16) | `aa8cebe` dominio · `b24ee3e` tabla `asignacion_plan` · `d5b538c` unidad de trabajo | unit `asignacion-de-plan.spec`: "R10 / E16" · e2e `planes-cu6`: "E16", "R10 con concurrencia" · e2e `planes`: "R10 / E16: asignar otro plan deja un solo VIGENTE", "asignar, consultar, editar para el usuario y reasignar" (paso "Un editado asignado no se puede borrar", R11) |
-| CA-006.3 (R4, E3) | `9df7524` R4 · `d5b538c` sin guardar nada | unit `plan-entrenamiento.spec`: "E3: un plan de 5 dias no entra en un cliente de 3 dias" · e2e `planes-cu6`: "E3: a un cliente de 3 dias no se le crea un plan de 4 dias, y no se guarda nada", "E3: tampoco se le asigna una plantilla de 4 dias" |
-| CA-006.4 (R6, E5) | `ca9d2d3` R6 · `2885694` nombre del ejercicio | unit `semana-de-entrenamiento.spec`: "R6 / E5" · e2e `planes-cu6`: "E5 / R6: rechaza el mismo ejercicio en el dia 1 y en el dia 2, sin guardar nada" |
-| CA-006.5 (R3, E7) | `6deba8a` · `2885694` mensaje del 403 | e2e `planes-cu6`: "E7 / R3: un cliente no puede crear planes (403)", "E15: sin token se rechaza (401)" |
-| CA-006.6 (R9) | `aa8cebe` · `b24ee3e` | unit `asignacion-de-plan.spec`: "R9 / CA-006.6" · e2e `planes-cu6` y `planes`: "CA-006.6: no se asigna plan a un cliente CREADO" |
-| CA-006.7 (integridad) | `ca9d2d3` Prescripcion · `6deba8a` DTO | unit `prescripcion.spec` · e2e `planes-cu6`: "400 con los mensajes de validacion del contrato" |
+| CA-006.1 (R4, E1) | Back: `6deba8a` POST /planes · `9df7524` R4 · Front: `feature/CU-06-07-planes-frontend` | Back: e2e `planes-cu6`, unit `plan-entrenamiento.spec` · Front: `plan.service.spec.ts` ("CA-006.1: crearYAsignarPlan envia POST /planes...") y `crear-plan.spec.ts` ("CA-006.1: crea y asigna un plan en estado VIGENTE...") |
+| CA-006.2 (R10, R11, E16) | Back: `aa8cebe` · `b24ee3e` · `d5b538c` · Front: `feature/CU-06-07-planes-frontend` | Back: unit `asignacion-de-plan.spec`, e2e `planes-cu6` y `planes` · Front: `plan.service.spec.ts` ("CA-006.2: getPlanByUserId...") y `crear-plan.spec.ts` ("CA-006.2 (R10, E16): advierte y requiere confirmación explícita...") |
+| CA-006.3 (R4, E3) | Back: `9df7524` · `d5b538c` · Front: `feature/CU-06-07-planes-frontend` | Back: unit `plan-entrenamiento.spec`, e2e `planes-cu6` · Front: `plan.service.spec.ts` ("CA-006.3 / CA-006.5: propaga errores 400, 403 y 422...") y `crear-plan.spec.ts` ("CA-006.3 (R4, E3): limita dinámicamente los días según dias_semana...") |
+| CA-006.4 (R6, E5) | Back: `ca9d2d3` · `2885694` · Front: `feature/CU-06-07-planes-frontend` | Back: unit `semana-de-entrenamiento.spec`, e2e `planes-cu6` · Front: `crear-plan.spec.ts` ("CA-006.4 (R6, E5): evita duplicar ejercicios entre días...") |
+| CA-006.5 (R3, E7) | Back: `6deba8a` · `2885694` · Front: `feature/CU-06-07-planes-frontend` | Back: e2e `planes-cu6` (403/401) · Front: `authGuard` (`role: 'ADMIN'`) y `crear-plan.spec.ts` ("CA-006.5 / Paso 12: muestra literalmente el error 403 o 422...") |
+| CA-006.6 (R9) | Back: `aa8cebe` · `b24ee3e` · Front: `feature/CU-06-07-planes-frontend` | Back: unit `asignacion-de-plan.spec`, e2e `planes-cu6` y `planes` · Front: `crear-plan.spec.ts` ("CA-006.6: solicita solo clientes en estado ACTIVO y filtra cualquier cliente dado de BAJA") |
+| CA-006.7 (integridad) | Back: `ca9d2d3` · `6deba8a` · Front: `feature/CU-06-07-planes-frontend` | Back: unit `prescripcion.spec`, e2e `planes-cu6` · Front: `crear-plan.spec.ts` ("CA-006.7: bloquea envío con series <= 0, repeticiones no enteras o carga negativa") |
 
 ## Decisiones técnicas (backend)
 

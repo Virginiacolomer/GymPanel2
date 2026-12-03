@@ -28,4 +28,5 @@ export interface ClienteItem {
   dni: string;
   email: string;
   estado: UserStatus;
+  dias_semana?: number | null;
 }

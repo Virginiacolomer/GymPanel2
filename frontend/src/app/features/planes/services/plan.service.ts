@@ -4,14 +4,26 @@ import { Observable } from 'rxjs';
 import { timeout } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
 import {
+  CrearYAsignarPlanRequest,
   CreatePlanEntrenamientoRequest,
+  DiaPlanRequest,
+  DiaPlanResponse,
+  EjercicioPlanificadoRequest,
+  EjercicioPlanificadoResponse,
+  PlanCreadoYAsignadoResponse,
   PlanEntrenamientoResponse,
   UserEditedPlanResponse,
   UserPlanResponse,
 } from '../models/plan.model';
 
 export type {
+  CrearYAsignarPlanRequest,
   CreatePlanEntrenamientoRequest,
+  DiaPlanRequest,
+  DiaPlanResponse,
+  EjercicioPlanificadoRequest,
+  EjercicioPlanificadoResponse,
+  PlanCreadoYAsignadoResponse,
   PlanEntrenamientoResponse,
   UserEditedPlanResponse,
   UserPlanResponse,
@@ -22,10 +34,21 @@ export class PlanService {
   private readonly http = inject(HttpClient);
   private readonly apiBaseUrl = environment.apiBaseUrl.replace(/\/+$/, '');
 
+  // CU6 (HU-006): crea un plan personalizado por dias con prescripciones y lo
+  // asigna como unico Plan Vigente al cliente activo (POST /planes).
+  crearYAsignarPlan(
+    payload: CrearYAsignarPlanRequest,
+  ): Observable<PlanCreadoYAsignadoResponse> {
+    return this.http
+      .post<PlanCreadoYAsignadoResponse>(`${this.apiBaseUrl}/planes`, payload)
+      .pipe(timeout(15000));
+  }
+
   createPlan(payload: CreatePlanEntrenamientoRequest): Observable<unknown> {
     return this.http.post(`${this.apiBaseUrl}/plan-entrenamiento`, payload).pipe(timeout(35000));
   }
 
+  // CU7 (HU-007): consulta el plan vigente del cliente autenticado.
   getMyPlan(): Observable<UserPlanResponse> {
     return this.http.get<UserPlanResponse>(`${this.apiBaseUrl}/plan-entrenamiento/mio`);
   }
@@ -59,4 +82,3 @@ export class PlanService {
       .pipe(timeout(15000));
   }
 }
-

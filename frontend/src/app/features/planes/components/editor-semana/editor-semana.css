@@ -199,6 +199,14 @@ thead th:last-child {
     flex-shrink: 0;
 }
 
+.exercise-row-desc {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+}
+
 .sr-only {
     position: absolute;
     width: 1px;
