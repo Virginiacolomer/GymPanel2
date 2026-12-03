@@ -4,10 +4,9 @@ import { PageHeaderCompactComponent } from '../../shared/page-header-compact/pag
 import { PageBgComponent } from '../../shared/page-bg/page-bg';
 
 @Component({
-
   standalone: true,
   imports: [RouterLink, PageHeaderCompactComponent, PageBgComponent],
-  templateUrl: './menu-admin.html',
-  styleUrl: './menu-admin.css',
+  templateUrl: './menu-entrenador.html',
+  styleUrl: './menu-entrenador.css',
 })
-export class MenuAdmin {}
+export class MenuEntrenador {}

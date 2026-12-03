@@ -48,21 +48,21 @@ export class EjerciciosController {
   ) {}
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ENTRENADOR)
   @Post('ejercicios')
   createEjercicio(@Body() createEjercicioDto: CreateEjercicioDto) {
     return this.crearEjercicioUseCase.ejecutar(createEjercicioDto);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ENTRENADOR)
   @Post('grupos-musculares')
   createGrupoMuscular(@Body() createGrupoMuscularDto: CreateGrupoMuscularDto) {
     return this.crearGrupoMuscularUseCase.ejecutar(createGrupoMuscularDto);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ENTRENADOR)
   @Patch('ejercicios/:id')
   updateEjercicio(
     @Param('id') id: string,
@@ -75,14 +75,14 @@ export class EjerciciosController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ENTRENADOR)
   @Delete('ejercicios/:id')
   removeEjercicio(@Param('id') id: string) {
     return this.eliminarEjercicioUseCase.ejecutar(+id);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ENTRENADOR)
   @Post('ejercicios/:id/imagen')
   @UseInterceptors(
     FileInterceptor('imagen', { limits: { fileSize: 5 * 1024 * 1024 } }),
@@ -106,7 +106,7 @@ export class EjerciciosController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ENTRENADOR)
   @Patch('grupos-musculares/:id')
   updateGrupoMuscular(
     @Param('id') id: string,
@@ -119,35 +119,35 @@ export class EjerciciosController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ENTRENADOR)
   @Get('ejercicios/:id')
   findEjercicioById(@Param('id') id: string) {
     return this.buscarEjercicioPorIdUseCase.ejecutar(+id);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.CLIENTE)
+  @Roles(UserRole.ENTRENADOR, UserRole.CLIENTE)
   @Get('grupos-musculares/:id')
   findGrupoMuscularById(@Param('id') id: string) {
     return this.buscarGrupoMuscularPorIdUseCase.ejecutar(+id);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.CLIENTE)
+  @Roles(UserRole.ENTRENADOR, UserRole.CLIENTE)
   @Get('grupos-musculares/:id/ejercicios')
   findEjerciciosByGrupoMuscularId(@Param('id') id: string) {
     return this.listarEjerciciosPorGrupoUseCase.ejecutar(+id);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.CLIENTE)
+  @Roles(UserRole.ENTRENADOR, UserRole.CLIENTE)
   @Get('grupos-musculares-resumen')
   findGruposMuscularesResumen() {
     return this.listarGruposMuscularesResumenUseCase.ejecutar();
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.CLIENTE)
+  @Roles(UserRole.ENTRENADOR, UserRole.CLIENTE)
   @Get('grupos-musculares')
   findGruposMusculares() {
     return this.listarGruposMuscularesUseCase.ejecutar();

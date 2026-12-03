@@ -3,7 +3,7 @@ import { ReglaDeNegocioError } from '../../../../shared/domain/domain-error';
 
 export enum UserRole {
   CLIENTE = 'CLIENTE',
-  ADMIN = 'ADMIN',
+  ENTRENADOR = 'ENTRENADOR',
 }
 
 export interface RolProps {
@@ -26,16 +26,16 @@ export class Rol extends ValueObject<RolProps> {
     return new Rol({ valor: UserRole.CLIENTE });
   }
 
-  static admin(): Rol {
-    return new Rol({ valor: UserRole.ADMIN });
+  static entrenador(): Rol {
+    return new Rol({ valor: UserRole.ENTRENADOR });
   }
 
   get valor(): UserRole {
     return this.props.valor;
   }
 
-  esAdmin(): boolean {
-    return this.props.valor === UserRole.ADMIN;
+  esEntrenador(): boolean {
+    return this.props.valor === UserRole.ENTRENADOR;
   }
 
   esCliente(): boolean {

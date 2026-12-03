@@ -71,7 +71,7 @@ describe('ConsultarHistorialSesiones (caso de uso CU9)', () => {
 
     const resultado = await useCase.ejecutar({
       usuarioIdAutenticado: 1,
-      rolAutenticado: UserRole.ADMIN,
+      rolAutenticado: UserRole.ENTRENADOR,
       clienteIdSolicitado: 7,
       desde: '2026-11-01',
       hasta: '2026-11-30',

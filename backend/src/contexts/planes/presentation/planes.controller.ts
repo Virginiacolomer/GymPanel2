@@ -15,7 +15,7 @@ export class PlanesController {
   // R3 / E7: solo el entrenador crea y asigna planes. Hoy el rol se llama
   // ADMIN (DT-07); un cliente recibe 403.
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ENTRENADOR)
   @MensajeSinPermiso('No tenés permiso para crear planes.')
   @Post()
   async crear(@Body() dto: CrearPlanDto) {

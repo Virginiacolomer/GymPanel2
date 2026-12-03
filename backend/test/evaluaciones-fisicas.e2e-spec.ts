@@ -35,7 +35,7 @@ describe('Evaluaciones fisicas - CU11 (e2e)', () => {
   beforeAll(async () => {
     app = await createTestApp();
     fx = new Fixtures(app);
-    adminToken = await fx.adminToken();
+    adminToken = await fx.entrenadorToken();
   });
 
   afterAll(async () => {

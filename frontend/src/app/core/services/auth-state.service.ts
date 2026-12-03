@@ -1,11 +1,15 @@
 import { Injectable, signal, computed } from '@angular/core';
 
+export type UserRole = 'CLIENTE' | 'ENTRENADOR';
+
+const ROLES_VALIDOS: readonly string[] = ['CLIENTE', 'ENTRENADOR'];
+
 export interface CurrentUser {
   id: string;
   email: string;
   nombre?: string;
   apellido?: string;
-  role: 'CLIENTE' | 'ADMIN';
+  role: UserRole;
   dni?: string;
 }
 
@@ -15,8 +19,10 @@ export interface CurrentUser {
   providedIn: 'root',
 })
 export class AuthStateService {
-  private readonly _token = signal<string | null>(this.loadTokenFromStorage());
+  // Se carga el usuario antes que el token: si quedo un rol viejo en storage
+  // (por ejemplo 'ADMIN'), se limpia la sesion completa para obligar a reingresar.
   private readonly _currentUser = signal<CurrentUser | null>(this.loadUserFromStorage());
+  private readonly _token = signal<string | null>(this.loadTokenFromStorage());
 
   // Solo lectura para los consumidores.
   readonly currentUser = this._currentUser.asReadonly();
@@ -27,7 +33,16 @@ export class AuthStateService {
   private loadUserFromStorage(): CurrentUser | null {
     try {
       const userJson = localStorage.getItem('currentUser');
-      return userJson ? (JSON.parse(userJson) as CurrentUser) : null;
+      if (!userJson) {
+        return null;
+      }
+      const parsed = JSON.parse(userJson) as Partial<CurrentUser> | null;
+      if (!parsed || typeof parsed.role !== 'string' || !ROLES_VALIDOS.includes(parsed.role)) {
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('currentUser');
+        return null;
+      }
+      return parsed as CurrentUser;
     } catch {
       return null;
     }

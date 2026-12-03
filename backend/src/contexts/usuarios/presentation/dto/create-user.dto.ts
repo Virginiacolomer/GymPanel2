@@ -4,8 +4,18 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  Matches,
   MinLength,
 } from 'class-validator';
+import {
+  MENSAJE_APELLIDO_INVALIDO,
+  MENSAJE_NOMBRE_INVALIDO,
+  PATRON_NOMBRE_PERSONA,
+} from '../../domain/value-objects/nombre-persona.vo';
+import {
+  MENSAJE_DNI_INVALIDO,
+  PATRON_DNI,
+} from '../../domain/value-objects/dni.vo';
 
 export class CreateUserDto {
   @IsNotEmpty({ message: 'El correo electronico es obligatorio.' })
@@ -14,13 +24,17 @@ export class CreateUserDto {
 
   @IsNotEmpty({ message: 'El nombre es obligatorio.' })
   @IsString({ message: 'El nombre debe ser un texto valido.' })
+  @Matches(PATRON_NOMBRE_PERSONA, { message: MENSAJE_NOMBRE_INVALIDO })
   nombre: string;
 
   @IsNotEmpty({ message: 'El apellido es obligatorio.' })
   @IsString({ message: 'El apellido debe ser un texto valido.' })
+  @Matches(PATRON_NOMBRE_PERSONA, { message: MENSAJE_APELLIDO_INVALIDO })
   apellido: string;
 
   @IsNotEmpty({ message: 'El dni es obligatorio.' })
+  @IsString({ message: MENSAJE_DNI_INVALIDO })
+  @Matches(PATRON_DNI, { message: MENSAJE_DNI_INVALIDO })
   dni: string;
 
   @IsNotEmpty({ message: 'La contrasena es obligatoria.' })

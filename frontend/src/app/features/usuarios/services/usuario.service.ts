@@ -4,20 +4,29 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   ActiveClientUserItem,
-  AdminUserItem,
   ClienteItem,
+  EntrenadorRegistrado,
+  RegistrarEntrenadorPayload,
   UserStatus,
+  UsuarioPendienteItem,
 } from '../models/usuario.model';
 
-export type { UserStatus, AdminUserItem, ActiveClientUserItem, ClienteItem };
+export type {
+  UserStatus,
+  UsuarioPendienteItem,
+  ActiveClientUserItem,
+  ClienteItem,
+  RegistrarEntrenadorPayload,
+  EntrenadorRegistrado,
+};
 
 @Injectable({ providedIn: 'root' })
 export class UsuarioService {
   private readonly http = inject(HttpClient);
   private readonly apiBaseUrl = environment.apiBaseUrl.replace(/\/+$/, '');
 
-  getUsuariosPendientes(): Observable<AdminUserItem[]> {
-    return this.http.get<AdminUserItem[]>(`${this.apiBaseUrl}/users/pendientes`);
+  getUsuariosPendientes(): Observable<UsuarioPendienteItem[]> {
+    return this.http.get<UsuarioPendienteItem[]>(`${this.apiBaseUrl}/users/pendientes`);
   }
 
   getClientesActivos(): Observable<ActiveClientUserItem[]> {
@@ -30,8 +39,15 @@ export class UsuarioService {
     return this.http.get<ClienteItem[]>(`${this.apiBaseUrl}/clientes`, { params });
   }
 
-  updateEstado(userId: number, estado: UserStatus): Observable<AdminUserItem> {
-    return this.http.patch<AdminUserItem>(`${this.apiBaseUrl}/users/${userId}/estado`, { estado });
+  // CU5 / HU-005: alta de un nuevo entrenador por otro entrenador autenticado.
+  registrarEntrenador(payload: RegistrarEntrenadorPayload): Observable<EntrenadorRegistrado> {
+    return this.http.post<EntrenadorRegistrado>(`${this.apiBaseUrl}/users/entrenadores`, payload);
+  }
+
+  updateEstado(userId: number, estado: UserStatus): Observable<UsuarioPendienteItem> {
+    return this.http.patch<UsuarioPendienteItem>(`${this.apiBaseUrl}/users/${userId}/estado`, {
+      estado,
+    });
   }
 
   deleteUsuario(userId: number): Observable<{ message: string }> {

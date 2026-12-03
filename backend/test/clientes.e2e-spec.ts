@@ -7,12 +7,12 @@ import { createTestApp, Fixtures, PASSWORD } from './support/test-app';
 describe('Clientes y ciclo de estado (e2e)', () => {
   let app: INestApplication<App>;
   let fx: Fixtures;
-  let adminToken: string;
+  let entrenadorToken: string;
 
   beforeAll(async () => {
     app = await createTestApp();
     fx = new Fixtures(app);
-    adminToken = await fx.adminToken();
+    entrenadorToken = await fx.entrenadorToken();
   });
 
   afterAll(async () => {
@@ -20,7 +20,9 @@ describe('Clientes y ciclo de estado (e2e)', () => {
     await app.close();
   });
 
-  const auth = (token = adminToken) => ({ Authorization: `Bearer ${token}` });
+  const auth = (token = entrenadorToken) => ({
+    Authorization: `Bearer ${token}`,
+  });
 
   const cambiarEstado = (id: number, estado: string) =>
     fx.http().patch(`/users/${id}/estado`).set(auth()).send({ estado });
@@ -35,7 +37,7 @@ describe('Clientes y ciclo de estado (e2e)', () => {
 
       expect(lista.find((c) => c.id === creado.id)).toEqual({
         id: creado.id,
-        nombre: 'E2E',
+        nombre: 'Prueba',
         apellido: 'Cliente',
         dni: '12345678',
         email: creado.email,
@@ -66,7 +68,7 @@ describe('Clientes y ciclo de estado (e2e)', () => {
         .post('/users')
         .send({
           email: fx.email('cliente'),
-          nombre: 'E2E',
+          nombre: 'Prueba',
           apellido: 'Cliente',
           dni: '12345678',
           password: PASSWORD,

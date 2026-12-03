@@ -1,18 +1,17 @@
 import * as bcrypt from 'bcrypt';
 import dataSource from '../data-source';
 
-// Seed minimo para desarrollo: crea un usuario ADMIN activo, que es lo unico
-// que no se puede dar de alta desde la API (el registro siempre crea
-// clientes). Es idempotente: si el email ya existe no hace nada.
-//
-// Uso: SEED_ADMIN_EMAIL=... SEED_ADMIN_PASSWORD=... npm run seed
+// Seed minimo para desarrollo: crea un usuario ENTRENADOR activo inicial para
+// poder operar y dar de alta otros entrenadores (HU-005). Es idempotente: si
+// el email ya existe no hace nada.
+// Uso: SEED_ENTRENADOR_EMAIL=... SEED_ENTRENADOR_PASSWORD=... npm run seed
 async function seed(): Promise<void> {
-  const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
-  const password = process.env.SEED_ADMIN_PASSWORD;
+  const email = process.env.SEED_ENTRENADOR_EMAIL?.trim().toLowerCase();
+  const password = process.env.SEED_ENTRENADOR_PASSWORD;
 
   if (!email || !password) {
     throw new Error(
-      'Faltan SEED_ADMIN_EMAIL y/o SEED_ADMIN_PASSWORD en el entorno.',
+      'Faltan SEED_ENTRENADOR_EMAIL y/o SEED_ENTRENADOR_PASSWORD en el entorno.',
     );
   }
 
@@ -24,17 +23,19 @@ async function seed(): Promise<void> {
     );
 
     if (existing.length > 0) {
-      console.log(`[seed] El admin ${email} ya existe, no se crea de nuevo.`);
+      console.log(
+        `[seed] El entrenador ${email} ya existe, no se crea de nuevo.`,
+      );
       return;
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
     await dataSource.query(
       `INSERT INTO "public"."user" (nombre, apellido, dni, email, password_hash, role, estado)
-       VALUES ('Admin', 'GymPanel', '0', $1, $2, 'ADMIN', 'activo')`,
+       VALUES ('Entrenador', 'GymPanel', '10000000', $1, $2, 'ENTRENADOR', 'activo')`,
       [email, passwordHash],
     );
-    console.log(`[seed] Admin ${email} creado.`);
+    console.log(`[seed] Entrenador ${email} creado.`);
   } finally {
     await dataSource.destroy();
   }

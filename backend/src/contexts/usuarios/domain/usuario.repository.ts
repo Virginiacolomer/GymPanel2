@@ -9,7 +9,7 @@ export interface UsuarioRepository {
   buscarPendientes(): Promise<Usuario[]>;
   buscarClientesActivos(): Promise<Usuario[]>;
   buscarTodos(): Promise<Usuario[]>;
-  // CU3: solo clientes (no administradores), con filtro opcional por estado.
+  // CU3: solo clientes (no entrenadores), con filtro opcional por estado.
   buscarClientes(estado?: UserStatus): Promise<Usuario[]>;
   eliminar(id: number): Promise<boolean>;
 }

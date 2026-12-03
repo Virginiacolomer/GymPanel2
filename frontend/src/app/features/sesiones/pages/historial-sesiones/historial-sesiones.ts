@@ -38,8 +38,8 @@ export class HistorialSesionesPage implements OnInit {
   private readonly usuarioService = inject(UsuarioService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly esEntrenador = computed(() => this.authState.currentUser()?.role === 'ADMIN');
-  readonly backHref = computed(() => (this.esEntrenador() ? '/menu-admin' : '/menu-cliente'));
+  readonly esEntrenador = computed(() => this.authState.currentUser()?.role === 'ENTRENADOR');
+  readonly backHref = computed(() => (this.esEntrenador() ? '/menu-entrenador' : '/menu-cliente'));
 
   readonly clientes = signal<ClienteItem[]>([]);
   readonly cargandoClientes = signal(false);
@@ -60,7 +60,7 @@ export class HistorialSesionesPage implements OnInit {
       return;
     }
 
-    if (user.role === 'ADMIN') {
+    if (user.role === 'ENTRENADOR') {
       this.cargarClientesParaEntrenador();
       return;
     }

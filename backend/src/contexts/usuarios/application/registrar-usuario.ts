@@ -4,13 +4,15 @@ import {
   HasherContrasenas,
 } from '../../../shared/domain/hasher-contrasenas';
 import { Email } from '../domain/value-objects/email.vo';
+import { NombrePersona } from '../domain/value-objects/nombre-persona.vo';
+import { Dni } from '../domain/value-objects/dni.vo';
 import { Usuario } from '../domain/usuario';
 import { DiasPorSemana } from '../domain/value-objects/dias-por-semana.vo';
 import {
   USUARIO_REPOSITORY,
   UsuarioRepository,
 } from '../domain/usuario.repository';
-import { EmailYaRegistradoError } from '../domain/errores-usuario';
+import { VerificadorEmailDisponible } from '../domain/verificador-email-disponible';
 import {
   mapearAUsuarioRespuesta,
   UsuarioRespuesta,
@@ -33,27 +35,27 @@ export class RegistrarUsuario {
     private readonly usuarioRepository: UsuarioRepository,
     @Inject(HASHER_CONTRASENAS)
     private readonly hasher: HasherContrasenas,
+    private readonly verificadorEmail: VerificadorEmailDisponible,
   ) {}
 
   async ejecutar(comando: RegistrarUsuarioComando): Promise<UsuarioRespuesta> {
     const emailVO = Email.crear(comando.email);
+    const nombreVO = NombrePersona.crear(comando.nombre, 'nombre');
+    const apellidoVO = NombrePersona.crear(comando.apellido, 'apellido');
+    const dniVO = Dni.crear(comando.dni);
     const diasPorSemana =
       comando.diasPorSemana === undefined
         ? null
         : DiasPorSemana.crear(comando.diasPorSemana);
 
-    const usuarioExistente =
-      await this.usuarioRepository.buscarPorEmail(emailVO);
-    if (usuarioExistente) {
-      throw new EmailYaRegistradoError();
-    }
+    await this.verificadorEmail.asegurarDisponible(emailVO);
 
     const hashedPassword = await this.hasher.hashear(comando.password);
 
     const nuevoUsuario = Usuario.nuevo({
-      nombre: comando.nombre,
-      apellido: comando.apellido,
-      dni: comando.dni,
+      nombre: nombreVO.valor,
+      apellido: apellidoVO.valor,
+      dni: dniVO.valor,
       email: emailVO,
       passwordHash: hashedPassword,
       diasPorSemana,

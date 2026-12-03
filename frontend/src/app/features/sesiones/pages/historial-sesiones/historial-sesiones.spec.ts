@@ -100,7 +100,7 @@ describe('HistorialSesionesPage (CU9)', () => {
     const { fixture, component, sesionServiceMock, usuarioServiceMock } = configurar({
       id: '1',
       email: 'admin@gympanel.com',
-      role: 'ADMIN',
+      role: 'ENTRENADOR',
     });
 
     expect(usuarioServiceMock.getClientes).toHaveBeenCalled();
