@@ -62,7 +62,7 @@
                     <tr>
                       <td>{{ user.nombre }}</td>
                       <td>{{ user.apellido }}</td>
-                      <td>{{ user.dni }}</td>
+                      <td>{{ user.dni | dniFormat }}</td>
                       <td>
                         <span [class]="'estado-badge estado-' + user.estado">
                           {{ etiquetasEstado[user.estado] }}

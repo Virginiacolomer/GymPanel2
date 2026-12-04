@@ -3,6 +3,7 @@ import { finalize } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { PageHeaderCompactComponent } from '../../../../shared/page-header-compact/page-header-compact';
 import { PageBgComponent } from '../../../../shared/page-bg/page-bg';
+import { DniFormatPipe } from '../../../../shared/pipes/dni-format.pipe';
 import { ActiveClientUserItem, UsersApiService } from '../../../../core/services/users-api.service';
 
 type UserPlanRow = {
@@ -15,7 +16,7 @@ type UserPlanRow = {
 @Component({
 
   standalone: true,
-  imports: [RouterLink, PageHeaderCompactComponent, PageBgComponent],
+  imports: [RouterLink, PageHeaderCompactComponent, PageBgComponent, DniFormatPipe],
   templateUrl: './asignar-plan.html',
   styleUrl: './asignar-plan.css',
 })
@@ -44,13 +45,16 @@ export class AsignarPlan implements OnInit {
       return this.users;
     }
 
+    const normalizedDniQuery = normalizedQuery.replace(/\./g, '');
+
     return this.users.filter((user) => {
       const fullName = `${user.firstName} ${user.lastName}`;
+      const normalizedDni = this.normalizeText(user.dni).replace(/\./g, '');
       return (
         this.normalizeText(user.firstName).includes(normalizedQuery) ||
         this.normalizeText(user.lastName).includes(normalizedQuery) ||
         this.normalizeText(fullName).includes(normalizedQuery) ||
-        this.normalizeText(user.dni).includes(normalizedQuery)
+        (normalizedDniQuery.length > 0 && normalizedDni.includes(normalizedDniQuery))
       );
     });
   }
