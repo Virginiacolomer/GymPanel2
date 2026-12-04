@@ -5,6 +5,7 @@ export const EJERCICIO_REPOSITORY = Symbol('EJERCICIO_REPOSITORY');
 export interface EjercicioResumenDto {
   id: number;
   nombre: string;
+  descripcion: string | null;
   imagenUrl: string | null;
 }
 

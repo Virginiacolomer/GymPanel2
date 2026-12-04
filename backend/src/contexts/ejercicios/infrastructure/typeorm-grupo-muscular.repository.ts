@@ -66,6 +66,7 @@ export class TypeOrmGrupoMuscularRepository implements GrupoMuscularRepository {
       ejercicios: (found.ejercicios ?? []).map((e) => ({
         id: e.id,
         nombre: e.nombre,
+        descripcion: e.descripcion ?? null,
         imagenUrl: e.imagenUrl,
       })),
     };
@@ -85,6 +86,7 @@ export class TypeOrmGrupoMuscularRepository implements GrupoMuscularRepository {
       ejercicios: (g.ejercicios ?? []).map((e) => ({
         id: e.id,
         nombre: e.nombre,
+        descripcion: e.descripcion ?? null,
         imagenUrl: e.imagenUrl,
       })),
     }));
