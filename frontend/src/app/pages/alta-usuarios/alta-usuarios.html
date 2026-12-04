@@ -32,7 +32,7 @@
                 <tr *ngFor="let account of pendingAccounts; trackBy: trackByAccountId">
                   <td>{{ account.nombre || '-' }}</td>
                   <td>{{ account.apellido || '-' }}</td>
-                  <td>{{ account.dni || '-' }}</td>
+                  <td>{{ (account.dni | dniFormat) || '-' }}</td>
                   <td>{{ account.estado || '-' }}</td>
                   <td class="actions-cell">
                     <button type="button" class="action-btn action-btn-accept" [disabled]="processingUserId === account.id" (click)="acceptAccount(account.id)">

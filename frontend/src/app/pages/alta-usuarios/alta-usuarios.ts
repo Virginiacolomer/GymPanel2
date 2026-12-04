@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { finalize } from 'rxjs';
 import { PageHeaderCompactComponent } from '../../shared/page-header-compact/page-header-compact';
 import { PageBgComponent } from '../../shared/page-bg/page-bg';
+import { DniFormatPipe } from '../../shared/pipes/dni-format.pipe';
 import { UsuarioPendienteItem, UsuarioService } from '../../features/usuarios/services/usuario.service';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, PageHeaderCompactComponent, PageBgComponent],
+  imports: [CommonModule, PageHeaderCompactComponent, PageBgComponent, DniFormatPipe],
   templateUrl: './alta-usuarios.html',
   styleUrl: './alta-usuarios.css',
 })
