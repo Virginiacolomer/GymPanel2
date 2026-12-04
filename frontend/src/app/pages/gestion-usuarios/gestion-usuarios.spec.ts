@@ -90,4 +90,19 @@ describe('GestionUsuarios (gestion de clientes, CU3)', () => {
       );
     expect(component.statusMessage).toBe('No se puede pasar un cliente de creado a baja.');
   });
+
+  it('muestra el DNI formateado con puntos en la tabla y permite buscarlo con o sin puntos', () => {
+    http.expectOne(`${api}/clientes`).flush([cliente('activo')]);
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('30.111.222');
+
+    component.onFilterInput('30.111.222');
+    expect(component.filteredUsers.length).toBe(1);
+
+    component.onFilterInput('30111222');
+    expect(component.filteredUsers.length).toBe(1);
+  });
 });
+
