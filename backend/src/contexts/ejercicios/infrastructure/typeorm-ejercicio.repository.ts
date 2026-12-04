@@ -155,11 +155,12 @@ export class TypeOrmEjercicioRepository implements EjercicioRepository {
       .select([
         'ejercicio.id AS id',
         'ejercicio.nombre AS nombre',
+        'ejercicio.descripcion AS descripcion',
         'ejercicio.imagen_url AS "imagenUrl"',
       ])
       .where('grupo.id = :grupoId', { grupoId: grupoMuscularId })
       .orderBy('ejercicio.nombre', 'ASC')
-      .getRawMany<{ id: number; nombre: string; imagenUrl: string | null }>();
+      .getRawMany<EjercicioResumenDto>();
   }
 
   async eliminar(id: number): Promise<void> {
