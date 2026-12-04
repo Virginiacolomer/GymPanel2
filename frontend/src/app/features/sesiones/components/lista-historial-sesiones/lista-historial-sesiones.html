@@ -1,0 +1,55 @@
+@if (cargando()) {
+  <div class="state-box" role="status" aria-live="polite">
+    Cargando historial de sesiones...
+  </div>
+} @else if (sesiones().length === 0) {
+  <div class="state-box empty-state" role="status" data-testid="historial-vacio">
+    <i class="fi fi-sr-calendar" aria-hidden="true"></i>
+    <p>{{ mensajeVacio }}</p>
+  </div>
+} @else {
+  <div class="sessions-list" aria-label="Historial cronológico de sesiones">
+    @for (sesion of sesiones(); track sesion.id) {
+      <article class="session-card" [attr.data-sesion-id]="sesion.id">
+        <header class="session-head">
+          <div class="session-meta">
+            <span class="day-pill">Día {{ sesion.dia_plan }}</span>
+            <time class="session-date" [attr.datetime]="sesion.fecha">
+              {{ sesion.fecha | date: 'dd/MM/yyyy · HH:mm' }}
+            </time>
+          </div>
+          <span class="readonly-tag">Registro inmutable</span>
+        </header>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ejercicio</th>
+                <th>Series</th>
+                <th>Repeticiones</th>
+                <th>Carga real</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of sesion.ejercicios; track item.ejercicio_id) {
+                <tr>
+                  <td class="col-name">{{ item.nombre }}</td>
+                  <td>{{ item.series }}</td>
+                  <td>{{ item.repeticiones }}</td>
+                  <td class="col-load">
+                    @if (item.carga_kg !== null) {
+                      {{ item.carga_kg }} kg
+                    } @else {
+                      Sin carga
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+    }
+  </div>
+}

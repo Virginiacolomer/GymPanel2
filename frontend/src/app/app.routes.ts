@@ -1,76 +1,152 @@
 import { Routes } from '@angular/router';
-import { PaginaInicio } from './pages/pagina-inicio/pagina-inicio';
-import { Login } from './pages/login/login';
-import { Register } from './pages/register/register';
-import { MenuAdmin } from './pages/menu-admin/menu-admin';
-import { MenuCliente } from './pages/menu-cliente/menu-cliente';
-import { GestionUsuarios } from './pages/gestion-usuarios/gestion-usuarios';
-import { AltaUsuarios } from './pages/alta-usuarios/alta-usuarios';
-import { AsignarPlan } from './pages/asignar-plan/asignar-plan';
-import { CrearPlan } from './pages/crear-plan/crear-plan';
-import { CrearEjercicios } from './pages/crear-ejercicios/crear-ejercicios';
-import { EditarPlan } from './pages/editar-plan/editar-plan';
-import { VerPlan } from './pages/ver-plan/ver-plan';
-import { MiPlan } from './pages/mi-plan/mi-plan';
 import { authGuard } from './core/guards/auth.guard';
 import { publicGuard } from './core/guards/public.guard';
 
-// Configuracion de rutas de toda la aplicacion.
+// Configuracion de rutas centralizadas de toda la aplicacion con lazy loading.
 export const routes: Routes = [
-	// Rutas publicas: al acceder, si el usuario estaba logueado se cierra su sesion automaticamente.
-	{ path: '', component: PaginaInicio, canActivate: [publicGuard] },
-	{ path: 'inicio', component: PaginaInicio, canActivate: [publicGuard] },
-	{ path: 'login', component: Login, canActivate: [publicGuard] },
-	{ path: 'register', component: Register, canActivate: [publicGuard] },
-	// Rutas exclusivas para ADMIN.
-	{ path: 'menu-admin', component: MenuAdmin, canActivate: [authGuard], data: { role: 'ADMIN' } },
-	{
-		path: 'gestion-usuarios',
-		component: GestionUsuarios,
-		canActivate: [authGuard],
-		data: { role: 'ADMIN' },
-	},
-	{
-		path: 'alta-usuarios',
-		component: AltaUsuarios,
-		canActivate: [authGuard],
-		data: { role: 'ADMIN' },
-	},
-	{
-		path: 'asignar-plan',
-		component: AsignarPlan,
-		canActivate: [authGuard],
-		data: { role: 'ADMIN' },
-	},
-	{
-		path: 'crear-plan',
-		component: CrearPlan,
-		canActivate: [authGuard],
-		data: { role: 'ADMIN' },
-	},
-	{
-		path: 'crear-ejercicios',
-		component: CrearEjercicios,
-		canActivate: [authGuard],
-		data: { role: 'ADMIN' },
-	},
-	{
-		path: 'editar-plan',
-		component: EditarPlan,
-		canActivate: [authGuard],
-		data: { role: 'ADMIN' },
-	},
-	{
-		path: 'ver-plan',
-		component: VerPlan,
-		canActivate: [authGuard],
-		data: { role: 'ADMIN' },
-	},
+  // Rutas publicas
+  {
+    path: '',
+    loadComponent: () =>
+      import('./pages/pagina-inicio/pagina-inicio').then((m) => m.PaginaInicio),
+    canActivate: [publicGuard],
+  },
+  {
+    path: 'inicio',
+    loadComponent: () =>
+      import('./pages/pagina-inicio/pagina-inicio').then((m) => m.PaginaInicio),
+    canActivate: [publicGuard],
+  },
+  {
+    path: 'login',
+    loadComponent: () => import('./pages/login/login').then((m) => m.Login),
+    canActivate: [publicGuard],
+  },
+  {
+    path: 'register',
+    loadComponent: () => import('./pages/register/register').then((m) => m.Register),
+    canActivate: [publicGuard],
+  },
 
-	// Rutas exclusivas para CLIENTE.
-	{ path: 'menu-cliente', component: MenuCliente, canActivate: [authGuard], data: { role: 'CLIENTE' } },
-	{ path: 'mi-plan', component: MiPlan, canActivate: [authGuard], data: { role: 'CLIENTE' } },
+  // Rutas exclusivas para ENTRENADOR
+  {
+    path: 'menu-entrenador',
+    loadComponent: () =>
+      import('./pages/menu-entrenador/menu-entrenador').then((m) => m.MenuEntrenador),
+    canActivate: [authGuard],
+    data: { role: 'ENTRENADOR' },
+  },
+  {
+    path: 'alta-entrenador',
+    loadComponent: () =>
+      import('./features/usuarios/pages/alta-entrenador/alta-entrenador').then(
+        (m) => m.AltaEntrenador,
+      ),
+    canActivate: [authGuard],
+    data: { role: 'ENTRENADOR' },
+  },
+  {
+    path: 'gestion-usuarios',
+    loadComponent: () =>
+      import('./pages/gestion-usuarios/gestion-usuarios').then((m) => m.GestionUsuarios),
+    canActivate: [authGuard],
+    data: { role: 'ENTRENADOR' },
+  },
+  {
+    path: 'alta-usuarios',
+    loadComponent: () =>
+      import('./pages/alta-usuarios/alta-usuarios').then((m) => m.AltaUsuarios),
+    canActivate: [authGuard],
+    data: { role: 'ENTRENADOR' },
+  },
+  {
+    path: 'asignar-plan',
+    loadComponent: () =>
+      import('./features/planes/pages/asignar-plan/asignar-plan').then((m) => m.AsignarPlan),
+    canActivate: [authGuard],
+    data: { role: 'ENTRENADOR' },
+  },
+  {
+    path: 'crear-plan',
+    loadComponent: () =>
+      import('./features/planes/pages/crear-plan/crear-plan').then((m) => m.CrearPlan),
+    canActivate: [authGuard],
+    data: { role: 'ENTRENADOR' },
+  },
+  {
+    path: 'crear-ejercicios',
+    loadComponent: () =>
+      import('./pages/crear-ejercicios/crear-ejercicios').then((m) => m.CrearEjercicios),
+    canActivate: [authGuard],
+    data: { role: 'ENTRENADOR' },
+  },
+  {
+    path: 'editar-plan',
+    loadComponent: () =>
+      import('./features/planes/pages/editar-plan/editar-plan').then((m) => m.EditarPlan),
+    canActivate: [authGuard],
+    data: { role: 'ENTRENADOR' },
+  },
+  {
+    path: 'ver-plan',
+    loadComponent: () =>
+      import('./features/planes/pages/ver-plan/ver-plan').then((m) => m.VerPlan),
+    canActivate: [authGuard],
+    data: { role: 'ENTRENADOR' },
+  },
 
-	// Comodin: cualquier URL no existente redirige al home.
-	{ path: '**', redirectTo: '' },
+  // Rutas exclusivas para CLIENTE
+  {
+    path: 'menu-cliente',
+    loadComponent: () =>
+      import('./pages/menu-cliente/menu-cliente').then((m) => m.MenuCliente),
+    canActivate: [authGuard],
+    data: { role: 'CLIENTE' },
+  },
+  {
+    path: 'mi-plan',
+    loadComponent: () => import('./features/planes/pages/mi-plan/mi-plan').then((m) => m.MiPlan),
+    canActivate: [authGuard],
+    data: { role: 'CLIENTE' },
+  },
+  {
+    path: 'registrar-sesion',
+    loadComponent: () =>
+      import('./features/sesiones/pages/registrar-sesion/registrar-sesion').then(
+        (m) => m.RegistrarSesionPage,
+      ),
+    canActivate: [authGuard],
+    data: { role: 'CLIENTE' },
+  },
+  {
+    path: 'evolucion-fisica',
+    loadComponent: () =>
+      import('./features/progreso/pages/evolucion-fisica/evolucion-fisica').then(
+        (m) => m.EvolucionFisicaPage,
+      ),
+    canActivate: [authGuard],
+    data: { role: 'CLIENTE' },
+  },
+  {
+    path: 'calculadora-1rm',
+    loadComponent: () =>
+      import('./features/sesiones/pages/calculadora-1rm/calculadora-1rm').then(
+        (m) => m.Calculadora1RmPage,
+      ),
+    canActivate: [authGuard],
+    data: { role: 'CLIENTE' },
+  },
+
+  // Rutas autenticadas para CLIENTE y ADMIN (CU9: historial de sesiones)
+  {
+    path: 'historial-sesiones',
+    loadComponent: () =>
+      import('./features/sesiones/pages/historial-sesiones/historial-sesiones').then(
+        (m) => m.HistorialSesionesPage,
+      ),
+    canActivate: [authGuard],
+  },
+
+  // Comodin: cualquier URL no existente redirige al home
+  { path: '**', redirectTo: '' },
 ];

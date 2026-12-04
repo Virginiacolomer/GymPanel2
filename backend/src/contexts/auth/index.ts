@@ -5,7 +5,7 @@
 export { AuthGuardsModule } from './auth-guards.module';
 export { JwtAuthGuard } from './presentation/jwt-auth.guard';
 export { RolesGuard } from './presentation/roles.guard';
-export { Roles } from './presentation/roles.decorator';
+export { MensajeSinPermiso, Roles } from './presentation/roles.decorator';
 export type {
   AuthenticatedRequest,
   JwtPayload,

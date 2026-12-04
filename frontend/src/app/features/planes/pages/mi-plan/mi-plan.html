@@ -1,0 +1,85 @@
+<app-page-bg>
+  <main class="page-with-compact-header">
+    <app-page-header-compact backHref="/menu-cliente"></app-page-header-compact>
+    <section class="page-body">
+      <div class="plan-shell">
+        <header class="page-top">
+          <h1 class="page-eyebrow">Mi plan</h1>
+        </header>
+
+        @if (isLoading()) {
+          <div class="status-banner" role="status" aria-live="polite">
+            Cargando tu plan vigente...
+          </div>
+        } @else if (errorMessage()) {
+          <div class="status-banner status-banner-error" role="alert">
+            {{ errorMessage() }}
+          </div>
+        } @else if (sinPlanAsignado()) {
+          <section class="no-plan-message" role="status" aria-live="polite">
+            <p>{{ mensajeSinPlan }}</p>
+          </section>
+        } @else if (hasPlan()) {
+          <section class="plan-summary" aria-label="Resumen del plan vigente">
+            <div class="plan-summary-main">
+              <span class="plan-status-badge">PLAN VIGENTE · SOLO LECTURA</span>
+              <h2>{{ planName() }}</h2>
+
+              <div class="plan-meta-row">
+                @if (currentUser(); as user) {
+                  <p class="plan-meta-item">
+                    <svg class="meta-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <circle cx="10" cy="6.5" r="3.25" stroke="currentColor" stroke-width="1.5" />
+                      <path
+                        d="M4 16.5c.8-2.8 3.1-4.25 6-4.25s5.2 1.45 6 4.25"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                    <span>Alumno: <strong>{{ user.nombre }} {{ user.apellido }}</strong></span>
+                  </p>
+                }
+                @if (planDescription()) {
+                  <p class="plan-meta-item">
+                    <svg class="meta-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path
+                        d="M4.5 5.5h11M4.5 10h11M4.5 14.5h7"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                    <span>{{ planDescription() }}</span>
+                  </p>
+                }
+              </div>
+            </div>
+
+            <div class="plan-actions">
+              <a class="calc-link-btn" routerLink="/calculadora-1rm">
+                <i class="fi fi-sr-calculator" aria-hidden="true"></i>
+                <span>Calcular 1RM</span>
+              </a>
+
+              <button type="button" class="download-btn" (click)="downloadPdf()">
+                <span class="download-icon" aria-hidden="true"></span>
+                <span>Descargar PDF</span>
+              </button>
+            </div>
+          </section>
+
+          @if (days().length > 0) {
+            <!-- CA-007.3 (R1, E6): vista estrictamente solo lectura -->
+            <app-editor-semana
+              [days]="days()"
+              [editable]="false"
+              [allowAddRemove]="false"
+              (dayToggled)="toggleDay($event)"
+            ></app-editor-semana>
+          }
+        }
+      </div>
+    </section>
+  </main>
+</app-page-bg>

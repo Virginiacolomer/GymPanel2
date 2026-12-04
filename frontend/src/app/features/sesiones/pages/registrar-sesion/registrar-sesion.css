@@ -1,0 +1,196 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:host {
+  display: block;
+}
+
+.page-with-compact-header {
+  min-height: 100svh;
+}
+
+.page-body {
+  display: flex;
+  justify-content: center;
+  padding: 1rem max(1.25rem, env(safe-area-inset-right))
+    calc(2.5rem + env(safe-area-inset-bottom))
+    max(1.25rem, env(safe-area-inset-left));
+}
+
+.sesion-shell {
+  width: min(100%, 760px);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  font-family: 'Manrope', sans-serif;
+}
+
+.page-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.page-eyebrow {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.page-heading h1 {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(2.1rem, 6vw, 3.1rem);
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.status-banner {
+  padding: 1rem 1.15rem;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 0.5px solid var(--border);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.status-banner p {
+  margin: 0;
+}
+
+.status-banner-error {
+  background: var(--danger-dim);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.plan-card,
+.empty-card,
+.confirmacion-card {
+  padding: 1.25rem 1.35rem;
+  border-radius: 18px;
+  background: var(--bg-card);
+  border: 0.5px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.plan-card-label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.plan-card h2,
+.empty-card h2,
+.confirmacion-card h2 {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.4rem;
+  color: var(--text-primary);
+}
+
+.plan-card p,
+.empty-card p,
+.confirmacion-meta {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.confirmacion-card {
+  border-color: var(--success-border);
+  gap: 0.9rem;
+}
+
+.confirmacion-badge {
+  align-self: flex-start;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--success-dim);
+  border: 0.5px solid var(--success-border);
+  color: var(--success);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.resumen-tabla-wrap {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 0.5px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.resumen-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.resumen-tabla th,
+.resumen-tabla td {
+  padding: 0.75rem 0.9rem;
+  text-align: left;
+}
+
+.resumen-tabla thead th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.resumen-tabla tbody tr:not(:last-child) td {
+  border-bottom: 1px solid var(--border);
+}
+
+.confirmacion-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.btn-primario,
+.btn-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1.2rem;
+  border-radius: 4px 14px 4px 14px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-primario {
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.btn-secundario {
+  align-self: flex-start;
+  border: 0.5px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.btn-secundario:hover {
+  border-color: var(--accent-border);
+}

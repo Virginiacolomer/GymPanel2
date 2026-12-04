@@ -1,0 +1,78 @@
+<app-page-bg>
+  <main class="page-with-compact-header">
+    <app-page-header-compact backHref="/menu-entrenador"></app-page-header-compact>
+    <section class="page-body">
+      <div class="create-plan-shell">
+        <header class="page-heading">
+          <span class="page-eyebrow">RUTINAS PERSONALIZADAS</span>
+          <h1>Crear y asignar plan</h1>
+        </header>
+
+        @if (cargandoDatos()) {
+          <div class="status-card" role="status" aria-live="polite">
+            Cargando clientes activos y catálogo de ejercicios...
+          </div>
+        } @else if (errorCargaInicial()) {
+          <section class="status-card status-card-error" role="alert">
+            <p>{{ errorCargaInicial() }}</p>
+            <button type="button" class="btn-secundario" (click)="cargarDatosIniciales()">
+              Reintentar
+            </button>
+          </section>
+        } @else if (planCreado(); as creado) {
+          <section class="confirmacion-card" role="status" aria-live="polite">
+            <span class="badge-vigente">{{ creado.estado }}</span>
+            <h2>Plan «{{ creado.nombre }}» asignado</h2>
+            <p class="confirmacion-meta">
+              Cliente: <strong>{{ nombreClienteSeleccionado() }}</strong> ·
+              {{ creado.dias.length }} {{ creado.dias.length === 1 ? 'día' : 'días' }} configurados
+            </p>
+            @if (creado.descripcion) {
+              <p class="confirmacion-desc">{{ creado.descripcion }}</p>
+            }
+
+            <div class="resumen-dias">
+              @for (dia of creado.dias; track dia.numero_dia) {
+                <article class="resumen-dia-card">
+                  <h3>Día {{ dia.numero_dia }}</h3>
+                  <ul>
+                    @for (ej of dia.ejercicios; track ej.ejercicio_id) {
+                      <li>
+                        <span class="ej-nombre">{{ nombreEjercicio(ej.ejercicio_id) }}</span>
+                        <span class="ej-prescripcion">
+                          {{ ej.series }} × {{ ej.repeticiones }}
+                          @if (ej.carga_kg !== null) {
+                            · Carga: {{ ej.carga_kg }} kg
+                          }
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                </article>
+              }
+            </div>
+
+            <div class="confirmacion-acciones">
+              <button type="button" class="btn-primario" (click)="crearOtroPlan()">
+                Crear otro plan
+              </button>
+              <a class="btn-secundario" routerLink="/menu-entrenador">Volver al menú</a>
+            </div>
+          </section>
+        } @else {
+          <app-formulario-plan-cu6
+            [clientes]="clientesActivos()"
+            [ejerciciosCatalogo]="ejerciciosCatalogo()"
+            [cargandoDatos]="cargandoDatos()"
+            [guardando]="guardando()"
+            [verificandoPlanVigente]="verificandoPlanVigente()"
+            [planVigenteActual]="planVigenteActual()"
+            [errorBackend]="errorEnvio()"
+            (clienteSeleccionado)="onClienteSeleccionado($event)"
+            (planEnviado)="onPlanEnviado($event)"
+          ></app-formulario-plan-cu6>
+        }
+      </div>
+    </section>
+  </main>
+</app-page-bg>

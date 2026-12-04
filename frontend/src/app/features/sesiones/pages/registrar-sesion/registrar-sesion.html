@@ -1,0 +1,91 @@
+<app-page-bg>
+  <main class="page-with-compact-header">
+    <app-page-header-compact backHref="/menu-cliente"></app-page-header-compact>
+    <section class="page-body">
+      <div class="sesion-shell">
+        <header class="page-heading">
+          <span class="page-eyebrow">Entrenamiento</span>
+          <h1>Registrar sesión</h1>
+        </header>
+
+        @if (cargandoPlan()) {
+          <div class="status-banner" role="status" aria-live="polite">
+            Cargando tu plan vigente...
+          </div>
+        } @else if (sinPlanAsignado()) {
+          <section class="empty-card" role="alert">
+            <h2>No tenés un plan asignado.</h2>
+            <p>
+              Para registrar una sesión primero necesitás un plan vigente.
+              Consultá con tu entrenador para que te asigne uno.
+            </p>
+            <a class="btn-secundario" routerLink="/menu-cliente">Volver al menú</a>
+          </section>
+        } @else if (errorCarga()) {
+          <section class="status-banner status-banner-error" role="alert">
+            <p>{{ errorCarga() }}</p>
+            <button type="button" class="btn-secundario" (click)="cargarPlanVigente()">
+              Reintentar
+            </button>
+          </section>
+        } @else if (sesionRegistrada(); as registrada) {
+          <section class="confirmacion-card" role="status" aria-live="polite">
+            <span class="confirmacion-badge">Sesión guardada</span>
+            <h2>¡Sesión registrada con éxito!</h2>
+            <p class="confirmacion-meta">
+              Día {{ registrada.dia_plan }} · {{ formatearFecha(registrada.fecha) }}
+            </p>
+
+            <div class="resumen-tabla-wrap">
+              <table class="resumen-tabla">
+                <thead>
+                  <tr>
+                    <th>Ejercicio</th>
+                    <th>Series</th>
+                    <th>Reps</th>
+                    <th>Carga</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (ej of registrada.ejercicios; track ej.ejercicio_id) {
+                    <tr>
+                      <td>{{ nombreEjercicio(ej.ejercicio_id) }}</td>
+                      <td>{{ ej.series }}</td>
+                      <td>{{ ej.repeticiones }}</td>
+                      <td>{{ ej.carga_kg !== null ? ej.carga_kg + ' kg' : 'Sin carga' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <div class="confirmacion-acciones">
+              <button type="button" class="btn-primario" (click)="registrarOtra()">
+                Registrar otra sesión
+              </button>
+              <a class="btn-secundario" routerLink="/menu-cliente">Volver al menú</a>
+            </div>
+          </section>
+        } @else if (plan(); as planActual) {
+          <section class="plan-card">
+            <span class="plan-card-label">Plan vigente</span>
+            <h2>{{ planActual.nombre }}</h2>
+            <p>{{ planActual.cantidad_dias }} días configurados</p>
+          </section>
+
+          @if (errorEnvio()) {
+            <div class="status-banner status-banner-error" role="alert">
+              {{ errorEnvio() }}
+            </div>
+          }
+
+          <app-formulario-sesion
+            [plan]="planActual"
+            [guardando]="guardando()"
+            (sesionEnviada)="onRegistrarSesion($event)"
+          ></app-formulario-sesion>
+        }
+      </div>
+    </section>
+  </main>
+</app-page-bg>

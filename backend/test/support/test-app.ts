@@ -66,13 +66,13 @@ export class Fixtures {
     this.grupoIds.push(id);
   }
 
-  // No hay endpoint para crear administradores: se insertan directo.
-  async createAdmin(): Promise<{ id: number; email: string }> {
-    const email = this.email('admin');
+  // Inserta un entrenador inicial directo para autenticar los tests e2e.
+  async createEntrenador(): Promise<{ id: number; email: string }> {
+    const email = this.email('entrenador');
     const hash = await bcrypt.hash(PASSWORD, 4);
     const rows: Array<{ id: number }> = await this.dataSource.query(
       `INSERT INTO "public"."user" (nombre, apellido, dni, email, password_hash, role, estado)
-       VALUES ('E2E', 'Admin', '1', $1, $2, 'ADMIN', 'activo') RETURNING id`,
+       VALUES ('Prueba', 'Entrenador', '10000001', $1, $2, 'ENTRENADOR', 'activo') RETURNING id`,
       [email, hash],
     );
     this.trackUser(rows[0].id);
@@ -80,18 +80,21 @@ export class Fixtures {
   }
 
   // Registra un cliente por la API y opcionalmente lo activa en la base.
+  // diasSemana es opcional, como en el registro (CU4).
   async createCliente(
     estado: 'creado' | 'activo' = 'activo',
+    diasSemana?: 3 | 5,
   ): Promise<{ id: number; email: string }> {
     const email = this.email('cliente');
     const res = await this.http()
       .post('/users')
       .send({
         email,
-        nombre: 'E2E',
+        nombre: 'Prueba',
         apellido: 'Cliente',
         dni: '12345678',
         password: PASSWORD,
+        ...(diasSemana === undefined ? {} : { dias_semana: diasSemana }),
       })
       .expect(201);
     const id = (res.body as { id: number }).id;
@@ -113,9 +116,9 @@ export class Fixtures {
     return (res.body as { accessToken: string }).accessToken;
   }
 
-  async adminToken(): Promise<string> {
-    const admin = await this.createAdmin();
-    return this.login(admin.email);
+  async entrenadorToken(): Promise<string> {
+    const entrenador = await this.createEntrenador();
+    return this.login(entrenador.email);
   }
 
   async createGrupo(token: string): Promise<{ id: number; nombre: string }> {
@@ -163,6 +166,14 @@ export class Fixtures {
         [this.userIds],
       );
       rows.forEach((row) => this.planIds.push(Number(row.id)));
+      // Tambien los planes que quedaron en su historial (REEMPLAZADO). Las
+      // asignaciones se borran solas con el usuario (ON DELETE CASCADE).
+      const historial: Array<{ id: string }> = await this.dataSource.query(
+        `SELECT DISTINCT plan_id AS id FROM "public"."asignacion_plan"
+         WHERE cliente_id = ANY($1)`,
+        [this.userIds],
+      );
+      historial.forEach((row) => this.planIds.push(Number(row.id)));
       await this.dataSource.query(
         `UPDATE "public"."user" SET plan_entrenamiento_id = NULL WHERE id = ANY($1)`,
         [this.userIds],
@@ -175,7 +186,9 @@ export class Fixtures {
     if (this.planIds.length) {
       await this.dataSource.query(
         `DELETE FROM "public"."plan_entrenamiento" WHERE id = ANY($1)
-         AND NOT EXISTS (SELECT 1 FROM "public"."user" u WHERE u.plan_entrenamiento_id = plan_entrenamiento.id)`,
+         AND NOT EXISTS (SELECT 1 FROM "public"."user" u WHERE u.plan_entrenamiento_id = plan_entrenamiento.id)
+         AND NOT EXISTS (SELECT 1 FROM "public"."asignacion_plan" a WHERE a.plan_id = plan_entrenamiento.id)
+         AND NOT EXISTS (SELECT 1 FROM "public"."sesion_entrenamiento" s WHERE s.plan_id = plan_entrenamiento.id)`,
         [this.planIds],
       );
     }

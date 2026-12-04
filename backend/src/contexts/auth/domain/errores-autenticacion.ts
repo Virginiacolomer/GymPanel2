@@ -21,6 +21,22 @@ export class ContrasenaIncorrectaError extends NoAutorizadoError {
 
 export class CuentaNoActivaError extends ProhibidoError {
   constructor() {
-    super('Espera que tu entrenador habilite tu cuenta!');
+    super(
+      'Usuario pendiente de activación por un entrenador, consultar personalmente en el gimnasio',
+    );
+  }
+}
+
+// R8: un cliente dado de baja no puede iniciar sesion ni operar.
+export class CuentaDadaDeBajaError extends ProhibidoError {
+  constructor() {
+    super('El cliente esta dado de baja.');
+  }
+}
+
+// El token es valido pero el usuario ya no existe (por ejemplo, se elimino).
+export class UsuarioDelTokenInexistenteError extends NoAutorizadoError {
+  constructor() {
+    super('Token invalido o expirado.');
   }
 }

@@ -5,8 +5,8 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { ROLES_KEY } from './roles.decorator';
-import { UserRole } from '../../../modules/users/enums/user-role.enum';
+import { MENSAJE_SIN_PERMISO_KEY, ROLES_KEY } from './roles.decorator';
+import { UserRole } from '../../usuarios/contrato';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
@@ -28,8 +28,12 @@ export class RolesGuard implements CanActivate {
     const user = request.user;
 
     if (!user?.role || !requiredRoles.includes(user.role)) {
+      const mensaje = this.reflector.getAllAndOverride<string | undefined>(
+        MENSAJE_SIN_PERMISO_KEY,
+        [context.getHandler(), context.getClass()],
+      );
       throw new ForbiddenException(
-        'No tienes permisos para realizar esta accion.',
+        mensaje ?? 'No tienes permisos para realizar esta accion.',
       );
     }
 

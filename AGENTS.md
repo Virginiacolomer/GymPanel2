@@ -3,7 +3,9 @@
 Este archivo reúne las reglas de la cátedra (apuntes de clase) y las decisiones del equipo.
 **Leelo completo antes de revisar, refactorizar o agregar código.** Si una regla de acá choca con lo que te pide el usuario, avisá y preguntá; no resuelvas en silencio.
 
-> **Fase 2 de la reestructuración (en curso).** Si te piden trabajar en una de las secciones 1 a 7, leé primero la **sección 16** (estado actual del código, qué hace cada sección, coordinaciones y checklist de PR) y después las reglas generales. Preguntá al usuario **qué sección (1–7) le toca** si no lo dijo, y trabajá solo dentro de esa sección.
+> **Etapa de funcionalidades (en curso).** El trabajo se organiza por **historias de usuario** (`specs/HU-001` a `specs/HU-011`) y cada integrante tiene una vertical (sección 18). Antes de escribir código seguí el flujo **Especificación → Plan de implementación → Aprobación → Código** (sección 0, regla 10). Preguntá al usuario **qué historia le toca** si no lo dijo, y trabajá solo dentro de esa historia.
+>
+> La **sección 16** queda como registro de la Fase 2 de la reestructuración (estado del código, receta para migrar un módulo a `contexts/`, regla de fronteras). Sigue valiendo para los refactors que falten.
 
 ---
 
@@ -18,6 +20,13 @@ Este archivo reúne las reglas de la cátedra (apuntes de clase) y las decisione
 7. **Cada cambio deja una huella** (complejidad, acoplamiento, deuda técnica, riesgo). Indicá si la huella es positiva o negativa.
 8. **Los criterios de aceptación mandan.** Si un cambio no está en un criterio de aceptación, está mal. Si un criterio no se cumple en código, va a deuda técnica.
 9. **No uses IA como excusa.** Todo código generado debe ser entendido por el equipo; el docente puede detectar secciones "puramente de IA".
+10. **Flujo Antigravity: Especificación → Plan → Aprobación → Código.**
+    1. *Especificación:* leé la historia en `specs/HU-XXX-*.md` (criterios EARS, escenarios, reglas). Si falta un criterio o es ambiguo, preguntá; no lo inventes.
+    2. *Plan de implementación:* antes de tocar código, proponé qué archivos se crean o modifican en backend y frontend, qué tests se agregan (uno por criterio como mínimo) y el checklist de tareas. Si hay más de una opción de diseño, mostralas con pros y contras (regla 1).
+    3. *Aprobación:* esperá el OK explícito del integrante dueño de la historia.
+    4. *Código:* implementá solo lo aprobado, con sus tests, y actualizá la columna "Rama / Commit" y "Evidencia" de la historia y de la matriz de trazabilidad.
+11. **No ejecutes comandos por tu cuenta** (instalar, migrar, borrar datos, push, merge) sin autorización explícita en la conversación.
+12. **Registrá el uso de IA:** al terminar, anotá en el registro de uso de IA del informe qué se le pidió, qué se usó, qué se descartó y qué se adaptó.
 
 ---
 
@@ -30,8 +39,10 @@ Este archivo reúne las reglas de la cátedra (apuntes de clase) y las decisione
 - **Core domain:** *Sesiones* (registrar entrenamiento y seguir la evolución). Soporte: *Planes*, *Usuarios*, *Ejercicios*.
 - **Enfoque del MVP:** las **herramientas inteligentes** planteadas en la landing (ver sección 14).
 
-### Regla de oro de la fase de reestructuración
-Salvo lo que se borra, **la app se comporta exactamente igual**: mismos endpoints, mismas respuestas JSON, mismos códigos de error, mismas pantallas. Nada de funcionalidades nuevas mezcladas con el refactor; si ves algo para mejorar, anotalo para después. Si un test e2e se pone rojo, el cambio no entra.
+### Regla de oro de los refactors
+En un PR de **refactor**, **la app se comporta exactamente igual**: mismos endpoints, mismas respuestas JSON, mismos códigos de error, mismas pantallas. Nada de funcionalidades nuevas mezcladas con el refactor; si ves algo para mejorar, anotalo para después. Si un test e2e se pone rojo, el cambio no entra.
+
+En un PR de **funcionalidad** (`feat`), el comportamiento cambia solo como lo pide su historia de usuario. Si un e2e existente cambia, se explica en el PR qué criterio lo justifica.
 
 ---
 
@@ -191,6 +202,8 @@ backend/src/
 - **Logger** y **try/catch** bien manejados (invertir en mejorarlos); los errores deben servir para saber cuándo falló y cuánto cuesta solucionarlo.
 - **Autorización por roles** en el servidor (responde 403 si no corresponde); todo endpoint exige token (401).
 - Orden de rutas en controllers: **rutas fijas antes que `@Get(':id')`**.
+- **Códigos HTTP de error vigentes (decisión del equipo):** `400 Bad Request` para errores de validación de entrada (`ValidationPipe`) y violaciones de reglas de negocio (`ReglaDeNegocioError`); `409 Conflict` para conflictos de unicidad como email ya registrado (`ConflictoError`); `401 Unauthorized` sin sesión o token inválido; `403 Forbidden` sin permisos o cuenta no activa; `404 Not Found` cuando el recurso no existe. No se usa `422` para mantener un contrato uniforme en todo el backend.
+- **Validación de datos personales (HU-004 / HU-005):** nombre y apellido usan lista blanca (letras con acentos/ñ/ü, espacios, apóstrofes y guiones — sin dígitos ni símbolos como `< > = ; ( )`); el DNI admite 7 u 8 dígitos sin puntos (obligatorio tanto para clientes como para entrenadores). Se validan en el DTO (`400` con mensaje de formato común) y se revalidan en el dominio con Value Objects (`NombrePersona`, `Dni`). No se evalúan ni muestran mensajes especiales sobre ataques SQLi/XSS: TypeORM usa consultas parametrizadas y Angular escapa el contenido renderizado.
 - Convenciones del contrato: JSON `snake_case`, `Authorization: Bearer`, errores `{ "error": "mensaje" }`, fechas ISO 8601, peso en kg, contraseñas nunca se devuelven.
 
 ---
@@ -289,7 +302,12 @@ Impacto y riesgo actual (tabla solo si hace falta)
 - Un pedido de cambio puede dispararse en 2–3 historias. No generar historias con muchos criterios sin relación (típico de IA).
 - Criterios de aceptación **sin ambigüedad** (ej. definir si la coincidencia parcial es "contiene" o "comienza con").
 - Si hay dudas del requerimiento → **preguntar o mostrar un prototipo** (papel o Figma) antes de comprometer.
-- **EARS** para Kiro: `WHEN [evento] THEN THE SYSTEM SHALL …` / `IF [error] THEN …` / `WHILE [estado] …` / ubicuo `THE SYSTEM SHALL …`. Palabras clave en inglés, contenido en castellano con el lenguaje ubicuo.
+- **EARS en español** (lo usa Antigravity y el informe). Cada criterio lleva un ID (`CA-XXX.n`) y, al final, la regla o escenario que lo respalda:
+  - Evento: **Cuando** [condición], **entonces el sistema debe** [...]
+  - Rechazo / error: **Si** [condición inválida], **entonces el sistema debe** [...]
+  - Estado: **Mientras** [estado], **el sistema debe** [...]
+  - Regla general: **El sistema debe** [...]
+- Las historias viven en `specs/` (una por archivo, desde `specs/plantilla-historia.md`) y son la fuente de verdad: el informe copia de ahí, no al revés.
 - **Caso de prueba:** ID, título, **precondición**, **entrada**, **resultado esperado**, **oráculo** (a quién se consulta), **criterio pasa/falla**, **postcondición**. Al menos uno por criterio de aceptación.
 - **Gherkin:** `Feature` / `Scenario` / `Given` / `When` / `Then` (bueno para tests unitarios).
 - Tests desde el principio, no como carga posterior; más tests automáticos de los que solemos hacer. Los e2e fijan el comportamiento actual antes de refactorizar.
@@ -327,8 +345,9 @@ Impacto y riesgo actual (tabla solo si hace falta)
 ## 11. Git, commits y deploy
 
 - Commits **pequeños y atómicos**, un cambio lógico, mensajes claros, frecuentes, **no commitear código roto**. Conventional Commits: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`. Relacionar con issue/ticket. Usar `.gitignore`.
-- Nunca una sola rama. Ramas cortas (1–3 días): `chore/limpieza-<qué>`, `refactor/<contexto>-<qué>`, o una por historia de usuario. Se mergean por PR a `main`. `git pull --rebase origin main` todos los días. Importa más **quién mergea** que quién crea ramas.
-- Deploy actual: backend en **Railway** (`backend/railway.json`, healthcheck `/health`) y frontend en **Vercel** (`frontend/vercel.json`), ambos desde `main`. **Al arrancar, el backend aplica las migraciones pendientes**: no mergear a `main` una migración destructiva sin avisar al equipo. El esquema con Docker (build → tag con versión → push → `pull` y `up -d --force-recreate`) es el que propone la cátedra; adoptarlo es decisión del equipo.
+- Nunca una sola rama. Ramas cortas (1–3 días), **una por historia de usuario**: `feature/CU-XX-<nombre>` (ej. `feature/CU-08-registrar-sesion`). Para el resto: `docs/<qué>`, `refactor/<contexto>-<qué>`, `chore/<qué>`. Commits con el caso de uso como scope: `feat(CU8): ...`, `test(CU6): ...`, `docs(specs): ...`. Salen de **`develop`** y se mergean por PR a `develop` (rama de integración).
+- **Revisión cruzada en anillo, sin auto-merge:** Esteban → Simona → Bianca → Virginia → Elbi → Victoria → Lourdes → Esteban (cada uno revisa los PR del siguiente). Nadie mergea su propio PR. `git pull --rebase origin develop` todos los días. `main` es lo que se deploya: solo recibe merges de `develop` cuando el equipo lo decide. Importa más **quién mergea** que quién crea ramas.
+- Deploy actual: backend en **Railway** (`backend/railway.json`, healthcheck `/health`) y frontend en **Vercel** (`frontend/vercel.json`), ambos desde `main`. **Al arrancar, el backend aplica las migraciones pendientes**: no mergear a `main` una migración destructiva sin avisar al equipo. `develop` no se deploya. El esquema con Docker (build → tag con versión → push → `pull` y `up -d --force-recreate`) es el que propone la cátedra; adoptarlo es decisión del equipo.
 - Cambios de BD **solo por migración**.
 
 ---
@@ -362,26 +381,27 @@ Para cada módulo/archivo revisado, producir hallazgos con este formato:
 | Contexto | Tipo | Dueño de | Puerto que expone |
 |---|---|---|---|
 | Sesiones | **Core** | Sesión de entrenamiento, ejercicios realizados, historial y progreso | `SesionesQuery` (a definir) |
-| Planes | Soporte | Plan, días del plan, asignación, estado (VIGENTE/REEMPLAZADO) | `PlanesQuery` (a definir cuando alguien lo necesite) |
+| Planes | Soporte | Plan, días del plan, asignación, estado (VIGENTE/REEMPLAZADO) | `PlanesQuery.buscarPlanVigente` (**implementado**, en `contexts/planes/contrato.ts`; lo usa Sesiones para E13 y el día del plan) |
 | Usuarios | Soporte | Cliente/entrenador, roles, estado (CREADO/ACTIVO/BAJA), credenciales | `UsuariosQuery.buscarPorEmail` (**implementado**) |
 | Ejercicios | Soporte | Nombre, descripción, grupo muscular e imagen | `EjerciciosQuery` (a definir cuando alguien lo necesite) |
 | Auth | Soporte | Login, JWT, guards | usa `UsuariosQuery` (no el repo de usuarios) |
 
-> **Lenguaje ubicuo vs. código actual (pendiente, decisión registrada como DT-07):** el análisis dice Cliente/Entrenador/Administrador y estados CREADO/ACTIVO/BAJA; el código actual tiene `User` con roles `CLIENTE`/`ADMIN` y estados `creado`/`activo`/`inactivo`. Durante la reestructuración **se mantiene lo del código** (cambiarlo altera respuestas y datos); se alinea en la etapa de funcionalidades.
+> **Lenguaje ubicuo vs. código actual (DT-07):** el análisis dice Cliente/Entrenador/Administrador; el código tiene `User` con roles `CLIENTE`/`ADMIN`. Se alinea en la etapa de funcionalidades, historia por historia (en HU-005 se renombra `ADMIN` → `ENTRENADOR` en BD, API, guards, rutas y menús; lo postergado para evitar conflictos queda en DT-17). El término **Carga** (kg movilizados en un ejercicio) reemplaza a "Peso" para no confundirlo con el peso corporal del cliente.
 
-Reglas de negocio vigentes (R1–R11) y escenarios E1–E18 están en el análisis de dominio del proyecto; **cualquier cambio de código debe poder rastrearse a una regla o escenario**.
+Reglas de negocio vigentes (R1–R11) y escenarios E1–E20 están en el análisis de dominio del proyecto y en `specs/`; **cualquier cambio de código debe poder rastrearse a una regla o escenario**.
 
 ---
 
-## 14. Herramientas inteligentes (foco del MVP) — PENDIENTE de dividir y plantear
+## 14. Herramientas inteligentes: alcance acordado del MVP
 
-Aún falta el análisis (lenguaje ubicuo, contexto, reglas, casos de uso, criterios de aceptación) antes de programar:
+El equipo decidió incorporar al MVP **solo dos** herramientas, cada una con su historia de usuario:
 
-1. **Calculadora de peso máximo (1RM)** — Epley: `1RM = peso × (1 + reps/30)`; peso sugerido por repeticiones objetivo; redondeo hacia abajo de a 2,5 kg; precisa hasta ~10 reps.
-2. **Peso sugerido para un ejercicio nuevo** (mismo grupo muscular) — usa historial; rango conservador; se ajusta según desempeño. Requiere `GrupoMuscular` en el dominio y definir qué es "equivalente".
-3. **Evaluaciones mensuales** — mediciones (peso corporal, altura, medidas, resistencia, fuerza) + gráficos de evolución.
+1. **Calculadora de 1RM (CU10, `specs/HU-010`)**: estima la carga máxima para una repetición con la fórmula de Epley, `1RM = carga × (1 + repeticiones / 30)`. Es precisa hasta unas 10 repeticiones; el resultado se redondea hacia abajo de a 2,5 kg. También muestra cargas equivalentes para otras repeticiones objetivo.
+2. **Evolución física opcional (CU11, `specs/HU-011`)**: el cliente registra, si quiere, sus mediciones mes a mes (peso corporal, cintura y notas) y ve su evolución. No es obligatorio para entrenar.
 
-**Antes de implementar cada una:** definir contexto (¿nuevo bounded context "Progreso/Evaluaciones" o dentro de Sesiones?), términos del lenguaje ubicuo, reglas e invariantes, eventos de dominio, historias con criterios de aceptación (EARS/Gherkin), casos de prueba, OKR con outcome medible, y qué queda fuera del MVP. Las sugerencias son **orientativas**, no reemplazan al entrenador (dejarlo explícito en reglas y UI).
+**Fuera del MVP (deuda técnica DT-11):** la *Calculadora de Carga Sugerida* para un ejercicio nuevo del mismo grupo muscular (antes "peso sugerido"). Requiere definir qué es un ejercicio "equivalente" y tener historial suficiente.
+
+Las herramientas son **orientativas** y no reemplazan al entrenador: dejarlo explícito en las reglas y en la interfaz. La calculadora de 1RM se resuelve en el frontend, sin guardar datos (HU-010). Para CU11 el contexto se decide en su plan de implementación (dentro de Sesiones o un contexto nuevo "Progreso").
 
 ---
 
@@ -417,8 +437,9 @@ Aún falta el análisis (lenguaje ubicuo, contexto, reglas, casos de uso, criter
 | `shared/domain/domain-error.ts` | `DomainError` y categorías: `NoEncontradoError` (404), `ConflictoError` (409), `ReglaDeNegocioError` (400), `NoAutorizadoError` (401), `ProhibidoError` (403) | Listo. Usalo en vez de las excepciones HTTP de Nest dentro de domain/application. |
 | `shared/domain/entity.ts`, `value-object.ts` | Bases para entidades (igualdad por id) y VOs (inmutables, igualdad por valor) | Listo |
 | `shared/infrastructure/domain-error.filter.ts` | Filtro global: traduce `DomainError` a HTTP con el **mismo cuerpo** que Nest (`{ message, error, statusCode }`) | Listo, registrado en `app.setup.ts` |
+| `shared/domain/hasher-contrasenas.ts`, `shared/infrastructure/hasher-contrasenas.module.ts` | Puerto `HasherContrasenas` y su adapter bcrypt. Importá `HasherContrasenasModule` e inyectá `HASHER_CONTRASENAS` | Listo |
 | `app.setup.ts` | CORS + `ValidationPipe` + filtro; lo usan `main.ts` y los e2e | Listo |
-| `contexts/auth/` | **Contexto de ejemplo**: `domain/` (errores + regla "solo ACTIVO inicia sesión"), `application/` (caso de uso `IniciarSesion`), `presentation/` (controller, DTO, guards, `@Roles`), `index.ts` (API pública) | Migrado. **Copiá este patrón.** |
+| `contexts/auth/` | **Contexto de ejemplo**: `domain/` (errores + regla "solo ACTIVO inicia sesión"), `application/` (caso de uso `IniciarSesion`, puerto `EmisorDeTokens`), `infrastructure/` (adapter JWT, resolución del secreto), `presentation/` (controller, DTO, guards, `@Roles`), `index.ts` (API pública) | Migrado. **Copiá este patrón.** |
 | `contexts/auth/auth-guards.module.ts` | JWT + `JwtAuthGuard` + `RolesGuard`. Lo importan Usuarios y Planes | Separado de `AuthModule` (login) para evitar el ciclo Usuarios ↔ Auth |
 | `modules/users/` | Usuarios (código viejo). Expone el puerto `UsuariosQuery` (`usuarios.query.ts`, token `USUARIOS_QUERY`) con implementación `typeorm-usuarios.query.ts` | A migrar (sección 2) |
 | `modules/plan-entrenamiento/` | Planes **y** ejercicios/grupos musculares mezclados; service de ~780 líneas | A migrar (secciones 3 y 4) |
@@ -450,8 +471,8 @@ Aún falta el análisis (lenguaje ubicuo, contexto, reglas, casos de uso, criter
 > Regla de oro (sección 1): **mismas rutas, mismas respuestas, mismos códigos de error**. Nada de funcionalidades nuevas (sesiones, entrenador, días por semana, herramientas inteligentes): eso es la etapa siguiente.
 
 **Sección 1 — Auth + shared kernel** (dueño de `shared/`, `app.module.ts`, `app.setup.ts`, `eslint.config.mjs`)
-- Auth ya está migrado. Falta: puerto `HasherContrasenas` con adapter bcrypt (lo usa también el registro de Usuarios → coordinar con la sección 2) y puerto para emitir tokens (hoy `IniciarSesion` usa `JwtService` directo) — DT-01.
-- Centralizar el secreto JWT, hoy repetido con fallback `'gympanel-dev-secret'` en 3 lugares — DT-06.
+- Auth ya está migrado, con los puertos `HasherContrasenas` (shared kernel, lo usan login y registro) y `EmisorDeTokens` — DT-01 resuelta.
+- `JWT_SECRET` se lee en un solo lugar y en producción el backend no arranca si falta — DT-06 resuelta.
 - Revisar todo PR que toque `shared/`; agregar al shared kernel solo lo que usan dos o más contextos.
 
 **Sección 2 — Usuarios (backend)**
@@ -459,7 +480,7 @@ Aún falta el análisis (lenguaje ubicuo, contexto, reglas, casos de uso, criter
 - Casos de uso: `RegistrarUsuario`, `CambiarEstado`, `ListarPendientes`, `ListarClientesActivos`, `ObtenerUsuario`, `EliminarUsuario`. Repositorio como interfaz + TypeORM.
 - Mantener el puerto `UsuariosQuery` y moverlo a la API pública del contexto; actualizar el import de Auth.
 - Hallazgos a resolver: `findCreatedUsers` filtra en memoria (pasar a query), `console.log` de depuración en service y controller (pasar a `Logger` o sacar).
-- Coordinar con 4: hoy la asignación de plan vive en `user.plan_entrenamiento_id` y Planes usa el repositorio de usuarios directo (ver 16.6).
+- La asignación de plan ya no vive en Usuarios: es la tabla `asignacion_plan` de Planes (16.6, CU6). `user.plan_entrenamiento_id` queda solo por compatibilidad (DT-13).
 
 **Sección 3 — Ejercicios (backend)**
 - **Primer PR junto con la sección 4:** mover `Ejercicio`, `GrupoMuscular`, sus DTOs, endpoints y `SupabaseStorageService` a `contexts/ejercicios`, sin cambiar lógica. Las rutas siguen siendo `/plan-entrenamiento/ejercicios/...` y `/plan-entrenamiento/grupos-musculares...`.
@@ -495,17 +516,18 @@ Aún falta el análisis (lenguaje ubicuo, contexto, reglas, casos de uso, criter
 - Desde fuera de `src/contexts` se importa una capa interna de un contexto (`contexts/<ctx>/domain|application|infrastructure|presentation/...`). Usá `contexts/<ctx>` (su `index.ts`).
 - Desde un contexto se importa una capa de **otro** contexto (ej. `../../usuarios/domain/...`). `shared/` sí se puede importar.
 - Un archivo de `domain/` (de un contexto o del shared kernel) importa de `application/`, `infrastructure/`, `presentation/`, `@nestjs/*`, `typeorm` o `express`.
+- Un archivo de `domain/` importa otro contexto por algo que no sea su `contrato.ts`. El `index.ts` exporta módulos y entidades, así que cargarlo arrastra NestJS y TypeORM aunque el import parezca limpio. Un contexto cuyo dominio necesite algo de otro expone esa parte en `contexts/<ctx>/contrato.ts`, sin frameworks (ver `contexts/usuarios/contrato.ts`).
 
 Los bloques se generan solos leyendo las carpetas de `src/contexts`: al crear un contexto queda cubierto sin tocar la configuración. **No desactives la regla con `eslint-disable`**; si te bloquea, falta un puerto o la API pública del otro contexto.
 
 ### 16.5 Checklist de cada PR (Definition of Done de la Fase 2)
 
-- [ ] Rama corta `refactor/<contexto>-<qué>` desde `main` actualizado; commits Conventional Commits.
+- [ ] Rama corta `refactor/<contexto>-<qué>` desde `develop` actualizado y PR contra `develop` (no contra `main`); commits Conventional Commits.
 - [ ] `npm run lint:check`, `npm test`, `npm run build` y `npm run test:e2e` en verde (backend); `ng build` y `ng test --watch=false` en verde (frontend).
 - [ ] Ningún e2e modificado para "hacerlo pasar". Si un e2e estaba mal, se discute aparte y se cambia en su propio commit `test:`.
 - [ ] Mismas rutas, mismos JSON, mismos códigos y mensajes de error.
 - [ ] Reglas nuevas en dominio con su test unitario; casos de uso sin reglas de negocio.
-- [ ] Si tocaste entidades TypeORM: `migration:generate` sin cambios reales (16.2, paso 9). Si el esquema cambia **a propósito**, migración nueva en `src/database/migrations` y aviso al equipo (se aplica sola al deployar `main`).
+- [ ] Si tocaste entidades TypeORM: `migration:generate` sin cambios reales (16.2, paso 9). Si el esquema cambia **a propósito**, migración nueva en `src/database/migrations` y aviso al equipo (se aplica sola al arrancar el backend: en la base compartida le cambia el esquema a todos, y en producción al deployar `main`).
 - [ ] Si tocaste un archivo de otra sección (`app.module.ts`, `app.routes.ts`, `shared/`, API pública de otro contexto), lo aprueba su dueño.
 - [ ] Deuda técnica nueva registrada (sección 17) y justificación del cambio en el PR: qué, por qué, alternativas, huella (+/−).
 
@@ -513,8 +535,7 @@ Los bloques se generan solos leyendo las carpetas de `src/contexts`: al crear un
 
 | Tema | Secciones | Opciones a evaluar (las decide el equipo) |
 |---|---|---|
-| Dónde vive la asignación de plan (hoy columna `user.plan_entrenamiento_id`, usada por Planes con el repositorio de usuarios) | 2 ↔ 4 | (a) Usuarios expone un puerto para leer/escribir el plan asignado; (b) Planes pasa a ser dueño de la asignación con una tabla propia (requiere migración de datos); (c) dejarlo como está y registrarlo como deuda |
-| Hashing de contraseñas compartido entre login y registro | 1 ↔ 2 | Puerto `HasherContrasenas` en el shared kernel o en Usuarios (expuesto a Auth) |
+| Dónde vive la asignación de plan | 2 ↔ 4 | **Decidido (CU6): (b)** tabla propia de Planes `asignacion_plan` con estado VIGENTE/REEMPLAZADO; se mantienen las plantillas. Planes consulta al cliente por `UsuariosQuery.buscarClienteParaPlan`. Queda la columna vieja por compatibilidad (DT-13) |
 | Orden de registro de módulos con rutas bajo `plan-entrenamiento` | 3 ↔ 4 | Ver la advertencia de la sección 3 |
 
 ### 16.7 Comandos útiles (backend)
@@ -536,13 +557,38 @@ Variables de entorno: `backend/.env.example`.
 
 | ID | Título | Tipo / Área | Detalle | Sección que la toma |
 |---|---|---|---|---|
-| DT-01 | Auth usa bcrypt y JwtService directo | Arquitectónica / backend | `IniciarSesion` depende de implementaciones concretas; falta puerto de hashing y de emisión de tokens | 1 (y 2 para el registro) |
+| DT-01 | ~~Auth usa bcrypt y JwtService directo~~ | Arquitectónica / backend | **Resuelta:** puertos `HasherContrasenas` (`shared/domain`) y `EmisorDeTokens` (`contexts/auth`). `seeds/seed.ts` y los fixtures e2e siguen usando bcrypt directo: son herramientas, no código de la app | 1 |
 | DT-02 | Planes hardcodeados en `ver-plan` | Código muerto / frontend | Se filtraban por la frecuencia de la membresía (eliminada); la sección ya no se muestra | 7 |
 | DT-03 | Sin test de subida exitosa de imágenes | Pruebas / backend | El e2e no llama a Supabase Storage; cubrir con un doble del puerto `AlmacenamientoImagenes` | 6 (cuando 3 cree el puerto) |
 | DT-04 | Texto con caracteres rotos en `ver-plan` | Calidad / frontend | "Â¿Confirmar asignaciÃ³n..." (encoding) | 7 |
 | DT-05 | Falso positivo de TypeORM en defaults jsonb | Herramientas / BD | `schema:log`/`migration:generate` siempre proponen 3 `SET DEFAULT` en `plan_entrenamiento`; ignorarlos | 7 |
-| DT-06 | Secreto JWT con fallback repetido | Seguridad / backend | `'gympanel-dev-secret'` en 3 lugares; en producción debe fallar si falta `JWT_SECRET` | 1 |
-| DT-07 | Lenguaje ubicuo distinto entre análisis y código | Lenguaje ubicuo | Cliente/Entrenador/BAJA (análisis) vs `User`/`ADMIN`/`inactivo` (código); se alinea en la etapa de funcionalidades | Equipo |
+| DT-06 | ~~Secreto JWT con fallback repetido~~ | Seguridad / backend | **Resuelta:** se lee solo en `resolverSecretoJwt`. En producción el backend no arranca sin `JWT_SECRET`; el valor por defecto queda solo para desarrollo | 1 |
+| DT-07 | Lenguaje ubicuo distinto entre análisis y código | Lenguaje ubicuo | Cliente/Entrenador (análisis) vs `User`/`ADMIN` (código); se alinea en la etapa de funcionalidades. **Parcial:** el estado `inactivo` ya se llama `baja` (CU3); en HU-005 se renombra `ADMIN` → `ENTRENADOR` (ver DT-17 para lo postergado) | Equipo |
 | DT-08 | Variables de entorno sin uso en Railway | Configuración | `MERCADOPAGO_*`, `GYM_SETUP_SECRET`, `BACKEND_URL`, `FRONTEND_URL` | Equipo |
 | DT-09 | `user_role_enum` puede conservar `SUPERADMIN` en bases viejas | BD | Postgres no permite borrar un valor de enum sin recrear el tipo; no afecta al código | 7 |
 | DT-10 | Tests unitarios con `--passWithNoTests` | Pruebas | Quitar el flag cuando haya tests en todos los contextos | 6 |
+| DT-11 | Calculadora de Carga Sugerida fuera del MVP | Alcance / funcionalidad | Sugerir la carga para un ejercicio nuevo del mismo grupo muscular. Se posterga: falta definir "ejercicio equivalente" y tener historial suficiente | Lourdes (registro) |
+| DT-12 | Rol Administrador fuera del MVP | Alcance / dominio | R2 actualizada: un entrenador autenticado registra a otros entrenadores directamente activos (con DNI obligatorio; sin dirección — fuera del MVP por YAGNI). En el futuro podrá restringirse a un Administrador. En HU-005 el rol `ADMIN` pasa a `ENTRENADOR` | Equipo |
+| DT-13 | `user.plan_entrenamiento_id` duplica el plan vigente | Arquitectónica / backend + frontend | La asignación vive en `asignacion_plan` (CU6), pero el adapter `typeorm-asignacion-de-plan.repository.ts` sigue actualizando la columna vieja en la misma transacción porque Usuarios (`UsuarioRespuesta.planEntrenamientoId`) y el front (`mi-plan`, `plan.model`) la leen. Tareas: que Usuarios y el front lean el plan vigente desde Planes, y después una migración que borre la columna y su FK | 2, 5, 7 ↔ 4 |
+| DT-14 | Prescripción guardada dos veces | Datos / backend + frontend | `repeticiones` (texto libre, lo leen las pantallas actuales) y `prescripciones` (estructurada, CU6). Los planes nuevos de CU6 escriben las dos; los textos viejos que no tienen la forma "series x reps" quedan con prescripción `null`. Tareas: migrar el front a `prescripciones`, revisar a mano los `null` y borrar `repeticiones` | 4, 7 |
+| DT-15 | ~~Crear el plan y asignarlo no es una sola transacción~~ | Consistencia / backend | **Resuelta:** `UnidadDeTrabajoPlanes` (sección 4.7) guarda el plan y la asignación en una transacción con un bloqueo por cliente. La medición de carga mostró que sin esto 20 asignaciones simultáneas al mismo cliente daban 500 y dejaban planes sin asignar | 4 |
+| DT-16 | Clientes sin días por semana | Funcionalidad faltante / backend + frontend | `dias_semana` es opcional en `POST /users` porque el formulario de registro todavía no lo envía, y los clientes ya registrados lo tienen en `null`. Para ellos R4 no se verifica. Tareas: que el registro lo pida (CU4, y pasarlo a obligatorio en `CreateUserDto`), una forma de cargarlo a los clientes existentes, y después volver la columna `NOT NULL` para clientes | 1, 5 ↔ 4 |
+| DT-17 | Renombre `ADMIN` → `ENTRENADOR` incompleto en entorno y comentarios ajenos | Lenguaje ubicuo / configuración | En HU-005 se postergan las variables `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` (Railway y `.env` locales) y los comentarios "admin" en `planes/` para evitar conflictos con ramas en curso. Tareas: coordinar el cambio de variables en Railway/entornos y limpiar los comentarios restantes | Equipo |
+
+---
+
+## 18. División del trabajo por verticales
+
+Cada integrante es dueño de una vertical completa (especificación + backend + frontend + tests + tabla de decisiones técnicas) y de un rol transversal para el informe.
+
+| Integrante | Historias / casos de uso | Rol transversal |
+|---|---|---|
+| Esteban (Persona 1) | HU-004 (CU4 Registrar cliente), HU-005 (CU5 Registrar entrenador), login y permisos por rol | Arquitecto / guardián del dominio (Parte 1, Paso 12, decisiones de modelado) |
+| Simona (Persona 2) | HU-003 (CU3 Consulta de clientes y ciclo de estado: activar, dar de baja, reactivar) | Owner de specs (`AGENTS.md`, `specs/`) y Planning Poker |
+| Bianca (Persona 3) | HU-001 (CU1 Consultar ejercicios), HU-002 (CU2 Registrar ejercicio) | Release manager y Git flow (ramas, commits, revisión cruzada) |
+| Virginia (Persona 4) | HU-006 backend (CU6 Crear y asignar plan) | Métricas y OKRs |
+| Elbi (Persona 5) | HU-006 frontend, HU-007 (CU7 Consultar plan vigente) | QA y matriz de trazabilidad |
+| Victoria (Persona 6) | HU-008 (CU8 Registrar sesión, core) | Project manager (tablero y retrospectiva) |
+| Lourdes (Persona 7) | HU-009 (CU9 Historial), HU-010 (CU10 1RM), HU-011 (CU11 Evolución física) | Registro de uso de IA y ensamblado del PDF final |
+
+Numeración: una historia por caso de uso (HU-001 = CU1 … HU-011 = CU11). Índice de historias: `specs/README.md`. Estimaciones: `specs/planning-poker.md`.

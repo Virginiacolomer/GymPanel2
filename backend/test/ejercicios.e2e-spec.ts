@@ -17,7 +17,7 @@ describe('Ejercicios y grupos musculares (e2e)', () => {
   beforeAll(async () => {
     app = await createTestApp();
     fx = new Fixtures(app);
-    adminToken = await fx.adminToken();
+    adminToken = await fx.entrenadorToken();
     const cliente = await fx.createCliente('activo');
     clienteToken = await fx.login(cliente.email);
   });
@@ -85,7 +85,12 @@ describe('Ejercicios y grupos musculares (e2e)', () => {
         id: grupo.id,
         nombre: grupo.nombre,
         ejercicios: [
-          { id: ejercicio.id, nombre: ejercicio.nombre, imagenUrl: null },
+          {
+            id: ejercicio.id,
+            nombre: ejercicio.nombre,
+            descripcion: null,
+            imagenUrl: null,
+          },
         ],
       });
 
@@ -108,7 +113,12 @@ describe('Ejercicios y grupos musculares (e2e)', () => {
           id: grupo.id,
           nombre: grupo.nombre,
           ejercicios: [
-            { id: ejercicio.id, nombre: ejercicio.nombre, imagenUrl: null },
+            {
+              id: ejercicio.id,
+              nombre: ejercicio.nombre,
+              descripcion: null,
+              imagenUrl: null,
+            },
           ],
         });
 
@@ -118,7 +128,12 @@ describe('Ejercicios y grupos musculares (e2e)', () => {
         .set(cliente())
         .expect(200)
         .expect([
-          { id: ejercicio.id, nombre: ejercicio.nombre, imagenUrl: null },
+          {
+            id: ejercicio.id,
+            nombre: ejercicio.nombre,
+            descripcion: null,
+            imagenUrl: null,
+          },
         ]);
     });
 

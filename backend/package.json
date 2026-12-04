@@ -32,7 +32,9 @@
     "load:test:health": "node scripts/load-test.mjs health",
     "load:test:root": "node scripts/load-test.mjs root",
     "load:test:login": "node scripts/load-test.mjs login",
-    "load:test:all": "node scripts/load-test.mjs all"
+    "load:test:all": "node scripts/load-test.mjs all",
+    "load:test:plan-mio": "node scripts/load-test.mjs plan-mio",
+    "load:test:planes-crear": "node scripts/load-test.mjs planes-crear"
   },
   "dependencies": {
     "@nestjs/cli": "^11.0.0",
