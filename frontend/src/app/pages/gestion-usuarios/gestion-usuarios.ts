@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 import { PageHeaderCompactComponent } from '../../shared/page-header-compact/page-header-compact';
 import { PageBgComponent } from '../../shared/page-bg/page-bg';
+import { DniFormatPipe } from '../../shared/pipes/dni-format.pipe';
 import {
   ClienteItem,
   UserStatus,
@@ -24,7 +25,7 @@ interface AccionEstado {
 // cual (Paso 12).
 @Component({
   standalone: true,
-  imports: [PageHeaderCompactComponent, PageBgComponent],
+  imports: [PageHeaderCompactComponent, PageBgComponent, DniFormatPipe],
   templateUrl: './gestion-usuarios.html',
   styleUrl: './gestion-usuarios.css',
 })
@@ -73,13 +74,16 @@ export class GestionUsuarios implements OnInit {
       return this.users;
     }
 
+    const normalizedDniQuery = normalizedQuery.replace(/\./g, '');
+
     return this.users.filter((user) => {
       const fullName = `${user.nombre} ${user.apellido}`;
+      const normalizedDni = this.normalizeText(user.dni).replace(/\./g, '');
       return (
         this.normalizeText(user.nombre).includes(normalizedQuery) ||
         this.normalizeText(user.apellido).includes(normalizedQuery) ||
         this.normalizeText(fullName).includes(normalizedQuery) ||
-        this.normalizeText(user.dni).includes(normalizedQuery)
+        (normalizedDniQuery.length > 0 && normalizedDni.includes(normalizedDniQuery))
       );
     });
   }
