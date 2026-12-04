@@ -1,35 +1,33 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { forkJoin, finalize } from 'rxjs';
-import { PageHeaderCompactComponent } from '../../../../shared/page-header-compact/page-header-compact';
-import { PageBgComponent } from '../../../../shared/page-bg/page-bg';
-import { AuthStateService } from '../../../../core/services/auth-state.service';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
-  CatalogoGrupoMuscular,
-  PlanEntrenamientoApiService,
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { catchError, finalize, map, of, switchMap } from 'rxjs';
+import { AuthStateService } from '../../../../core/services/auth-state.service';
+import { PageBgComponent } from '../../../../shared/page-bg/page-bg';
+import { PageHeaderCompactComponent } from '../../../../shared/page-header-compact/page-header-compact';
+import { CatalogoGrupoMuscular } from '../../../ejercicios/models/ejercicio.model';
+import { EjercicioService } from '../../../ejercicios/services/ejercicio.service';
+import { EditorSemanaComponent } from '../../components/editor-semana/editor-semana';
+import {
+  PlanDayConfig,
   PlanEntrenamientoResponse,
   UserPlanResponse,
-} from '../../../../core/services/plan-entrenamiento-api.service';
-import { EditorSemanaComponent } from '../../components/editor-semana/editor-semana';
-import { PlanDayConfig } from '../../models/plan.model';
+  extraerMensajeErrorBackend,
+} from '../../models/plan.model';
+import { PlanService } from '../../services/plan.service';
 
-type ExerciseRow = {
-  exercise: string;
-  workload: string;
-  imagenUrl?: string | null;
-};
-
-type TrainingDay = {
-  label: string;
-  expanded: boolean;
-  description?: string;
-  exercises: ExerciseRow[];
-};
-
-type CurrentPlanUser = {
+interface CurrentPlanUser {
   nombre: string;
   apellido: string;
-};
+}
+
+const MENSAJE_SIN_PLAN = 'Todavía no tenés un plan asignado por tu entrenador.';
 
 @Component({
   standalone: true,
@@ -40,195 +38,124 @@ type CurrentPlanUser = {
 })
 export class MiPlan implements OnInit {
   private readonly authStateService = inject(AuthStateService);
-  private readonly planApiService = inject(PlanEntrenamientoApiService);
-  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly planService = inject(PlanService);
+  private readonly ejercicioService = inject(EjercicioService);
+
   private readonly exerciseNameById = new Map<number, string>();
   private readonly exerciseImageById = new Map<number, string | null>();
+  private readonly exerciseDescById = new Map<number, string | null>();
 
-  days: PlanDayConfig[] = [];
-  isLoading = false;
-  hasPlan = false;
-  errorMessage = '';
-  planName = '';
-  planDescription = '';
-  currentUser: CurrentPlanUser | null = null;
-  authenticatedUserId: number | null = null;
+  readonly days = signal<PlanDayConfig[]>([]);
+  readonly isLoading = signal<boolean>(false);
+  readonly hasPlan = signal<boolean>(false);
+  readonly sinPlanAsignado = signal<boolean>(false);
+  readonly errorMessage = signal<string>('');
+  readonly planName = signal<string>('');
+  readonly planDescription = signal<string>('');
+  readonly currentUser = signal<CurrentPlanUser | null>(null);
+  readonly authenticatedUserId = signal<number | null>(null);
+  readonly mensajeSinPlan = MENSAJE_SIN_PLAN;
 
   ngOnInit(): void {
     this.loadUserPlan();
   }
 
-  private loadUserPlan(): void {
-    const currentUser = this.authStateService.getCurrentUser();
+  loadUserPlan(): void {
+    const user = this.authStateService.getCurrentUser();
 
-    if (!currentUser) {
-      this.hasPlan = false;
-      this.errorMessage = 'Usuario no autenticado.';
-      this.currentUser = null;
-      this.authenticatedUserId = null;
-      this.cdr.markForCheck();
+    if (!user) {
+      this.resetPlanState();
+      this.currentUser.set(null);
+      this.authenticatedUserId.set(null);
+      this.errorMessage.set('Usuario no autenticado.');
       return;
     }
 
-    this.currentUser = {
-      nombre: currentUser.nombre ?? '',
-      apellido: currentUser.apellido ?? '',
-    };
+    this.currentUser.set({
+      nombre: user.nombre ?? '',
+      apellido: user.apellido ?? '',
+    });
 
-    this.hasPlan = false;
-    this.days = [];
-    this.planName = '';
-    this.planDescription = '';
-    this.errorMessage = '';
-    this.isLoading = true;
-    this.cdr.markForCheck();
+    this.resetPlanState();
+    this.isLoading.set(true);
 
-    forkJoin({
-      catalogo: this.planApiService.getCatalogoGruposMusculares(),
-      planData: this.planApiService.getMyPlan(),
-    })
+    this.planService
+      .getMyPlan()
       .pipe(
-        finalize(() => {
-          this.isLoading = false;
-          this.cdr.markForCheck();
+        switchMap((planData: UserPlanResponse) => {
+          if (!planData.plan) {
+            return of({ planData, catalogo: [] as CatalogoGrupoMuscular[] });
+          }
+          return this.ejercicioService.getCatalogoGruposMusculares().pipe(
+            catchError(() => of([] as CatalogoGrupoMuscular[])),
+            map((catalogo) => ({ planData, catalogo })),
+          );
         }),
+        finalize(() => this.isLoading.set(false)),
       )
       .subscribe({
-        next: ({ catalogo, planData }: { catalogo: CatalogoGrupoMuscular[]; planData: UserPlanResponse }) => {
-          this.buildExerciseNameMap(catalogo);
-          this.authenticatedUserId = planData.userId ?? null;
-
-          console.log('[mi-plan] planData.plan (raw):', planData.plan);
+        next: ({ planData, catalogo }) => {
+          this.authenticatedUserId.set(planData.userId ?? null);
 
           if (!planData.plan) {
-            this.hasPlan = false;
-            this.days = [];
-            this.planName = '';
-            this.planDescription = '';
+            this.hasPlan.set(false);
+            this.days.set([]);
+            this.planName.set('');
+            this.planDescription.set('');
 
             if (planData.planEntrenamientoId) {
-              this.errorMessage = 'Tienes un plan asignado, pero no se pudo cargar su contenido.';
+              this.sinPlanAsignado.set(false);
+              this.errorMessage.set('Tenés un plan asignado, pero no se pudo cargar su contenido.');
+            } else {
+              // CA-007.2 (E13): cliente activo sin plan asignado.
+              this.sinPlanAsignado.set(true);
             }
-
-            this.cdr.markForCheck();
             return;
           }
 
-          this.planName = planData.plan.nombre;
-          this.planDescription = planData.plan.descripcion?.trim() ?? '';
-          this.days = this.mapPlanToDays(planData.plan);
-          console.log('[mi-plan] days mapeados:', this.days.map((day) => ({ label: day.label, description: day.description })));
-          this.hasPlan = true;
-          this.errorMessage = '';
-          this.cdr.markForCheck();
+          this.buildExerciseMaps(catalogo);
+          this.planName.set(planData.plan.nombre);
+          this.planDescription.set(planData.plan.descripcion?.trim() ?? '');
+          this.days.set(this.mapPlanToDays(planData.plan));
+          this.hasPlan.set(true);
+          this.sinPlanAsignado.set(false);
+          this.errorMessage.set('');
         },
-        error: () => {
-          this.hasPlan = false;
-          this.days = [];
-          this.planName = '';
-          this.planDescription = '';
-          this.errorMessage = 'No se pudo cargar tu plan en este momento.';
-          this.cdr.markForCheck();
+        error: (err: unknown) => {
+          this.resetPlanState();
+
+          // CA-007.2 (E13): 404 Not Found se interpreta de forma controlada como ausencia de plan.
+          if (err instanceof HttpErrorResponse && err.status === 404) {
+            this.sinPlanAsignado.set(true);
+            return;
+          }
+
+          // CA-007.4 / CA-007.5 (R8): 403 (cliente BAJA o acceso ajeno) muestra error literal del back.
+          if (err instanceof HttpErrorResponse && err.status === 403) {
+            this.errorMessage.set(
+              extraerMensajeErrorBackend(err, 'No tenés permiso para consultar este plan.'),
+            );
+            return;
+          }
+
+          this.errorMessage.set(
+            extraerMensajeErrorBackend(err, 'No se pudo cargar tu plan en este momento.'),
+          );
         },
       });
   }
 
-  private mapPlanToDays(plan: PlanEntrenamientoResponse): PlanDayConfig[] {
-    const dayDescriptions = this.extractDayDescriptions(plan);
-
-    return Array.from({ length: plan.cantidadDias }, (_, dayIndex) => {
-      const ejerciciosDia = plan.ejercicios[dayIndex];
-      const repeticionesDia = plan.repeticiones[dayIndex];
-      const descripcionDia = dayDescriptions[dayIndex] ?? '';
-
-      if (!Array.isArray(ejerciciosDia) || ejerciciosDia.length === 0) {
-        return {
-          label: `Dia ${dayIndex + 1}`,
-          expanded: false,
-          description: descripcionDia || undefined,
-          rows: [],
-        };
-      }
-
-      return {
-        label: `Dia ${dayIndex + 1}`,
-        expanded: false,
-        description: descripcionDia || undefined,
-        rows: ejerciciosDia.map((id, exerciseIndex) => ({
-          exercise: this.resolveExerciseName(id),
-          workload: Array.isArray(repeticionesDia) ? (repeticionesDia[exerciseIndex] ?? '') : '',
-          imagenUrl: this.resolveExerciseImage(id),
-        })),
-      };
-    });
-  }
-
-  private extractDayDescriptions(plan: PlanEntrenamientoResponse): string[] {
-    const raw = plan as unknown as Record<string, unknown>;
-    const candidate =
-      raw['descripciones_dias'] ??
-      raw['descripcionesDias'] ??
-      raw['descripcionesdias'] ??
-      null;
-
-    console.log('[mi-plan] candidate descripciones:', candidate);
-
-    let parsed: unknown = candidate;
-
-    if (typeof parsed === 'string') {
-      try {
-        parsed = JSON.parse(parsed);
-      } catch {
-        parsed = [];
-      }
-    }
-
-    if (Array.isArray(parsed)) {
-      console.log('[mi-plan] parsed descripciones (array):', parsed);
-      return parsed.map((item) => (typeof item === 'string' ? item.trim() : '')).filter((_, index) => true);
-    }
-
-    if (parsed && typeof parsed === 'object') {
-      console.log('[mi-plan] parsed descripciones (object):', parsed);
-      const values = Object.entries(parsed)
-        .sort(([a], [b]) => Number(a) - Number(b))
-        .map(([, value]) => (typeof value === 'string' ? value.trim() : ''));
-      return values;
-    }
-
-    console.log('[mi-plan] parsed descripciones vacio.');
-
-    return [];
-  }
-
-  private buildExerciseNameMap(grupos: CatalogoGrupoMuscular[]): void {
-    this.exerciseNameById.clear();
-    this.exerciseImageById.clear();
-    for (const grupo of grupos) {
-      for (const ejercicio of grupo.ejercicios) {
-        this.exerciseNameById.set(ejercicio.id, ejercicio.nombre);
-        this.exerciseImageById.set(ejercicio.id, ejercicio.imagenUrl ?? null);
-      }
-    }
-  }
-
-  private resolveExerciseName(id: number): string {
-    return this.exerciseNameById.get(id) ?? `Ejercicio ${id}`;
-  }
-
-  private resolveExerciseImage(id: number): string | null {
-    return this.exerciseImageById.get(id) ?? null;
-  }
-
   toggleDay(index: number): void {
-    this.days = this.days.map((day, dayIndex) => ({
-      ...day,
-      expanded: dayIndex === index ? !day.expanded : day.expanded,
-    }));
+    this.days.update((current) =>
+      current.map((day, dayIndex) => ({
+        ...day,
+        expanded: dayIndex === index ? !day.expanded : day.expanded,
+      })),
+    );
   }
 
   async downloadPdf(): Promise<void> {
-    if (!this.hasPlan) {
+    if (!this.hasPlan()) {
       return;
     }
 
@@ -285,31 +212,32 @@ export class MiPlan implements OnInit {
 
     document.setTextColor(16, 19, 20);
     document.setFont('helvetica', 'normal');
-    addParagraph(`Plan: ${this.planName}`, 13, 2);
+    addParagraph(`Plan: ${this.planName()}`, 13, 2);
 
-    if (this.currentUser) {
-      addParagraph(`Alumno: ${this.currentUser.nombre} ${this.currentUser.apellido}`, 11, 2);
+    const user = this.currentUser();
+    if (user) {
+      addParagraph(`Alumno: ${user.nombre} ${user.apellido}`, 11, 2);
     }
 
-    if (this.planDescription) {
-      addParagraph(`Descripcion: ${this.planDescription}`, 11, 6);
+    if (this.planDescription()) {
+      addParagraph(`Descripción: ${this.planDescription()}`, 11, 6);
     } else {
       cursorY += 2;
     }
 
-    if (this.days.length === 0) {
-      addParagraph('Este plan aun no tiene ejercicios cargados.', 11, 0);
+    const currentDays = this.days();
+    if (currentDays.length === 0) {
+      addParagraph('Este plan aún no tiene ejercicios cargados.', 11, 0);
     }
 
-    for (const day of this.days) {
+    for (const day of currentDays) {
       ensureSpace(18);
       document.setFont('helvetica', 'bold');
       document.setFontSize(14);
       const dayHeading = day.description ? `${day.label} - ${day.description}` : day.label;
       const dayHeadingLines = document.splitTextToSize(dayHeading, contentWidth);
       document.text(dayHeadingLines, margin, cursorY);
-      cursorY += dayHeadingLines.length * 5;
-      cursorY += 2;
+      cursorY += dayHeadingLines.length * 5 + 2;
 
       document.setFont('helvetica', 'normal');
       document.setFontSize(11);
@@ -331,16 +259,100 @@ export class MiPlan implements OnInit {
     }
 
     const safePlanName =
-      this.planName.toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '') ||
-      'plan-entrenamiento';
+      this.planName()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/gi, '-')
+        .replace(/^-+|-+$/g, '') || 'plan-entrenamiento';
 
     document.save(`${safePlanName}.pdf`);
+  }
+
+  private resetPlanState(): void {
+    this.hasPlan.set(false);
+    this.sinPlanAsignado.set(false);
+    this.days.set([]);
+    this.planName.set('');
+    this.planDescription.set('');
+    this.errorMessage.set('');
+  }
+
+  private mapPlanToDays(plan: PlanEntrenamientoResponse): PlanDayConfig[] {
+    const dayDescriptions = this.extractDayDescriptions(plan);
+
+    return Array.from({ length: plan.cantidadDias }, (_, dayIndex) => {
+      const ejerciciosDia = plan.ejercicios[dayIndex];
+      const repeticionesDia = plan.repeticiones[dayIndex];
+      const descripcionDia = dayDescriptions[dayIndex] ?? '';
+
+      if (!Array.isArray(ejerciciosDia) || ejerciciosDia.length === 0) {
+        return {
+          label: `Día ${dayIndex + 1}`,
+          expanded: dayIndex === 0,
+          description: descripcionDia || undefined,
+          rows: [],
+        };
+      }
+
+      return {
+        label: `Día ${dayIndex + 1}`,
+        expanded: dayIndex === 0,
+        description: descripcionDia || undefined,
+        rows: ejerciciosDia.map((id, exerciseIndex) => ({
+          exercise: this.exerciseNameById.get(id) ?? `Ejercicio ${id}`,
+          workload: Array.isArray(repeticionesDia) ? (repeticionesDia[exerciseIndex] ?? '') : '',
+          descripcion: this.exerciseDescById.get(id) ?? null,
+          imagenUrl: this.exerciseImageById.get(id) ?? null,
+        })),
+      };
+    });
+  }
+
+  private extractDayDescriptions(plan: PlanEntrenamientoResponse): string[] {
+    const raw = plan as unknown as Record<string, unknown>;
+    const candidate =
+      raw['descripciones_dias'] ??
+      raw['descripcionesDias'] ??
+      raw['descripcionesdias'] ??
+      null;
+
+    let parsed: unknown = candidate;
+    if (typeof parsed === 'string') {
+      try {
+        parsed = JSON.parse(parsed);
+      } catch {
+        parsed = [];
+      }
+    }
+
+    if (Array.isArray(parsed)) {
+      return parsed.map((item) => (typeof item === 'string' ? item.trim() : ''));
+    }
+
+    if (parsed && typeof parsed === 'object') {
+      return Object.entries(parsed)
+        .sort(([a], [b]) => Number(a) - Number(b))
+        .map(([, value]) => (typeof value === 'string' ? value.trim() : ''));
+    }
+
+    return [];
+  }
+
+  private buildExerciseMaps(grupos: CatalogoGrupoMuscular[]): void {
+    this.exerciseNameById.clear();
+    this.exerciseImageById.clear();
+    this.exerciseDescById.clear();
+    for (const grupo of grupos) {
+      for (const ejercicio of grupo.ejercicios) {
+        this.exerciseNameById.set(ejercicio.id, ejercicio.nombre);
+        this.exerciseImageById.set(ejercicio.id, ejercicio.imagenUrl ?? null);
+        this.exerciseDescById.set(ejercicio.id, ejercicio.descripcion ?? null);
+      }
+    }
   }
 
   private async loadLogoDataUrl(): Promise<string | null> {
     try {
       const response = await fetch('/images/gympanel-mark.png');
-
       if (!response.ok) {
         return null;
       }

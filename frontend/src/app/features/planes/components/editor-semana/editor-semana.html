@@ -1,14 +1,23 @@
+@if (editable()) {
 <section class="plan-days" aria-label="Rutina semanal">
     @for (day of days(); track day.label; let dayIndex = $index) {
-    <article class="day-block">
+    <article class="day-block" [class.day-block-open]="day.expanded">
         <button type="button" class="day-toggle" [attr.aria-expanded]="day.expanded" (click)="onToggle(dayIndex)">
-            <span class="day-label">
-                {{ day.label }}
+            <span class="day-toggle-left">
+                <span class="day-label">{{ day.label }}</span>
                 @if (day.description) {
-                <span class="day-description-inline"> - {{ day.description }}</span>
+                <span class="day-description-inline">{{ day.description }}</span>
                 }
+                <span class="day-count-pill">
+                    {{ day.rows.length }} {{ day.rows.length === 1 ? 'ejercicio' : 'ejercicios' }}
+                </span>
             </span>
-            <span class="day-arrow" [class.day-arrow-open]="day.expanded" aria-hidden="true"></span>
+            <span class="day-arrow" [class.day-arrow-open]="day.expanded" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none">
+                    <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </span>
         </button>
 
         @if (day.expanded) {
@@ -18,7 +27,7 @@
                     <tr>
                         <th>Ejercicio</th>
                         <th>Series y repeticiones</th>
-                        @if (editable() && allowAddRemove()) {
+                        @if (allowAddRemove()) {
                         <th class="remove-head"></th>
                         }
                     </tr>
@@ -26,7 +35,6 @@
                 <tbody>
                     @for (row of day.rows; track $index; let rowIndex = $index) {
                     <tr>
-                        @if (editable()) {
                         <td>
                             <label class="sr-only" [for]="'exercise-' + dayIndex + '-' + rowIndex">Ejercicio</label>
                             <input [id]="'exercise-' + dayIndex + '-' + rowIndex" type="text" [(ngModel)]="row.exercise"
@@ -48,24 +56,12 @@
                             </button>
                         </td>
                         }
-                        } @else {
-                        <td>
-                            <span class="exercise-name-cell">
-                                @if (row.imagenUrl) {
-                                <app-zoomable-image [src]="row.imagenUrl" [alt]="row.exercise"
-                                    class="exercise-row-thumb"></app-zoomable-image>
-                                }
-                                {{ row.exercise }}
-                            </span>
-                        </td>
-                        <td>{{ row.workload }}</td>
-                        }
                     </tr>
                     }
                 </tbody>
             </table>
 
-            @if (editable() && allowAddRemove()) {
+            @if (allowAddRemove()) {
             <button type="button" class="add-row-btn" (click)="onAddRow(dayIndex)">
                 + Agregar ejercicio
             </button>
@@ -75,6 +71,61 @@
     </article>
     }
 </section>
+} @else {
+<!-- Vista solo lectura en grilla horizontal: todos los días visibles de un vistazo -->
+<section class="plan-days-readonly" aria-label="Rutina semanal">
+    <p class="readonly-legend">Prescripción (series, reps y Carga en kg)</p>
+
+    <div class="plan-days-grid">
+        @for (day of days(); track day.label) {
+        <article class="day-card">
+            <header class="day-card-header">
+                <div class="day-card-heading">
+                    <h3 class="day-card-title">{{ day.label }}</h3>
+                    @if (day.description) {
+                    <span class="day-card-subtitle">{{ day.description }}</span>
+                    }
+                </div>
+                <span class="day-count-pill">
+                    {{ day.rows.length }} {{ day.rows.length === 1 ? 'ejercicio' : 'ejercicios' }}
+                </span>
+            </header>
+
+            @if (day.rows.length > 0) {
+            <ul class="day-card-list">
+                @for (row of day.rows; track $index) {
+                <li class="day-exercise-item">
+                    @if (row.imagenUrl) {
+                    <app-zoomable-image [src]="row.imagenUrl" [alt]="row.exercise"
+                        class="exercise-card-thumb"></app-zoomable-image>
+                    } @else {
+                    <span class="exercise-thumb-placeholder" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" fill="none">
+                            <path d="M4.5 7.5v5M15.5 7.5v5M2.5 8.75v2.5M17.5 8.75v2.5M4.5 10h11" stroke="currentColor"
+                                stroke-width="1.5" stroke-linecap="round" />
+                        </svg>
+                    </span>
+                    }
+                    <div class="exercise-card-info">
+                        <span class="exercise-row-title">{{ row.exercise }}</span>
+                        @if (row.descripcion) {
+                        <small class="exercise-row-desc">{{ row.descripcion }}</small>
+                        }
+                        @if (row.workload) {
+                        <span class="prescription-pill">{{ row.workload }}</span>
+                        }
+                    </div>
+                </li>
+                }
+            </ul>
+            } @else {
+            <p class="day-card-empty">Sin ejercicios cargados para este día.</p>
+            }
+        </article>
+        }
+    </div>
+</section>
+}
 
 @if (exerciseOptions().length > 0) {
 @for (day of days(); track day.label; let dayIndex = $index) {

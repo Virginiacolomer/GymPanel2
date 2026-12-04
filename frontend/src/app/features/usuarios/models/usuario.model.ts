@@ -27,6 +27,7 @@ export interface ClienteItem {
   dni: string;
   email: string;
   estado: UserStatus;
+  dias_semana?: number | null;
 }
 
 // Payload y respuesta de CU5 (POST /users/entrenadores).

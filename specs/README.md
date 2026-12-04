@@ -33,8 +33,8 @@ Una historia por caso de uso: HU-001 = CU1 … HU-011 = CU11 (igual que en el in
 | [HU-003](HU-003-consultar-clientes-y-estado.md) | Consulta de clientes y ciclo de estado | CU3 + Activar / Dar de baja | R8, R9 | E11, E12, E18 | Simona | Implementada, en revisión |
 | [HU-004](HU-004-registrar-cliente.md) | Registrar cliente | CU4 | R5, R9 | E17, E18 | Esteban | En el informe |
 | [HU-005](HU-005-registrar-entrenador.md) | Registrar entrenador | CU5 | R2 | E8, E15, E17 | Esteban | En el informe |
-| [HU-006](HU-006-crear-y-asignar-plan.md) | Crear y asignar plan | CU6 | R3, R4, R6, R9, R10, R11 | E1, E3, E5, E7, E16 | Virginia (back), Elbi (front) | Backend terminado, en revisión (PR #8) |
-| [HU-007](HU-007-consultar-plan-vigente.md) | Consultar plan vigente | CU7 | R1, R8 | E6, E13 | Elbi | En el informe |
+| [HU-006](HU-006-crear-y-asignar-plan.md) | Crear y asignar plan | CU6 | R3, R4, R6, R9, R10, R11 | E1, E3, E5, E7, E16 | Virginia (back), Elbi (front) | Implementada (back + front), en revisión |
+| [HU-007](HU-007-consultar-plan-vigente.md) | Consultar plan vigente | CU7 | R1, R8 | E6, E13 | Elbi | Frontend implementado, en revisión |
 | [HU-008](HU-008-registrar-sesion.md) | Registrar sesión (core) | CU8 | R1, R7, R8, R9 | E2, E9, E10, E11, E13, E18 | Victoria | Implementada, en revisión |
 | [HU-009](HU-009-historial-de-sesiones.md) | Historial de sesiones | CU9 | R7, R8 | E9, E12 | Lourdes | En el informe |
 | [HU-010](HU-010-calculadora-1rm.md) | Calculadora de 1RM | CU10 | Epley | E19 (propuesto) | Lourdes | En el informe |
